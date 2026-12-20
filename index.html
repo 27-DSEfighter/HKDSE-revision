@@ -29,7 +29,7 @@
 <body class="bg-[#F8FAFC] text-slate-800 min-h-screen flex flex-col">
 
   <!-- Top Navigation Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header id="mainHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
@@ -71,7 +71,7 @@
   <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
 
     <!-- Quick Stats Bar -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <section id="quickStatsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Questions</p>
         <p id="statTotalQ" class="text-2xl font-bold text-slate-900 mt-1">0</p>
@@ -92,54 +92,108 @@
 
     <!-- TAB 1: QUIZ PRACTICE -->
     <section id="tab-quiz" class="space-y-4 fade-in">
-      <!-- Quiz Controls -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="quizTopicFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-            <option value="ALL">All Topics</option>
-          </select>
-          <select id="quizModeSelect" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-            <option value="all">All Questions</option>
-            <option value="shuffle">Shuffle Drill</option>
-            <option value="wrong">Review Wrong Only</option>
-          </select>
+      <!-- Formal Quiz Setup / Lobby View -->
+      <div id="quizSetupCard" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="space-y-1.5 border-b border-slate-100 pb-4">
+          <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide bg-blue-50 text-blue-700">Formal Practice Mode</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Ready to start your quiz?</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Choose your topic and mode below. Results are only recorded when you complete the round.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="shuffleRoundBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
-            Shuffle
-          </button>
-          <button id="restartRoundBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
-            Start / Restart Round
-          </button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="quizTopicFilter" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Topic</label>
+            <select id="quizTopicFilter" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+              <option value="ALL">All Topics</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label for="quizModeSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Mode</label>
+            <select id="quizModeSelect" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+              <option value="all">All Questions</option>
+              <option value="shuffle">Shuffle Drill</option>
+              <option value="wrong">Review Wrong Only</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+          <div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-800">Enable Stopwatch</p>
+            <p class="text-[11px] text-slate-500">Show a live timer during the quiz and track average time per question.</p>
+          </div>
+          <input id="quizStopwatchToggle" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+          <div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-800">Do you have a calculator at your side?</p>
+            <p class="text-[11px] text-slate-500">Uncheck if you need a small built-in calculator during the quiz.</p>
+          </div>
+          <input id="quizHasCalculatorToggle" type="checkbox" class="w-4 h-4 accent-blue-600 rounded cursor-pointer" />
+        </label>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+          <p id="setupQuestionCount" class="text-xs sm:text-sm font-medium text-slate-600">0 questions available</p>
+          <div class="flex items-center gap-2">
+            <button id="shuffleRoundBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+              Shuffle &amp; Start
+            </button>
+            <button id="startQuizBtn" type="button" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
+              Start Quiz →
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Active Quiz Card -->
-      <div id="quizCard" class="hidden bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
-        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="qTopicBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">Topic</span>
-            <span id="qPaperBadge" class="text-xs text-slate-500 font-medium">Past Paper</span>
+      <!-- Focused Active Quiz View (Shown after Start) -->
+      <div id="quizCard" class="hidden space-y-4">
+        <!-- Minimal Formal In-Quiz Header -->
+        <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6 py-3.5 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="qProgressText" class="text-xs sm:text-sm font-bold text-slate-900">1 / 10</span>
+            <span class="h-4 w-px bg-slate-200"></span>
+            <span id="liveAccuracyText" class="text-xs sm:text-sm font-semibold text-blue-600">Accuracy: 0%</span>
+            <span id="liveTimerDivider" class="hidden h-4 w-px bg-slate-200"></span>
+            <span id="liveTimerText" class="hidden text-xs sm:text-sm font-semibold text-slate-600 tabular-nums">00:00</span>
           </div>
-          <span id="qProgressText" class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">1 / 10</span>
+          <div class="flex items-center gap-2">
+            <button id="toggleCalcBtn" type="button" class="hidden px-3.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+              Calculator
+            </button>
+            <button id="toggleFormulaBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+              Formula Sheet
+            </button>
+            <button id="quitQuizBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+              Quit Quiz
+            </button>
+          </div>
         </div>
 
-        <p id="qStemText" class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed whitespace-pre-line"></p>
-
-        <div id="optionsContainer" class="space-y-2.5"></div>
-
-        <!-- Feedback Box -->
-        <div id="feedbackBox" class="hidden rounded-2xl border p-4 space-y-3 fade-in">
-          <p id="feedbackTitle" class="text-sm font-bold"></p>
-          <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
-          <div id="feedbackFrameworkBox" class="hidden bg-white/80 border border-slate-200 rounded-xl p-3 space-y-1">
-            <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Answering Framework</p>
-            <p id="feedbackFramework" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line"></p>
+        <!-- Question Card Body -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="qTopicBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">Topic</span>
+            <span id="qPaperBadge" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">Past Paper</span>
           </div>
-          <div class="flex justify-end pt-1">
-            <button id="nextQuestionBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
-              Next Question →
-            </button>
+
+          <p id="qStemText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line"></p>
+
+          <div id="optionsContainer" class="space-y-2.5"></div>
+
+          <!-- Instant Feedback Box -->
+          <div id="feedbackBox" class="hidden rounded-2xl border p-4 space-y-3 fade-in">
+            <p id="feedbackTitle" class="text-sm font-bold"></p>
+            <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            <div id="feedbackFrameworkBox" class="hidden rounded-xl bg-white/80 border border-slate-200/80 p-3 space-y-1">
+              <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Answering Framework</p>
+              <p id="feedbackFramework" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line"></p>
+            </div>
+            <div class="flex justify-end pt-1">
+              <button id="nextQuestionBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                Next Question →
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -152,6 +206,9 @@
           <p id="summaryScoreText" class="text-sm text-slate-600"></p>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <button id="backToLobbyBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+            Back to Quiz Setup
+          </button>
           <button id="retryWrongBtn" type="button" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">
             Review Wrong Only
           </button>
@@ -245,6 +302,28 @@
 
     <!-- TAB 3: PROGRESS & TOPICS -->
     <section id="tab-stats" class="hidden space-y-5 fade-in">
+      <!-- Progress Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Round Accuracy Trend</h2>
+            <p class="text-xs text-slate-500">Your score percentage across completed quiz rounds.</p>
+          </div>
+          <div id="accuracyChartContainer" class="w-full h-48 flex items-center justify-center bg-slate-50/60 border border-slate-100 rounded-xl p-3">
+            <p class="text-xs text-slate-400">Complete a quiz round to see your trend chart.</p>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Topic Mastery Overview</h2>
+            <p class="text-xs text-slate-500">Visual comparison of mastered questions per topic.</p>
+          </div>
+          <div id="topicBarChartContainer" class="w-full h-48 flex items-end justify-around gap-2 bg-slate-50/60 border border-slate-100 rounded-xl p-4 overflow-x-auto">
+          </div>
+        </div>
+      </div>
+
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
@@ -257,17 +336,180 @@
         </div>
         <div id="topicBreakdownList" class="space-y-3"></div>
       </div>
+
+      <!-- Recent Rounds & Time per Question -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-900">Recent Completed Rounds</h2>
+          <p class="text-xs text-slate-500">Accuracy and average time used per question for each round.</p>
+        </div>
+        <div id="roundHistoryList" class="space-y-2"></div>
+      </div>
     </section>
   </main>
 
-  <!-- Simple Modal for Add Subject / Add Topic -->
+  <!-- Simple Add Subject / Topic Modal -->
   <div id="simpleModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-4 fade-in">
       <h3 id="modalTitle" class="text-base font-bold text-slate-900">Add Item</h3>
-      <input id="modalInput" type="text" placeholder="Enter name..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+      <input id="modalInput" type="text" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
       <div class="flex justify-end gap-2">
         <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
         <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quit Confirmation Modal -->
+  <div id="quitModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-4 fade-in">
+      <div class="space-y-1">
+        <h3 class="text-base font-bold text-slate-900">Quit this quiz?</h3>
+        <p class="text-xs sm:text-sm text-slate-600">No results or progress from this round will be recorded.</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="quitCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Continue Quiz</button>
+        <button id="quitConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Quit Without Saving</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-Out HKDSE Physics Formula Sheet Modal -->
+  <div id="formulaSheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">HKDSE Physics — Data, Formulae &amp; Relationships</h3>
+          <p class="text-[11px] text-slate-500">Reference sheet from Phy-Formulae-e.pdf</p>
+        </div>
+        <button id="closeFormulaBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+          Hide ✕
+        </button>
+      </div>
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-800">
+        <!-- Data Constants -->
+        <section class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wide text-blue-700 border-b border-blue-100 pb-1">Data</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1.5 text-xs">
+            <div>Molar gas constant: <strong>R = 8.31 J mol⁻¹ K⁻¹</strong></div>
+            <div>Avogadro constant: <strong>N<sub>A</sub> = 6.02 × 10²³ mol⁻¹</strong></div>
+            <div>Acceleration due to gravity: <strong>g = 9.81 m s⁻²</strong></div>
+            <div>Gravitational constant: <strong>G = 6.67 × 10⁻¹¹ N m² kg⁻²</strong></div>
+            <div>Speed of light in vacuum: <strong>c = 3.00 × 10⁸ m s⁻¹</strong></div>
+            <div>Charge of electron: <strong>q<sub>e</sub> = 1.60 × 10⁻¹⁹ C</strong></div>
+            <div>Electron rest mass: <strong>m<sub>e</sub> = 9.11 × 10⁻³¹ kg</strong></div>
+            <div>Permittivity of free space: <strong>ε₀ = 8.85 × 10⁻¹² C² N⁻¹ m⁻²</strong></div>
+            <div>Permeability of free space: <strong>μ₀ = 4π × 10⁻⁷ H m⁻¹</strong></div>
+            <div>Atomic mass unit: <strong>u = 1.661 × 10⁻²⁷ kg (≈ 931 MeV)</strong></div>
+            <div>Astronomical unit: <strong>AU = 1.50 × 10¹¹ m</strong></div>
+            <div>Light year: <strong>ly = 9.46 × 10¹⁵ m</strong></div>
+            <div>Parsec: <strong>pc = 3.09 × 10¹⁶ m = 3.26 ly</strong></div>
+            <div>Stefan constant: <strong>σ = 5.67 × 10⁻⁸ W m⁻² K⁻⁴</strong></div>
+            <div>Planck constant: <strong>h = 6.63 × 10⁻³⁴ J s</strong></div>
+          </div>
+        </section>
+
+        <!-- Core Formulae Sections A - E -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <section class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">Rectilinear Motion &amp; Maths</h4>
+            <p>v = u + at &nbsp;|&nbsp; s = ut + ½at² &nbsp;|&nbsp; v² = u² + 2as</p>
+            <p>y = mx + c &nbsp;|&nbsp; Arc length = rθ</p>
+            <p>Cylinder: A = 2πrh + 2πr², V = πr²h</p>
+            <p>Sphere: A = 4πr², V = ⁴⁄₃πr³</p>
+            <p class="text-[11px] text-slate-500">Small angles: sin θ ≈ tan θ ≈ θ (in radians)</p>
+          </section>
+
+          <section class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">A. Heat &amp; Gases</h4>
+            <p><strong>A1.</strong> E = mcΔT &nbsp;<span class="text-slate-500 text-xs">(heating / cooling)</span></p>
+            <p><strong>A2.</strong> E = lΔm &nbsp;<span class="text-slate-500 text-xs">(change of state)</span></p>
+            <p><strong>A3.</strong> pV = nRT &nbsp;<span class="text-slate-500 text-xs">(ideal gas law)</span></p>
+            <p><strong>A4.</strong> pV = ⅓Nm c̄² &nbsp;<span class="text-slate-500 text-xs">(kinetic theory)</span></p>
+            <p><strong>A5.</strong> E<sub>K</sub> = 3RT / 2N<sub>A</sub> &nbsp;<span class="text-slate-500 text-xs">(molecular KE)</span></p>
+          </section>
+
+          <section class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">B. Force &amp; Motion</h4>
+            <p><strong>B1.</strong> F = m(Δv/Δt) = Δp/Δt &nbsp;<span class="text-slate-500 text-xs">(force)</span></p>
+            <p><strong>B2.</strong> moment = F × d</p>
+            <p><strong>B3.</strong> E<sub>P</sub> = mgh &nbsp;|&nbsp; <strong>B4.</strong> E<sub>K</sub> = ½mv²</p>
+            <p><strong>B5.</strong> P = Fv &nbsp;|&nbsp; <strong>B6.</strong> a = v²/r = ω²r</p>
+            <p><strong>B7.</strong> F = Gm₁m₂ / r² &nbsp;<span class="text-slate-500 text-xs">(gravitation)</span></p>
+          </section>
+
+          <section class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">C. Wave Motion &amp; Optics</h4>
+            <p><strong>C1.</strong> Δy = λD / a &nbsp;<span class="text-slate-500 text-xs">(double-slit fringe separation)</span></p>
+            <p><strong>C2.</strong> d sin θ = nλ &nbsp;<span class="text-slate-500 text-xs">(diffraction grating)</span></p>
+            <p><strong>C3.</strong> 1/u + 1/v = 1/f &nbsp;<span class="text-slate-500 text-xs">(single lens equation)</span></p>
+          </section>
+
+          <section class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 md:col-span-2">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">D. Electricity &amp; Magnetism</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
+              <p><strong>D1.</strong> F = Q₁Q₂ / (4πε₀r²) <span class="text-slate-500 text-xs">(Coulomb's law)</span></p>
+              <p><strong>D2.</strong> E = Q / (4πε₀r²) <span class="text-slate-500 text-xs">(E-field of point charge)</span></p>
+              <p><strong>D3.</strong> E = V / d <span class="text-slate-500 text-xs">(parallel plates)</span></p>
+              <p><strong>D4.</strong> R = ρl / A <span class="text-slate-500 text-xs">(resistivity)</span></p>
+              <p><strong>D5.</strong> R = R₁ + R₂ <span class="text-slate-500 text-xs">(series)</span></p>
+              <p><strong>D6.</strong> 1/R = 1/R₁ + 1/R₂ <span class="text-slate-500 text-xs">(parallel)</span></p>
+              <p><strong>D7.</strong> P = IV = I²R <span class="text-slate-500 text-xs">(circuit power)</span></p>
+              <p><strong>D8.</strong> F = BQv sin θ <span class="text-slate-500 text-xs">(moving charge)</span></p>
+              <p><strong>D9.</strong> F = BIl sin θ <span class="text-slate-500 text-xs">(current-carrying wire)</span></p>
+              <p><strong>D10.</strong> B = μ₀I / (2πr) <span class="text-slate-500 text-xs">(long straight wire)</span></p>
+              <p><strong>D11.</strong> B = μ₀NI / l <span class="text-slate-500 text-xs">(long solenoid)</span></p>
+              <p><strong>D12.</strong> ε = N(ΔΦ/Δt) <span class="text-slate-500 text-xs">(induced e.m.f.)</span></p>
+              <p><strong>D13.</strong> V<sub>s</sub>/V<sub>p</sub> ≈ N<sub>s</sub>/N<sub>p</sub> <span class="text-slate-500 text-xs">(transformer)</span></p>
+            </div>
+          </section>
+
+          <section class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">E. Radioactivity &amp; Nuclear Energy</h4>
+            <p><strong>E1.</strong> N = N₀ e⁻ᵏᵗ &nbsp;<span class="text-slate-500 text-xs">(radioactive decay)</span></p>
+            <p><strong>E2.</strong> t½ = ln 2 / k &nbsp;<span class="text-slate-500 text-xs">(half-life)</span></p>
+            <p><strong>E3.</strong> A = kN &nbsp;<span class="text-slate-500 text-xs">(activity)</span></p>
+            <p><strong>E4.</strong> ΔE = Δmc² &nbsp;<span class="text-slate-500 text-xs">(mass-energy)</span></p>
+          </section>
+
+          <section class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">Electives</h4>
+            <p><strong>Astronomy:</strong> U = -GMm/r &nbsp;|&nbsp; P = σAT⁴ &nbsp;|&nbsp; |Δf/f₀| ≈ v/c ≈ |Δλ/λ₀|</p>
+            <p><strong>Atomic World:</strong> ½m<sub>e</sub>v<sub>max</sub>² = hf - φ &nbsp;|&nbsp; E<sub>n</sub> = -13.6/n² eV &nbsp;|&nbsp; λ = h/p = h/mv &nbsp;|&nbsp; θ ≈ 1.22λ/d</p>
+            <p><strong>Energy:</strong> E = Φ/A &nbsp;|&nbsp; Q/t = κA(T<sub>H</sub> - T<sub>C</sub>)/d &nbsp;|&nbsp; U = K/d &nbsp;|&nbsp; P = ½ρAv³</p>
+            <p><strong>Medical:</strong> power = 1/f &nbsp;|&nbsp; L = 10 log(I/I₀) &nbsp;|&nbsp; Z = ρc &nbsp;|&nbsp; I = I₀e⁻ᵘˣ</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact Floating Calculator Widget -->
+  <div id="calcWidget" class="hidden fixed bottom-5 right-5 z-50 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden fade-in">
+    <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+      <span class="text-xs font-bold text-slate-700">Scientific Calculator (deg)</span>
+      <button id="closeCalcBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-1.5 py-0.5 rounded-lg hover:bg-slate-200 transition">✕</button>
+    </div>
+    <div class="p-3 space-y-2.5">
+      <div class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 space-y-0.5">
+        <div id="calcHistory" class="text-right text-[11px] font-medium text-slate-500 min-h-[16px] truncate tabular-nums"></div>
+        <input id="calcDisplay" type="text" readonly value="0" class="w-full text-right text-lg font-bold text-slate-900 bg-transparent focus:outline-none tabular-nums" />
+      </div>
+      <div class="grid grid-cols-5 gap-1.5 text-[11px] font-semibold">
+        <button type="button" data-calc="sin" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">sin</button>
+        <button type="button" data-calc="cos" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">cos</button>
+        <button type="button" data-calc="tan" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">tan</button>
+        <button type="button" data-calc="sqrt" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">√</button>
+        <button type="button" data-calc="sq" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">x²</button>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5 text-xs font-semibold">
+        <button type="button" data-calc="0" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">0</button>
+        <button type="button" data-calc="." class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">.</button>
+        <button type="button" data-calc="+" class="calc-btn py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">+</button>
+        <button type="button" data-calc="=" class="calc-btn py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white">EXE</button>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5 text-xs font-semibold">
+        <button type="button" data-calc="Ans" class="calc-btn col-span-4 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">Ans</button>
       </div>
     </div>
   </div>
@@ -393,15 +635,49 @@
         }
       ],
       mastery: {},
-      stats: { attempts: 0, correct: 0, streak: 0, bestStreak: 0 }
+      stats: { attempts: 0, correct: 0, streak: 0, bestStreak: 0 },
+      history: []
     };
 
     let state = structuredClone(defaultState);
     let quizQueue = [];
     let quizIndex = 0;
     let roundCorrect = 0;
+    let roundAnswered = 0;
+    let roundResults = {};
+    let isQuizActive = false;
     let answeredCurrent = false;
     let modalMode = null;
+    let stopwatchEnabled = false;
+    let roundStartTime = 0;
+    let stopwatchInterval = null;
+    let calcExpression = '';
+    let calcLastAns = 0;
+    function formatElapsed(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function stopStopwatch() {
+      if (stopwatchInterval) {
+        clearInterval(stopwatchInterval);
+        stopwatchInterval = null;
+      }
+    }
+
+    function startStopwatch() {
+      stopStopwatch();
+      roundStartTime = Date.now();
+      $('liveTimerText').textContent = '00:00';
+      $('liveTimerDivider').classList.remove('hidden');
+      $('liveTimerText').classList.remove('hidden');
+      stopwatchInterval = setInterval(() => {
+        const elapsedSec = (Date.now() - roundStartTime) / 1000;
+        $('liveTimerText').textContent = formatElapsed(elapsedSec);
+      }, 1000);
+    }
 
     // --- Persistence ---
     function setSyncStatus(mode) {
@@ -421,6 +697,7 @@
       if (Array.isArray(data.questions)) state.questions = data.questions;
       if (data.mastery && typeof data.mastery === 'object') state.mastery = data.mastery;
       if (data.stats && typeof data.stats === 'object') state.stats = data.stats;
+      if (Array.isArray(data.history)) state.history = data.history;
       if (data.activeSubjectId && state.subjects.some(s => s.id === data.activeSubjectId)) {
         state.activeSubjectId = data.activeSubjectId;
       }
@@ -445,6 +722,7 @@
           questions: state.questions,
           mastery: state.mastery,
           stats: state.stats,
+          history: state.history,
           activeSubjectId: state.activeSubjectId,
           updatedAt: Date.now()
         }));
@@ -549,7 +827,7 @@
           delete state.mastery[id];
           saveToLocalStorage();
           renderAll();
-          startNewQuizRound();
+          showQuizLobby();
           showToast('Question deleted');
         });
       });
@@ -580,6 +858,102 @@
           </div>
         `;
       }).join('');
+
+      renderCharts();
+    }
+
+    function renderRoundHistory() {
+      const container = $('roundHistoryList');
+      if (!container) return;
+      const subjectHistory = (state.history || []).filter(h => h.subjectId === state.activeSubjectId).slice(-10).reverse();
+      if (subjectHistory.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 py-2">No completed rounds yet.</p>`;
+        return;
+      }
+      container.innerHTML = subjectHistory.map((item, idx) => {
+        const avgText = typeof item.avgTimePerQuestion === 'number'
+          ? `${item.avgTimePerQuestion.toFixed(1)}s / question`
+          : 'No timer';
+        const dateStr = item.date ? new Date(item.date).toLocaleDateString() : '';
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-100 bg-slate-50/70 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Round #${subjectHistory.length - idx}</span>
+              <span class="text-slate-400">•</span>
+              <span class="text-slate-500">${escapeHtml(dateStr)}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-semibold text-blue-600">${item.correct}/${item.total} (${item.accuracy}%)</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 font-medium">${escapeHtml(avgText)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCharts() {
+      // 1. Round Accuracy Trend Line Chart (SVG)
+      const accContainer = $('accuracyChartContainer');
+      const subjectHistory = (state.history || []).filter(h => h.subjectId === state.activeSubjectId).slice(-12);
+      if (subjectHistory.length === 0) {
+        accContainer.innerHTML = `<p class="text-xs text-slate-400 text-center">Complete a quiz round to see your trend chart.</p>`;
+      } else {
+        const w = 420;
+        const h = 150;
+        const padX = 28;
+        const padY = 18;
+        const points = subjectHistory.map((item, i) => {
+          const x = subjectHistory.length === 1
+            ? w / 2
+            : padX + (i / (subjectHistory.length - 1)) * (w - padX * 2);
+          const y = h - padY - (item.accuracy / 100) * (h - padY * 2);
+          return { x, y, accuracy: item.accuracy, label: `#${i + 1}` };
+        });
+        const polylinePoints = points.map(p => `${p.x},${p.y}`).join(' ');
+        const circles = points.map(p => `
+          <circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563EB" stroke="#fff" stroke-width="2"></circle>
+          <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="10" font-weight="600" fill="#1E293B">${p.accuracy}%</text>
+          <text x="${p.x}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#64748B">${p.label}</text>
+        `).join('');
+        accContainer.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" class="w-full h-full">
+            <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="#E2E8F0" stroke-dasharray="3 3" />
+            <line x1="${padX}" y1="${h / 2}" x2="${w - padX}" y2="${h / 2}" stroke="#E2E8F0" stroke-dasharray="3 3" />
+            <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="#CBD5E1" />
+            ${subjectHistory.length > 1 ? `<polyline fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="round" points="${polylinePoints}" />` : ''}
+            ${circles}
+          </svg>
+        `;
+      }
+
+      // 2. Topic Mastery Bar Chart
+      const barContainer = $('topicBarChartContainer');
+      const qs = getSubjectQuestions();
+      const topics = getActiveSubject().topics;
+      if (!topics.length) {
+        barContainer.innerHTML = `<p class="text-xs text-slate-400">No topics yet.</p>`;
+      } else {
+        barContainer.innerHTML = topics.map(t => {
+          const tQs = qs.filter(q => q.topic === t);
+          const mastered = tQs.filter(q => state.mastery[q.id] === 'mastered').length;
+          const pct = tQs.length ? Math.round((mastered / tQs.length) * 100) : 0;
+          const shortName = t.length > 10 ? t.slice(0, 9) + '…' : t;
+          return `
+            <div class="flex flex-col items-center justify-end h-full min-w-[44px] flex-1 gap-1">
+              <span class="text-[10px] font-semibold text-slate-600">${pct}%</span>
+              <div class="w-full max-w-[32px] h-28 bg-slate-200/70 rounded-t-lg flex items-end overflow-hidden">
+                <div class="w-full bg-emerald-500 rounded-t-lg transition-all duration-300" style="height: ${pct}%"></div>
+              </div>
+              <span class="text-[9px] text-slate-500 truncate max-w-[56px]" title="${escapeAttr(t)}">${escapeHtml(shortName)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateSetupCount() {
+      const pool = getFilteredPool();
+      $('setupQuestionCount').textContent = `${pool.length} question(s) ready for this round`;
     }
 
     function renderAll() {
@@ -588,31 +962,80 @@
       renderStatsBar();
       renderQuestionBank();
       renderTopicBreakdown();
+      renderRoundHistory();
+      updateSetupCount();
     }
 
     // --- Quiz Logic ---
-    function startNewQuizRound() {
+    function getFilteredPool() {
       const topic = $('quizTopicFilter').value;
       const mode = $('quizModeSelect').value;
       let pool = getSubjectQuestions();
-
       if (topic !== 'ALL') pool = pool.filter(q => q.topic === topic);
       if (mode === 'wrong') pool = pool.filter(q => state.mastery[q.id] === 'wrong');
       if (mode === 'shuffle') pool = [...pool].sort(() => Math.random() - 0.5);
+      return pool;
+    }
 
+    function setFocusUI(active) {
+      isQuizActive = active;
+      $('mainHeader').classList.toggle('hidden', active);
+      $('quickStatsBar').classList.toggle('hidden', active);
+    }
+
+    function showQuizLobby() {
+      stopStopwatch();
+      setFocusUI(false);
+      $('calcWidget').classList.add('hidden');
+      $('toggleCalcBtn').classList.add('hidden');
+      $('liveTimerDivider').classList.add('hidden');
+      $('liveTimerText').classList.add('hidden');
+      $('quizCard').classList.add('hidden');
+      $('quizSummaryCard').classList.add('hidden');
+      $('quizEmptyCard').classList.add('hidden');
+      $('quizSetupCard').classList.remove('hidden');
+      updateSetupCount();
+    }
+
+    function updateLiveAccuracy() {
+      const pct = roundAnswered > 0 ? Math.round((roundCorrect / roundAnswered) * 100) : 0;
+      $('liveAccuracyText').textContent = `Accuracy: ${pct}%`;
+    }
+
+    function startNewQuizRound() {
+      const pool = getFilteredPool();
       quizQueue = pool;
       quizIndex = 0;
       roundCorrect = 0;
+      roundAnswered = 0;
+      roundResults = {};
       answeredCurrent = false;
 
+      $('quizSetupCard').classList.add('hidden');
       $('quizSummaryCard').classList.add('hidden');
+
       if (quizQueue.length === 0) {
+        setFocusUI(false);
         $('quizCard').classList.add('hidden');
         $('quizEmptyCard').classList.remove('hidden');
         return;
       }
+
+      setFocusUI(true);
+      stopwatchEnabled = !!$('quizStopwatchToggle')?.checked;
+      if (stopwatchEnabled) {
+        startStopwatch();
+      } else {
+        stopStopwatch();
+        $('liveTimerDivider').classList.add('hidden');
+        $('liveTimerText').classList.add('hidden');
+      }
+      const hasCalculator = !!$('quizHasCalculatorToggle')?.checked;
+      $('toggleCalcBtn').classList.toggle('hidden', hasCalculator);
+      if (hasCalculator) $('calcWidget').classList.add('hidden');
       $('quizEmptyCard').classList.add('hidden');
       $('quizCard').classList.remove('hidden');
+      updateLiveAccuracy();
       renderCurrentQuestion();
     }
 
@@ -645,21 +1068,11 @@
       const q = quizQueue[quizIndex];
       const isCorrect = selectedIdx === q.answer;
 
-      state.stats.attempts = (state.stats.attempts || 0) + 1;
-      if (isCorrect) {
-        state.stats.correct = (state.stats.correct || 0) + 1;
-        state.stats.streak = (state.stats.streak || 0) + 1;
-        state.stats.bestStreak = Math.max(state.stats.bestStreak || 0, state.stats.streak);
-        state.mastery[q.id] = 'mastered';
-        roundCorrect++;
-      } else {
-        state.stats.streak = 0;
-        state.mastery[q.id] = 'wrong';
-      }
-      saveToLocalStorage();
-      renderStatsBar();
-      renderQuestionBank();
-      renderTopicBreakdown();
+      // Track locally until the round finishes (so quitting records nothing)
+      roundAnswered++;
+      if (isCorrect) roundCorrect++;
+      roundResults[q.id] = isCorrect;
+      updateLiveAccuracy();
 
       document.querySelectorAll('.opt-btn').forEach(btn => {
         const idx = parseInt(btn.dataset.idx, 10);
@@ -693,10 +1106,43 @@
     function nextQuestion() {
       if (!answeredCurrent) return;
       if (quizIndex + 1 >= quizQueue.length) {
+        // Commit round results only upon completion
+        quizQueue.forEach(q => {
+          const ok = roundResults[q.id];
+          state.stats.attempts = (state.stats.attempts || 0) + 1;
+          if (ok) {
+            state.stats.correct = (state.stats.correct || 0) + 1;
+            state.stats.streak = (state.stats.streak || 0) + 1;
+            state.stats.bestStreak = Math.max(state.stats.bestStreak || 0, state.stats.streak);
+            state.mastery[q.id] = 'mastered';
+          } else {
+            state.stats.streak = 0;
+            state.mastery[q.id] = 'wrong';
+          }
+        });
+
+        const pct = Math.round((roundCorrect / quizQueue.length) * 100);
+        const totalElapsedSec = stopwatchEnabled ? (Date.now() - roundStartTime) / 1000 : null;
+        const avgTimePerQuestion = totalElapsedSec !== null ? (totalElapsedSec / quizQueue.length) : null;
+        stopStopwatch();
+        if (!Array.isArray(state.history)) state.history = [];
+        state.history.push({
+          subjectId: state.activeSubjectId,
+          accuracy: pct,
+          correct: roundCorrect,
+          total: quizQueue.length,
+          avgTimePerQuestion,
+          date: new Date().toISOString()
+        });
+
+        saveToLocalStorage();
+        renderAll();
+
+        setFocusUI(false);
         $('quizCard').classList.add('hidden');
         $('quizSummaryCard').classList.remove('hidden');
-        const pct = Math.round((roundCorrect / quizQueue.length) * 100);
-        $('summaryScoreText').textContent = `You scored ${roundCorrect} out of ${quizQueue.length} (${pct}%).`;
+        const timeSummary = avgTimePerQuestion !== null ? ` Avg: ${avgTimePerQuestion.toFixed(1)}s / question.` : '';
+        $('summaryScoreText').textContent = `You scored ${roundCorrect} out of ${quizQueue.length} (${pct}%).${timeSummary}`;
       } else {
         quizIndex++;
         renderCurrentQuestion();
@@ -719,17 +1165,130 @@
       state.activeSubjectId = e.target.value;
       saveToLocalStorage();
       renderAll();
-      startNewQuizRound();
+      showQuizLobby();
     });
 
-    $('quizTopicFilter').addEventListener('change', startNewQuizRound);
-    $('quizModeSelect').addEventListener('change', startNewQuizRound);
+    $('quizTopicFilter').addEventListener('change', updateSetupCount);
+    $('quizModeSelect').addEventListener('change', updateSetupCount);
+    $('startQuizBtn').addEventListener('click', startNewQuizRound);
     $('shuffleRoundBtn').addEventListener('click', () => {
       $('quizModeSelect').value = 'shuffle';
       startNewQuizRound();
-      showToast('Questions shuffled');
     });
-    $('restartRoundBtn').addEventListener('click', startNewQuizRound);
+    $('backToLobbyBtn').addEventListener('click', showQuizLobby);
+    $('toggleFormulaBtn').addEventListener('click', () => {
+      $('formulaSheetModal').classList.toggle('hidden');
+    });
+    $('toggleCalcBtn').addEventListener('click', () => {
+      $('calcWidget').classList.toggle('hidden');
+    });
+    $('closeCalcBtn').addEventListener('click', () => {
+      $('calcWidget').classList.add('hidden');
+    });
+    document.querySelectorAll('.calc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.calc;
+        const display = $('calcDisplay');
+        const history = $('calcHistory');
+
+        // Convert Casio-style expression to safe JavaScript (degrees for trig)
+        const evalCasio = (raw) => {
+          let expr = String(raw || '').trim();
+          if (!expr) return 0;
+
+          // Auto-close any unclosed parentheses like Casio calculators
+          const openCount = (expr.match(/\(/g) || []).length;
+          const closeCount = (expr.match(/\)/g) || []).length;
+          if (openCount > closeCount) expr += ')'.repeat(openCount - closeCount);
+
+          // Implicit multiplication: e.g. 2sin(30), 2(3+4), (2)(3), 5√(4)
+          expr = expr
+            .replace(/(\d|\)|²)([a-z√(])/gi, '$1*$2')
+            .replace(/(\))\s*(\d)/g, '$1*$2');
+
+          // Replace Casio symbols with JS equivalents
+          expr = expr
+            .replace(/×/g, '*')
+            .replace(/÷/g, '/')
+            .replace(/−/g, '-')
+            .replace(/²/g, '**2')
+            .replace(/√\(/g, 'Math.sqrt(')
+            .replace(/\bAns\b/g, `(${calcLastAns})`)
+            .replace(/\bsin\(/g, '_sin(')
+            .replace(/\bcos\(/g, '_cos(')
+            .replace(/\btan\(/g, '_tan(');
+
+          const _sin = (d) => Math.sin((d * Math.PI) / 180);
+          const _cos = (d) => Math.cos((d * Math.PI) / 180);
+          const _tan = (d) => Math.tan((d * Math.PI) / 180);
+
+          return Function(
+            '_sin',
+            '_cos',
+            '_tan',
+            `"use strict"; return (${expr});`
+          )(_sin, _cos, _tan);
+        };
+
+        if (val === 'C') {
+          calcExpression = '';
+          display.value = '0';
+          if (history) history.textContent = '';
+        } else if (val === 'BS') {
+          calcExpression = calcExpression.slice(0, -1);
+          display.value = calcExpression || '0';
+        } else if (val === 'sin' || val === 'cos' || val === 'tan') {
+          calcExpression += `${val}(`;
+          display.value = calcExpression;
+        } else if (val === 'sqrt') {
+          calcExpression += '√(';
+          display.value = calcExpression;
+        } else if (val === 'sq') {
+          calcExpression += '²';
+          display.value = calcExpression;
+        } else if (val === 'Ans') {
+          calcExpression += 'Ans';
+          display.value = calcExpression;
+        } else if (val === '=') {
+          if (!calcExpression) return;
+          try {
+            if (history) history.textContent = `${calcExpression} =`;
+            const result = evalCasio(calcExpression);
+            if (Number.isFinite(result)) {
+              calcLastAns = Number(result.toPrecision(10));
+              calcExpression = String(calcLastAns);
+              display.value = calcExpression;
+            } else {
+              calcExpression = '';
+              display.value = 'Error';
+            }
+          } catch {
+            if (history) history.textContent = '';
+            calcExpression = '';
+            display.value = 'Error';
+          }
+        } else {
+          const symbolMap = { '*': '×', '/': '÷', '-': '−' };
+          calcExpression += symbolMap[val] || val;
+          display.value = calcExpression;
+        }
+      });
+    });
+    $('closeFormulaBtn').addEventListener('click', () => {
+      $('formulaSheetModal').classList.add('hidden');
+    });
+    $('formulaSheetModal').addEventListener('click', (e) => {
+      if (e.target === $('formulaSheetModal')) {
+        $('formulaSheetModal').classList.add('hidden');
+      }
+    });
+    $('quitQuizBtn').addEventListener('click', () => $('quitModal').classList.remove('hidden'));
+    $('quitCancelBtn').addEventListener('click', () => $('quitModal').classList.add('hidden'));
+    $('quitConfirmBtn').addEventListener('click', () => {
+      $('quitModal').classList.add('hidden');
+      showQuizLobby();
+      showToast('Quiz cancelled. No results recorded.');
+    });
     $('nextQuestionBtn').addEventListener('click', nextQuestion);
     $('newRoundBtn').addEventListener('click', startNewQuizRound);
     $('retryWrongBtn').addEventListener('click', () => {
@@ -741,16 +1300,17 @@
     $('resetProgressBtn').addEventListener('click', () => {
       getSubjectQuestions().forEach(q => delete state.mastery[q.id]);
       state.stats = { attempts: 0, correct: 0, streak: 0, bestStreak: 0 };
+      state.history = (state.history || []).filter(h => h.subjectId !== state.activeSubjectId);
       saveToLocalStorage();
       renderAll();
-      startNewQuizRound();
+      showQuizLobby();
       showToast('Subject progress reset');
     });
 
     // Keyboard shortcuts for quiz
     document.addEventListener('keydown', (e) => {
       const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
-      if (inInput || $('tab-quiz').classList.contains('hidden')) return;
+      if (inInput || !isQuizActive || !$('quitModal').classList.contains('hidden')) return;
       const key = e.key.toUpperCase();
       if (!answeredCurrent) {
         if (['A', '1'].includes(key)) handleAnswer(0);
@@ -786,7 +1346,7 @@
       e.target.reset();
       saveToLocalStorage();
       renderAll();
-      startNewQuizRound();
+      showQuizLobby();
       showToast('Question added!');
     });
 
@@ -817,7 +1377,7 @@
       $('simpleModal').classList.add('hidden');
       saveToLocalStorage();
       renderAll();
-      startNewQuizRound();
+      showQuizLobby();
     });
 
     // Export / Import Backup (.json & .md)
@@ -894,7 +1454,7 @@
 
           saveToLocalStorage();
           renderAll();
-          startNewQuizRound();
+          showQuizLobby();
           showToast(`Added ${addedCount} new question(s)! Existing questions kept.`);
         } catch {
           showToast('Could not parse .json / .md file.', true);
@@ -920,7 +1480,7 @@
       setSyncStatus('local');
     }
     renderAll();
-    startNewQuizRound();
+    showQuizLobby();
   </script>
 </body>
 </html>
