@@ -50,9 +50,9 @@
         <button id="exportBackupBtn" type="button" title="Export JSON Backup" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition hidden sm:inline-flex items-center gap-1">
           Export
         </button>
-        <label title="Import JSON Backup" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer hidden sm:inline-flex items-center gap-1">
-          Import
-          <input id="importBackupInput" type="file" accept=".json" class="hidden" />
+        <label title="Import JSON or Markdown (.md) Backup" class="px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5">
+          <span>Import (.json / .md)</span>
+          <input id="importBackupInput" type="file" accept=".json,.md,application/json,text/markdown,text/plain" class="hidden" />
         </label>
         <div class="flex items-center gap-1.5">
           <select id="subjectSelect" class="text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
@@ -106,57 +106,12 @@
             <option value="wrong">Review Wrong Only</option>
           </select>
         </div>
-        <button id="restartRoundBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
-          Start / Restart Round
-        </button>
-      </div>
-
-      <!-- Active Question Card -->
-      <div id="quizCard" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="qTopicBadge" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold">Topic</span>
-            <span id="qPaperBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">Paper</span>
-          </div>
-          <span id="qProgressText" class="font-semibold text-slate-500">1 / 5</span>
-        </div>
-
-        <h2 id="qStemText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></h2>
-
-        <div id="optionsContainer" class="space-y-2.5"></div>
-
-        <!-- Instant Feedback Box -->
-        <div id="feedbackBox" class="hidden rounded-2xl border p-4 space-y-3 fade-in">
-          <div class="flex items-center justify-between">
-            <span id="feedbackTitle" class="text-sm font-bold"></span>
-            <span class="text-[11px] text-slate-500">Shortcut: Enter / Space for Next</span>
-          </div>
-          <p id="feedbackExplanation" class="text-sm text-slate-700 leading-relaxed"></p>
-          <div id="feedbackFrameworkBox" class="bg-white/80 border border-slate-200/80 rounded-xl p-3">
-            <p class="text-[11px] font-bold uppercase tracking-wide text-blue-700 mb-1">Answering Framework</p>
-            <p id="feedbackFramework" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed"></p>
-          </div>
-          <div class="flex justify-end">
-            <button id="nextQuestionBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
-              Next Question →
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- End of Round Summary -->
-      <div id="quizSummaryCard" class="hidden bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center space-y-4 fade-in">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center text-2xl font-bold">
-          ✓
-        </div>
-        <h2 class="text-xl font-bold text-slate-900">Round Complete!</h2>
-        <p id="summaryScoreText" class="text-sm text-slate-600"></p>
-        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button id="retryWrongBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold transition">
-            Retry Wrong Only
+        <div class="flex items-center gap-2">
+          <button id="shuffleRoundBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+            Shuffle
           </button>
-          <button id="newRoundBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
-            Practice Again
+          <button id="restartRoundBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+            Start / Restart Round
           </button>
         </div>
       </div>
@@ -170,6 +125,20 @@
 
     <!-- TAB 2: MANAGE & UPLOAD -->
     <section id="tab-manage" class="hidden space-y-6 fade-in">
+
+      <!-- Prominent Import Card (.json / .md) -->
+      <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h2 class="text-base font-bold text-blue-950">Import Question Bank (.json or .md)</h2>
+          <p class="text-xs sm:text-sm text-blue-800/80">
+            Upload your exported <code>.json</code> or Markdown (<code>.md</code>) file directly to load topics and questions.
+          </p>
+        </div>
+        <label class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2 shrink-0">
+          <span>Choose .json / .md File</span>
+          <input id="manageImportInput" type="file" accept=".json,.md,application/json,text/markdown,text/plain" class="hidden" />
+        </label>
+      </div>
 
       <!-- Add Single Question -->
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
@@ -217,88 +186,6 @@
             </button>
           </div>
         </form>
-      </div>
-
-      <!-- PDF Extraction & Generate MCQs from Notes -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">PDF Extraction &amp; Generate MCQs from Notes</h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Extract text from text-based PDFs (scanned PDFs, diagrams/graphs, and complex math equations may need manual cleanup) and turn notes into editable HKDSE-style MCQs.
-            </p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 cursor-pointer transition">
-              Upload PDF (.pdf)
-              <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" class="hidden" />
-            </label>
-          </div>
-        </div>
-
-        <!-- Optional Gemini API Key Bar -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="text-xs text-slate-600">
-            <span class="font-semibold text-slate-800">Optional AI Mode (Gemini API Key):</span>
-            Saved only in your browser&rsquo;s <code>localStorage</code>. Leave blank to use the built-in offline smart generator.
-          </div>
-          <div class="flex items-center gap-2 w-full md:w-auto">
-            <input id="geminiApiKeyInput" type="password" placeholder="Paste Gemini API key..." class="flex-1 md:w-60 text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-            <button id="saveGeminiKeyBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shrink-0">Save Key</button>
-            <button id="clearGeminiKeyBtn" type="button" class="px-2.5 py-2 rounded-lg text-xs font-medium border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 shrink-0">Clear</button>
-          </div>
-        </div>
-
-        <!-- Notes Input & Generator Controls -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="lg:col-span-2 space-y-2">
-            <div class="flex items-center justify-between">
-              <label for="notesSourceTextarea" class="text-xs font-semibold text-slate-700">Revision Notes / Extracted PDF Text (Editable)</label>
-              <span id="pdfStatusText" class="text-[11px] text-slate-400">No PDF loaded</span>
-            </div>
-            <textarea id="notesSourceTextarea" rows="7" placeholder="Paste HKDSE Physics notes, definitions, formulas (e.g., E = m c ΔT), or upload a text-based PDF above..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
-          </div>
-
-          <div class="space-y-3 bg-slate-50/80 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
-            <div class="space-y-3">
-              <div>
-                <label for="genTopicSelect" class="block text-xs font-medium text-slate-600 mb-1">Target Topic</label>
-                <select id="genTopicSelect" class="w-full text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
-              </div>
-              <div>
-                <label for="genModeSelect" class="block text-xs font-medium text-slate-600 mb-1">Generation Mode</label>
-                <select id="genModeSelect" class="w-full text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-                  <option value="offline">Offline Smart Generator (No API key)</option>
-                  <option value="gemini">AI Generator (Gemini API Key)</option>
-                </select>
-              </div>
-              <div>
-                <label for="genCountInput" class="block text-xs font-medium text-slate-600 mb-1">Target Count (1–12)</label>
-                <input id="genCountInput" type="number" min="1" max="12" value="5" class="w-full text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-              </div>
-            </div>
-
-            <button id="generateDraftsBtn" type="button" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition mt-3">
-              Generate Draft MCQs
-            </button>
-          </div>
-        </div>
-
-        <!-- Draft Review Queue -->
-        <div id="draftQueueSection" class="hidden space-y-3 pt-2 border-t border-slate-100">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Draft Review Queue (<span id="draftCountBadge">0</span>)</h3>
-              <p class="text-xs text-slate-500">Edit stems, options, answers, or answering frameworks before saving to your Question Bank.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="selectAllDraftsBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-50">Toggle All</button>
-              <button id="clearDraftsBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-200 text-rose-600 hover:bg-rose-50">Discard</button>
-              <button id="saveSelectedDraftsBtn" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Save Selected to Bank</button>
-            </div>
-          </div>
-          <div id="draftListContainer" class="space-y-3"></div>
-        </div>
       </div>
 
       <!-- Existing Question Bank List -->
@@ -393,7 +280,8 @@
             'Force & Motion',
             'Wave Motion',
             'Electricity & Magnetism',
-            'Radioactivity & Nuclear Energy'
+            'Radioactivity & Nuclear Energy',
+            'Optics (Ch. 15)'
           ]
         }
       ],
@@ -477,6 +365,166 @@
           answer: 2,
           explanation: '18 hours is 18 / 6 = 3 half-lives. The remaining fraction is (1/2)³ = 1/8.',
           framework: '1. Count number of half-lives: n = t / t½ = 18 / 6 = 3.\n2. Apply N / N₀ = (1/2)ⁿ = (1/2)³ = 1/8.'
+        },
+        {
+          id: 'opt_15_1',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'Which of the following statements concerning real images is/are correct? (1) Real images are always diminished. (2) Real images can be photographed with a camera. (3) Without a screen, real images cannot be seen by the eye.',
+          options: [
+            '(1) only',
+            '(2) only',
+            '(1) and (3) only',
+            '(2) and (3) only'
+          ],
+          answer: 1,
+          explanation: 'Real images can be magnified, same-size, or diminished depending on object distance, and they can be viewed directly by the eye when rays enter it—so only (2) is correct.',
+          framework: '1. Check magnification: real images can be <, =, or > object (reject 1).\n2. Real rays converge ⇒ can be captured on film/sensor (accept 2).\n3. Eye sees diverging rays from the image even without a screen (reject 3).'
+        },
+        {
+          id: 'opt_15_2',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'Eric stands 1 m in front of a plane mirror. Martha stands 2 m behind Eric. What is the distance between Eric and the image of Martha formed by the mirror?',
+          options: [
+            '3 m',
+            '4 m',
+            '5 m',
+            '6 m'
+          ],
+          answer: 1,
+          explanation: 'Martha is 1 + 2 = 3 m in front of the mirror, so her image is 3 m behind the mirror. Distance from Eric (1 m in front) to Martha’s image = 1 + 3 = 4 m.',
+          framework: '1. Object distance of Martha = 1 + 2 = 3 m.\n2. Image distance behind mirror = 3 m.\n3. Add Eric’s distance in front (1 m) + image distance (3 m) = 4 m.'
+        },
+        {
+          id: 'opt_15_3',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'Two plane mirrors are inclined at an angle of 60° to each other. How many images of an object placed between them can be formed?',
+          options: [
+            '3',
+            '4',
+            '5',
+            '6'
+          ],
+          answer: 2,
+          explanation: 'Using n = (360° / θ) - 1 = (360° / 60°) - 1 = 5 images.',
+          framework: '1. Check if 360° / θ is an even integer (6, even).\n2. Apply n = (360° / θ) - 1 = 5.'
+        },
+        {
+          id: 'opt_15_4',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'A light ray passes from glass (refractive index 1.5) into water (refractive index 1.33) at an angle of incidence of 30°. What is the angle of refraction in water?',
+          options: [
+            '26.3°',
+            '30.0°',
+            '34.3°',
+            '41.8°'
+          ],
+          answer: 2,
+          explanation: 'By Snell’s law, 1.5 sin(30°) = 1.33 sin(r) ⇒ sin(r) = 0.5639 ⇒ r ≈ 34.3°.',
+          framework: '1. Write n₁ sin θ₁ = n₂ sin θ₂.\n2. Substitute 1.5 × sin(30°) = 1.33 × sin(r).\n3. Less dense medium (water) ⇒ bends away from normal (r > 30°).'
+        },
+        {
+          id: 'opt_15_5',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'Two coloured lights, X and Y, travel from vacuum into glass. If X bends more strongly towards the normal than Y, which of the following descriptions is correct?',
+          options: [
+            'Glass has a greater refractive index for Y and X travels faster in vacuum.',
+            'Glass has a greater refractive index for X and X travels with the same speed as Y in vacuum.',
+            'Glass has a smaller refractive index for X and both have the same speed in glass.',
+            'X has a smaller refractive index in vacuum than Y.'
+          ],
+          answer: 1,
+          explanation: 'In vacuum, all electromagnetic waves travel at c. Bending more towards the normal in glass means a larger refractive index n_X > n_Y.',
+          framework: '1. Vacuum speed = c for all colours (same).\n2. Larger deflection toward normal ⇒ larger n = c / v.\n3. Therefore n_X > n_Y.'
+        },
+        {
+          id: 'opt_15_6',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'Which of the following statements about total internal reflection is/are correct? (1) The angle of incidence is less than the critical angle. (2) Both reflected and refracted rays appear. (3) The ray is travelling from an optically denser medium to an optically less dense medium.',
+          options: [
+            '(1) only',
+            '(2) only',
+            '(3) only',
+            '(1) and (3) only'
+          ],
+          answer: 2,
+          explanation: 'Total internal reflection requires travelling from optically denser to less dense medium AND angle of incidence > critical angle, with no refracted ray.',
+          framework: '1. Condition 1: denser → less dense (accept 3).\n2. Condition 2: θ_i > c (reject 1).\n3. No refracted ray in TIR (reject 2).'
+        },
+        {
+          id: 'opt_15_7',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'A diver at a depth x below the water surface looks up and finds that the sky appears to be within a circle of radius r. What is the critical angle of water in terms of r and x?',
+          options: [
+            'sin⁻¹(r/x)',
+            'cos⁻¹(r/x)',
+            'tan⁻¹(r/x)',
+            'tan⁻¹(x/r)'
+          ],
+          answer: 2,
+          explanation: 'The edge of the circular window corresponds to rays incident at the critical angle c, forming a right triangle with opposite = r and adjacent = x, so tan(c) = r / x.',
+          framework: '1. Sketch depth x (vertical/adjacent) and radius r (horizontal/opposite).\n2. Edge ray is at critical angle c.\n3. c = tan⁻¹(r / x).'
+        },
+        {
+          id: 'opt_15_8',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'An illuminated object is placed 20 cm in front of a convex lens and a sharp image is formed on a screen at a distance of 16 cm from the lens. The focal length of the convex lens is',
+          options: [
+            'less than 8 cm.',
+            'between 8 cm and 10 cm.',
+            'between 10 cm and 16 cm.',
+            'greater than 16 cm.'
+          ],
+          answer: 1,
+          explanation: 'Using 1/f = 1/u + 1/v = 1/20 + 1/16 = 9/80 ⇒ f = 80/9 ≈ 8.89 cm, which lies between 8 cm and 10 cm.',
+          framework: '1. Apply 1/f = 1/u + 1/v with u = 20 cm, v = 16 cm.\n2. f = uv / (u + v) = 320 / 36 ≈ 8.9 cm.\n3. Match interval: 8 cm < f < 10 cm.'
+        },
+        {
+          id: 'opt_15_9',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'An object is placed 15 cm from a lens and produces a virtual image which is magnified 2 times. What are the type and focal length of the lens?',
+          options: [
+            'Concave lens of focal length 10 cm',
+            'Concave lens of focal length 30 cm',
+            'Convex lens of focal length 10 cm',
+            'Convex lens of focal length 30 cm'
+          ],
+          answer: 3,
+          explanation: 'Virtual image with m = +2 ⇒ v = -2u = -30 cm. Using 1/f = 1/15 + 1/(-30) = 1/30 ⇒ f = +30 cm (convex lens).',
+          framework: '1. Virtual magnified image ⇒ m = v/u = +2 ⇒ v = -2u = -30 cm.\n2. 1/f = 1/u + 1/v = 1/15 - 1/30 = 1/30.\n3. Positive f ⇒ convex lens of focal length 30 cm.'
+        },
+        {
+          id: 'opt_15_10',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'An object is placed at the focus of a concave lens of focal length 10 cm. What is the magnification of the image formed?',
+          options: [
+            '0.25',
+            '0.5',
+            '1.0',
+            '2.0'
+          ],
+          answer: 1,
+          explanation: 'For a concave lens, f = -10 cm. With u = 10 cm, 1/v = 1/f - 1/u = -1/10 - 1/10 = -1/5 ⇒ v = -5 cm. Magnification m = |v/u| = 5/10 = 0.5.',
+          framework: '1. Concave lens ⇒ f = -10 cm; object at focus ⇒ u = 10 cm.\n2. 1/v = -1/10 - 1/10 = -2/10 ⇒ v = -5 cm.\n3. m = |v/u| = 0.5.'
         }
       ],
       mastery: {}, // { [questionId]: 'mastered' | 'wrong' }
@@ -1021,6 +1069,11 @@
 
     $('quizTopicFilter').addEventListener('change', startNewQuizRound);
     $('quizModeSelect').addEventListener('change', startNewQuizRound);
+    $('shuffleRoundBtn').addEventListener('click', () => {
+      $('quizModeSelect').value = 'shuffle';
+      startNewQuizRound();
+      showToast('Questions shuffled');
+    });
     $('restartRoundBtn').addEventListener('click', startNewQuizRound);
     $('nextQuestionBtn').addEventListener('click', nextQuestion);
     $('newRoundBtn').addEventListener('click', startNewQuizRound);
@@ -1233,40 +1286,40 @@
         btn.textContent = 'Generate Draft MCQs';
       }
     });
+    function handleImportFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          let raw = String(reader.result || '').trim();
+          // Strip optional Markdown code fences (e.g. ```json ... ``` or ```markdown ... ```)
+          raw = raw.replace(/^```[a-zA-Z0-9_-]*\s*\r?\n/, '').replace(/\r?\n```(?:eof)?\s*$/i, '').trim();
+          // Unescape markdown-escaped brackets if saved from a markdown editor
+          raw = raw.replace(/\\\[/g, '[').replace(/\\\]/g, ']');
+          const data = JSON.parse(raw);
+          if (!Array.isArray(data.questions) || !Array.isArray(data.subjects)) {
+            return showToast('Invalid import file format.', true);
+          }
+          applyStatePayload(data);
+          saveToLocalStorage();
+          renderAll();
+          startNewQuizRound();
+          showToast(`Imported ${data.questions.length} question(s)!`);
+        } catch {
+          showToast('Could not parse .json / .md file.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
 
-    $('selectAllDraftsBtn').addEventListener('click', () => {
-      const allSelected = draftQuestions.every(d => d.selected);
-      draftQuestions.forEach(d => d.selected = !allSelected);
-      renderDraftQueue();
+    $('importBackupInput').addEventListener('change', (e) => {
+      handleImportFile(e.target.files?.[0]);
+      e.target.value = '';
     });
-    $('clearDraftsBtn').addEventListener('click', () => {
-      draftQuestions = [];
-      renderDraftQueue();
-      showToast('Drafts discarded');
-    });
-    $('saveSelectedDraftsBtn').addEventListener('click', () => {
-      const selected = draftQuestions.filter(d => d.selected && d.question.trim());
-      if (!selected.length) return showToast('Select at least one draft to save.', true);
-      selected.forEach(d => {
-        const topic = ensureTopicExists(d.topic || $('genTopicSelect').value || 'General');
-        state.questions.push({
-          id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-          subjectId: state.activeSubjectId,
-          topic,
-          paper: d.paper || 'Notes Draft',
-          question: d.question.trim(),
-          options: d.options.length === 4 ? d.options : ['A', 'B', 'C', 'D'],
-          answer: parseAnswerIndex(d.answer),
-          explanation: (d.explanation || '').trim(),
-          framework: (d.framework || '').trim()
-        });
-      });
-      draftQuestions = [];
-      renderDraftQueue();
-      saveToLocalStorage();
-      renderAll();
-      startNewQuizRound();
-      showToast(`Saved ${selected.length} MCQ(s) to ${getActiveSubject().name}`);
+
+    $('manageImportInput').addEventListener('change', (e) => {
+      handleImportFile(e.target.files?.[0]);
+      e.target.value = '';
     });
 
     // --- Boot ---
