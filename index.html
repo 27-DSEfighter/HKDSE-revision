@@ -8,8 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- PDF.js for client-side text-based PDF extraction -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -112,6 +110,53 @@
           </button>
           <button id="restartRoundBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
             Start / Restart Round
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Quiz Card -->
+      <div id="quizCard" class="hidden bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="qTopicBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">Topic</span>
+            <span id="qPaperBadge" class="text-xs text-slate-500 font-medium">Past Paper</span>
+          </div>
+          <span id="qProgressText" class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">1 / 10</span>
+        </div>
+
+        <p id="qStemText" class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed whitespace-pre-line"></p>
+
+        <div id="optionsContainer" class="space-y-2.5"></div>
+
+        <!-- Feedback Box -->
+        <div id="feedbackBox" class="hidden rounded-2xl border p-4 space-y-3 fade-in">
+          <p id="feedbackTitle" class="text-sm font-bold"></p>
+          <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+          <div id="feedbackFrameworkBox" class="hidden bg-white/80 border border-slate-200 rounded-xl p-3 space-y-1">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Answering Framework</p>
+            <p id="feedbackFramework" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line"></p>
+          </div>
+          <div class="flex justify-end pt-1">
+            <button id="nextQuestionBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+              Next Question →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Round Summary Card -->
+      <div id="quizSummaryCard" class="hidden bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto text-xl font-bold">✓</div>
+        <div class="space-y-1">
+          <h2 class="text-lg font-bold text-slate-900">Round Complete!</h2>
+          <p id="summaryScoreText" class="text-sm text-slate-600"></p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <button id="retryWrongBtn" type="button" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">
+            Review Wrong Only
+          </button>
+          <button id="newRoundBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition">
+            Start New Round
           </button>
         </div>
       </div>
@@ -234,7 +279,6 @@
     // --- Helpers ---
     const $ = (id) => document.getElementById(id);
     const LOCAL_STORAGE_KEY = 'hkdse_revision_studio_state_v1';
-    const GEMINI_KEY_STORAGE = 'hkdse_revision_gemini_api_key_v1';
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -246,16 +290,6 @@
 
     function escapeAttr(str) {
       return escapeHtml(str).replace(/'/g, '&#39;');
-    }
-
-    function parseAnswerIndex(val) {
-      if (typeof val === 'number' && val >= 0 && val <= 3) return val;
-      const s = String(val ?? '').trim().toUpperCase();
-      if (s === 'A' || s === '0') return 0;
-      if (s === 'B' || s === '1') return 1;
-      if (s === 'C' || s === '2') return 2;
-      if (s === 'D' || s === '3') return 3;
-      return 0;
     }
 
     function showToast(msg, isError = false) {
@@ -308,12 +342,7 @@
           topic: 'Force & Motion',
           paper: 'HKDSE Physics Sample',
           question: 'A block of mass 2 kg moves on a smooth horizontal table. A net force of 6 N acts on it for 4 s from rest. What is its final momentum?',
-          options: [
-            '6 N s',
-            '12 N s',
-            '24 N s',
-            '48 N s'
-          ],
+          options: ['6 N s', '12 N s', '24 N s', '48 N s'],
           answer: 2,
           explanation: 'By impulse-momentum theorem, change in momentum Δp = F t = 6 × 4 = 24 N s. Since it starts from rest, final momentum is 24 N s.',
           framework: '1. List knowns: m = 2 kg, F = 6 N, t = 4 s, u = 0.\n2. Use Impulse = Δp = F t directly (no need to find a or v).\n3. Check units: N s = kg m s⁻¹.'
@@ -324,12 +353,7 @@
           topic: 'Wave Motion',
           paper: 'HKDSE Physics Sample',
           question: 'When a water wave travels from a deep region to a shallow region, which quantity remains unchanged?',
-          options: [
-            'Wave speed',
-            'Wavelength',
-            'Frequency',
-            'Direction of travel (for oblique incidence)'
-          ],
+          options: ['Wave speed', 'Wavelength', 'Frequency', 'Direction of travel (for oblique incidence)'],
           answer: 2,
           explanation: 'Frequency is determined solely by the wave source and does not change during refraction.',
           framework: '1. Source controls frequency f (always constant).\n2. Shallow water ⇒ speed v decreases.\n3. From v = f λ, wavelength λ decreases proportionally.'
@@ -340,12 +364,7 @@
           topic: 'Electricity & Magnetism',
           paper: 'HKDSE Physics Sample',
           question: 'Two identical resistors of resistance R are connected in parallel across a cell of negligible internal resistance. Compared with a single resistor, the total power dissipated is:',
-          options: [
-            'halved',
-            'the same',
-            'doubled',
-            'quadrupled'
-          ],
+          options: ['halved', 'the same', 'doubled', 'quadrupled'],
           answer: 2,
           explanation: 'Equivalent resistance becomes R/2. With constant voltage V, P = V² / R_eq doubles.',
           framework: '1. Identify what is constant (V across the parallel network).\n2. Choose P = V² / R.\n3. R_eq = R/2 ⇒ P_new = 2 × (V²/R).'
@@ -356,12 +375,7 @@
           topic: 'Radioactivity & Nuclear Energy',
           paper: 'HKDSE Physics Sample',
           question: 'A radioactive source has a half-life of 6 hours. What fraction of the original undecayed nuclei remains after 18 hours?',
-          options: [
-            '1/3',
-            '1/6',
-            '1/8',
-            '1/9'
-          ],
+          options: ['1/3', '1/6', '1/8', '1/9'],
           answer: 2,
           explanation: '18 hours is 18 / 6 = 3 half-lives. The remaining fraction is (1/2)³ = 1/8.',
           framework: '1. Count number of half-lives: n = t / t½ = 18 / 6 = 3.\n2. Apply N / N₀ = (1/2)ⁿ = (1/2)³ = 1/8.'
@@ -371,168 +385,18 @@
           subjectId: 'physics',
           topic: 'Optics (Ch. 15)',
           paper: 'Ch. 15 Notes & MC',
-          question: 'Which of the following statements concerning real images is/are correct? (1) Real images are always diminished. (2) Real images can be photographed with a camera. (3) Without a screen, real images cannot be seen by the eye.',
-          options: [
-            '(1) only',
-            '(2) only',
-            '(1) and (3) only',
-            '(2) and (3) only'
-          ],
+          question: 'Which of the following statements concerning real images is/are correct?\n\n(1) Real images are always diminished.\n(2) Real images can be photographed with a camera.\n(3) Without a screen, real images cannot be seen by the eye.',
+          options: ['(1) only', '(2) only', '(1) and (3) only', '(2) and (3) only'],
           answer: 1,
           explanation: 'Real images can be magnified, same-size, or diminished depending on object distance, and they can be viewed directly by the eye when rays enter it—so only (2) is correct.',
           framework: '1. Check magnification: real images can be <, =, or > object (reject 1).\n2. Real rays converge ⇒ can be captured on film/sensor (accept 2).\n3. Eye sees diverging rays from the image even without a screen (reject 3).'
-        },
-        {
-          id: 'opt_15_2',
-          subjectId: 'physics',
-          topic: 'Optics (Ch. 15)',
-          paper: 'Ch. 15 Notes & MC',
-          question: 'Eric stands 1 m in front of a plane mirror. Martha stands 2 m behind Eric. What is the distance between Eric and the image of Martha formed by the mirror?',
-          options: [
-            '3 m',
-            '4 m',
-            '5 m',
-            '6 m'
-          ],
-          answer: 1,
-          explanation: 'Martha is 1 + 2 = 3 m in front of the mirror, so her image is 3 m behind the mirror. Distance from Eric (1 m in front) to Martha’s image = 1 + 3 = 4 m.',
-          framework: '1. Object distance of Martha = 1 + 2 = 3 m.\n2. Image distance behind mirror = 3 m.\n3. Add Eric’s distance in front (1 m) + image distance (3 m) = 4 m.'
-        },
-        {
-          id: 'opt_15_3',
-          subjectId: 'physics',
-          topic: 'Optics (Ch. 15)',
-          paper: 'Ch. 15 Notes & MC',
-          question: 'Two plane mirrors are inclined at an angle of 60° to each other. How many images of an object placed between them can be formed?',
-          options: [
-            '3',
-            '4',
-            '5',
-            '6'
-          ],
-          answer: 2,
-          explanation: 'Using n = (360° / θ) - 1 = (360° / 60°) - 1 = 5 images.',
-          framework: '1. Check if 360° / θ is an even integer (6, even).\n2. Apply n = (360° / θ) - 1 = 5.'
-        },
-        {
-          id: 'opt_15_4',
-          subjectId: 'physics',
-          topic: 'Optics (Ch. 15)',
-          paper: 'Ch. 15 Notes & MC',
-          question: 'A light ray passes from glass (refractive index 1.5) into water (refractive index 1.33) at an angle of incidence of 30°. What is the angle of refraction in water?',
-          options: [
-            '26.3°',
-            '30.0°',
-            '34.3°',
-            '41.8°'
-          ],
-          answer: 2,
-          explanation: 'By Snell’s law, 1.5 sin(30°) = 1.33 sin(r) ⇒ sin(r) = 0.5639 ⇒ r ≈ 34.3°.',
-          framework: '1. Write n₁ sin θ₁ = n₂ sin θ₂.\n2. Substitute 1.5 × sin(30°) = 1.33 × sin(r).\n3. Less dense medium (water) ⇒ bends away from normal (r > 30°).'
-        },
-        {
-          id: 'opt_15_5',
-          subjectId: 'physics',
-          topic: 'Optics (Ch. 15)',
-          paper: 'Ch. 15 Notes & MC',
-          question: 'Two coloured lights, X and Y, travel from vacuum into glass. If X bends more strongly towards the normal than Y, which of the following descriptions is correct?',
-          options: [
-            'Glass has a greater refractive index for Y and X travels faster in vacuum.',
-            'Glass has a greater refractive index for X and X travels with the same speed as Y in vacuum.',
-            'Glass has a smaller refractive index for X and both have the same speed in glass.',
-            'X has a smaller refractive index in vacuum than Y.'
-          ],
-          answer: 1,
-          explanation: 'In vacuum, all electromagnetic waves travel at c. Bending more towards the normal in glass means a larger refractive index n_X > n_Y.',
-          framework: '1. Vacuum speed = c for all colours (same).\n2. Larger deflection toward normal ⇒ larger n = c / v.\n3. Therefore n_X > n_Y.'
-        },
-        {
-          id: 'opt_15_6',
-          subjectId: 'physics',
-          topic: 'Optics (Ch. 15)',
-          paper: 'Ch. 15 Notes & MC',
-          question: 'Which of the following statements about total internal reflection is/are correct? (1) The angle of incidence is less than the critical angle. (2) Both reflected and refracted rays appear. (3) The ray is travelling from an optically denser medium to an optically less dense medium.',
-          options: [
-            '(1) only',
-            '(2) only',
-            '(3) only',
-            '(1) and (3) only'
-          ],
-          answer: 2,
-          explanation: 'Total internal reflection requires travelling from optically denser to less dense medium AND angle of incidence > critical angle, with no refracted ray.',
-          framework: '1. Condition 1: denser → less dense (accept 3).\n2. Condition 2: θ_i > c (reject 1).\n3. No refracted ray in TIR (reject 2).'
-        },
-        {
-          id: 'opt_15_7',
-          subjectId: 'physics',
-          topic: 'Optics (Ch. 15)',
-          paper: 'Ch. 15 Notes & MC',
-          question: 'A diver at a depth x below the water surface looks up and finds that the sky appears to be within a circle of radius r. What is the critical angle of water in terms of r and x?',
-          options: [
-            'sin⁻¹(r/x)',
-            'cos⁻¹(r/x)',
-            'tan⁻¹(r/x)',
-            'tan⁻¹(x/r)'
-          ],
-          answer: 2,
-          explanation: 'The edge of the circular window corresponds to rays incident at the critical angle c, forming a right triangle with opposite = r and adjacent = x, so tan(c) = r / x.',
-          framework: '1. Sketch depth x (vertical/adjacent) and radius r (horizontal/opposite).\n2. Edge ray is at critical angle c.\n3. c = tan⁻¹(r / x).'
-        },
-        {
-          id: 'opt_15_8',
-          subjectId: 'physics',
-          topic: 'Optics (Ch. 15)',
-          paper: 'Ch. 15 Notes & MC',
-          question: 'An illuminated object is placed 20 cm in front of a convex lens and a sharp image is formed on a screen at a distance of 16 cm from the lens. The focal length of the convex lens is',
-          options: [
-            'less than 8 cm.',
-            'between 8 cm and 10 cm.',
-            'between 10 cm and 16 cm.',
-            'greater than 16 cm.'
-          ],
-          answer: 1,
-          explanation: 'Using 1/f = 1/u + 1/v = 1/20 + 1/16 = 9/80 ⇒ f = 80/9 ≈ 8.89 cm, which lies between 8 cm and 10 cm.',
-          framework: '1. Apply 1/f = 1/u + 1/v with u = 20 cm, v = 16 cm.\n2. f = uv / (u + v) = 320 / 36 ≈ 8.9 cm.\n3. Match interval: 8 cm < f < 10 cm.'
-        },
-        {
-          id: 'opt_15_9',
-          subjectId: 'physics',
-          topic: 'Optics (Ch. 15)',
-          paper: 'Ch. 15 Notes & MC',
-          question: 'An object is placed 15 cm from a lens and produces a virtual image which is magnified 2 times. What are the type and focal length of the lens?',
-          options: [
-            'Concave lens of focal length 10 cm',
-            'Concave lens of focal length 30 cm',
-            'Convex lens of focal length 10 cm',
-            'Convex lens of focal length 30 cm'
-          ],
-          answer: 3,
-          explanation: 'Virtual image with m = +2 ⇒ v = -2u = -30 cm. Using 1/f = 1/15 + 1/(-30) = 1/30 ⇒ f = +30 cm (convex lens).',
-          framework: '1. Virtual magnified image ⇒ m = v/u = +2 ⇒ v = -2u = -30 cm.\n2. 1/f = 1/u + 1/v = 1/15 - 1/30 = 1/30.\n3. Positive f ⇒ convex lens of focal length 30 cm.'
-        },
-        {
-          id: 'opt_15_10',
-          subjectId: 'physics',
-          topic: 'Optics (Ch. 15)',
-          paper: 'Ch. 15 Notes & MC',
-          question: 'An object is placed at the focus of a concave lens of focal length 10 cm. What is the magnification of the image formed?',
-          options: [
-            '0.25',
-            '0.5',
-            '1.0',
-            '2.0'
-          ],
-          answer: 1,
-          explanation: 'For a concave lens, f = -10 cm. With u = 10 cm, 1/v = 1/f - 1/u = -1/10 - 1/10 = -1/5 ⇒ v = -5 cm. Magnification m = |v/u| = 5/10 = 0.5.',
-          framework: '1. Concave lens ⇒ f = -10 cm; object at focus ⇒ u = 10 cm.\n2. 1/v = -1/10 - 1/10 = -2/10 ⇒ v = -5 cm.\n3. m = |v/u| = 0.5.'
         }
       ],
-      mastery: {}, // { [questionId]: 'mastered' | 'wrong' }
+      mastery: {},
       stats: { attempts: 0, correct: 0, streak: 0, bestStreak: 0 }
     };
 
     let state = structuredClone(defaultState);
-    let draftQuestions = [];
     let quizQueue = [];
     let quizIndex = 0;
     let roundCorrect = 0;
@@ -597,9 +461,7 @@
     function ensureTopicExists(topicName) {
       const clean = (topicName || 'General').trim();
       const subj = getActiveSubject();
-      if (!subj.topics.includes(clean)) {
-        subj.topics.push(clean);
-      }
+      if (!subj.topics.includes(clean)) subj.topics.push(clean);
       return clean;
     }
 
@@ -630,13 +492,6 @@
         ? topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('')
         : `<option value="General">General</option>`;
       if ([...formSelect.options].some(o => o.value === prevForm)) formSelect.value = prevForm;
-
-      const genSelect = $('genTopicSelect');
-      const prevGen = genSelect.value;
-      genSelect.innerHTML = topics.length
-        ? topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('')
-        : `<option value="General">General</option>`;
-      if ([...genSelect.options].some(o => o.value === prevGen)) genSelect.value = prevGen;
     }
 
     function renderStatsBar() {
@@ -677,7 +532,7 @@
                 <span class="text-[11px] text-slate-500">${escapeHtml(q.paper || '')}</span>
                 ${badge}
               </div>
-              <p class="text-sm font-medium text-slate-900 leading-snug">${escapeHtml(q.question)}</p>
+              <p class="text-sm font-medium text-slate-900 leading-snug whitespace-pre-line">${escapeHtml(q.question)}</p>
               <p class="text-xs text-slate-500">Answer: <strong>${['A','B','C','D'][q.answer]}</strong> — ${escapeHtml(q.options[q.answer] || '')}</p>
             </div>
             <button type="button" data-del-id="${escapeAttr(q.id)}" class="delete-q-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 shrink-0 self-start">
@@ -848,206 +703,6 @@
       }
     }
 
-    // --- PDF Extraction (PDF.js) ---
-    async function extractTextFromPdfFile(file) {
-      if (!window.pdfjsLib) throw new Error('PDF.js library did not load.');
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const pages = [];
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        const text = content.items.map(item => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
-        if (text) pages.push(`[Page ${p}] ${text}`);
-      }
-      return pages.join('\n\n');
-    }
-
-    // --- Offline Smart Note-to-MCQ Generator ---
-    function generateOfflineMcqsFromNotes(notesText, topic, count) {
-      const cleaned = notesText.replace(/\[Page \d+\]/g, ' ').replace(/\s+/g, ' ').trim();
-      const sentences = cleaned
-        .split(/(?<=[.!?])\s+|;\s+|\n+/)
-        .map(s => s.trim())
-        .filter(s => s.length >= 25 && s.length <= 260);
-
-      const drafts = [];
-      const formulaRegex = /([A-Za-z0-9\u0394\u03b1-\u03c9_]+)\s*=\s*([^.,;\n]{2,55})/;
-      const defRegex = /^([A-Z][A-Za-z0-9\s\-]{2,45}?)\s+(?:is|refers to|means|defined as)\s+(.+)$/i;
-      const allFragments = sentences.slice(0, 40);
-
-      for (let i = 0; i < sentences.length && drafts.length < count; i++) {
-        const s = sentences[i];
-        const formulaMatch = s.match(formulaRegex);
-        const defMatch = s.match(defRegex);
-
-        let stem = '';
-        let correctText = '';
-        let distractorPool = [];
-        let framework = '';
-        let explanation = '';
-
-        if (formulaMatch) {
-          const lhs = formulaMatch[1].trim();
-          const rhs = formulaMatch[2].trim();
-          stem = `In ${topic}, which expression correctly gives ${lhs} according to your notes?`;
-          correctText = `${lhs} = ${rhs}`;
-          distractorPool = [
-            `${lhs} = ${rhs.includes('/') ? rhs.replace('/', ' × ') : rhs + ' / 2'}`,
-            `${lhs} = 1 / (${rhs})`,
-            `Δ${lhs} = ${rhs} × t`
-          ];
-          explanation = `From your notes: ${s}`;
-          framework = `1. Identify target quantity (${lhs}).\n2. Recall formula: ${correctText}.\n3. Check units and reciprocal traps.`;
-        } else if (defMatch) {
-          const term = defMatch[1].trim();
-          const desc = defMatch[2].trim();
-          stem = `Which statement best describes "${term}" in ${topic}?`;
-          correctText = desc.slice(0, 120);
-          distractorPool = [
-            'The reciprocal of the quantity measured at constant temperature.',
-            'A scalar quantity independent of both mass and time.',
-            'The rate of energy transfer per unit cross-sectional area only.'
-          ];
-          explanation = `From your notes: ${s}`;
-          framework = `1. Recall the HKDSE definition of ${term}.\n2. Eliminate choices that swap units or directions.`;
-        } else {
-          const words = s.split(/\s+/);
-          if (words.length < 6) continue;
-          const cut = Math.min(words.length - 2, Math.max(3, Math.floor(words.length * 0.55)));
-          const keyPart = words.slice(cut).join(' ');
-          stem = `Complete the HKDSE revision statement for ${topic}: "${words.slice(0, cut).join(' ')} ___"`;
-          correctText = keyPart.slice(0, 120);
-          distractorPool = [
-            'remains constant regardless of boundary conditions',
-            'decreases linearly with increasing system mass',
-            'is zero for all non-conservative processes'
-          ];
-          explanation = `Directly derived from your note: ${s}`;
-          framework = `1. Read the stem carefully.\n2. Match the note's key conclusion (${correctText}).`;
-        }
-
-        const distractors = allFragments.filter((_, idx) => idx !== i).map(x => x.slice(0, 110));
-        while (distractorPool.length < 3 && distractors.length > 0) {
-          const cand = distractors.shift();
-          if (cand && cand !== correctText && !distractorPool.includes(cand)) distractorPool.push(cand);
-        }
-
-        const indexed = [correctText, ...distractorPool.slice(0, 3)].map((opt, idx) => ({ opt, isCorrect: idx === 0 }));
-        indexed.sort(() => Math.random() - 0.5);
-
-        drafts.push({
-          id: 'draft_' + Date.now() + '_' + drafts.length,
-          selected: true,
-          topic,
-          paper: 'Notes • Offline Draft',
-          question: stem,
-          options: indexed.map(x => x.opt),
-          answer: indexed.findIndex(x => x.isCorrect),
-          explanation,
-          framework
-        });
-      }
-      return drafts;
-    }
-
-    // --- Optional AI Generator (User-supplied Gemini API key) ---
-    async function generateGeminiMcqsFromNotes(apiKey, subjectName, topic, notesText, count) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const systemInstruction = 'You are an HKDSE exam tutor. Generate accurate HKDSE-style MCQs strictly from the provided notes. Return ONLY a JSON array of objects with keys: topic, paper, question, options (array of 4 strings), answer (0-3 integer), explanation, framework.';
-      const prompt = `Subject: ${subjectName}\nTopic: ${topic}\nCreate ${count} HKDSE-style MCQs from these notes:\n\n${notesText.slice(0, 12000)}`;
-
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json' }
-        })
-      });
-
-      if (!res.ok) throw new Error(`Gemini API error (${res.status})`);
-      const data = await res.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      const parsed = JSON.parse(rawText);
-      if (!Array.isArray(parsed)) return [];
-
-      return parsed.slice(0, count).map((item, idx) => ({
-        id: 'draft_' + Date.now() + '_' + idx,
-        selected: true,
-        topic: (item.topic || topic).trim(),
-        paper: (item.paper || 'Notes • AI Draft').trim(),
-        question: String(item.question || '').trim(),
-        options: Array.isArray(item.options) && item.options.length === 4 ? item.options.map(String) : ['Option A', 'Option B', 'Option C', 'Option D'],
-        answer: parseAnswerIndex(item.answer),
-        explanation: String(item.explanation || '').trim(),
-        framework: String(item.framework || '').trim()
-      }));
-    }
-
-    function renderDraftQueue() {
-      const section = $('draftQueueSection');
-      const container = $('draftListContainer');
-      $('draftCountBadge').textContent = draftQuestions.length;
-
-      if (draftQuestions.length === 0) {
-        section.classList.add('hidden');
-        container.innerHTML = '';
-        return;
-      }
-      section.classList.remove('hidden');
-
-      container.innerHTML = draftQuestions.map((d, i) => `
-        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3" data-draft-idx="${i}">
-          <div class="flex items-center justify-between gap-2">
-            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
-              <input type="checkbox" class="draft-select rounded border-slate-300" ${d.selected ? 'checked' : ''} />
-              Draft #${i + 1}
-            </label>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-500">Answer:</span>
-              <select class="draft-answer text-xs bg-white border border-slate-200 rounded-lg px-2 py-1">
-                <option value="0" ${d.answer === 0 ? 'selected' : ''}>A</option>
-                <option value="1" ${d.answer === 1 ? 'selected' : ''}>B</option>
-                <option value="2" ${d.answer === 2 ? 'selected' : ''}>C</option>
-                <option value="3" ${d.answer === 3 ? 'selected' : ''}>D</option>
-              </select>
-            </div>
-          </div>
-          <textarea class="draft-question w-full text-sm bg-white border border-slate-200 rounded-lg p-2.5" rows="2">${escapeHtml(d.question)}</textarea>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${d.options.map((opt, oi) => `
-              <input type="text" data-opt="${oi}" class="draft-opt text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-2" value="${escapeAttr(opt)}" />
-            `).join('')}
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input type="text" class="draft-explanation text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-2" placeholder="Explanation" value="${escapeAttr(d.explanation)}" />
-            <input type="text" class="draft-framework text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-2" placeholder="Answering framework" value="${escapeAttr(d.framework)}" />
-          </div>
-        </div>
-      `).join('');
-
-      container.querySelectorAll('[data-draft-idx]').forEach(card => {
-        const idx = parseInt(card.dataset.draftIdx, 10);
-        const syncDraft = () => {
-          draftQuestions[idx].selected = card.querySelector('.draft-select').checked;
-          draftQuestions[idx].answer = parseInt(card.querySelector('.draft-answer').value, 10);
-          draftQuestions[idx].question = card.querySelector('.draft-question').value.trim();
-          draftQuestions[idx].options = [...card.querySelectorAll('.draft-opt')].map(el => el.value.trim());
-          draftQuestions[idx].explanation = card.querySelector('.draft-explanation').value.trim();
-          draftQuestions[idx].framework = card.querySelector('.draft-framework').value.trim();
-        };
-        card.querySelectorAll('input, select, textarea').forEach(el => {
-          el.addEventListener('input', syncDraft);
-          el.addEventListener('change', syncDraft);
-        });
-      });
-    }
-
     // --- Event Listeners ---
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1165,7 +820,7 @@
       startNewQuizRound();
     });
 
-    // Export / Import Backup
+    // Export / Import Backup (.json & .md)
     $('exportBackupBtn').addEventListener('click', () => {
       const payload = {
         exportedAt: new Date().toISOString(),
@@ -1185,126 +840,62 @@
       showToast('Backup exported');
     });
 
-    $('importBackupInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(String(reader.result || ''));
-          if (!Array.isArray(data.questions) || !Array.isArray(data.subjects)) {
-            return showToast('Invalid backup file.', true);
-          }
-          applyStatePayload(data);
-          saveToLocalStorage();
-          renderAll();
-          startNewQuizRound();
-          showToast('Backup restored!');
-        } catch {
-          showToast('Could not parse backup JSON.', true);
-        }
-        e.target.value = '';
-      };
-      reader.readAsText(file);
-    });
-
-    // Gemini API Key localStorage controls
-    const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-    if (savedKey) $('geminiApiKeyInput').value = savedKey;
-    $('saveGeminiKeyBtn').addEventListener('click', () => {
-      const k = $('geminiApiKeyInput').value.trim();
-      if (!k) return showToast('Enter a Gemini API key first.', true);
-      localStorage.setItem(GEMINI_KEY_STORAGE, k);
-      showToast('Gemini API key saved locally');
-    });
-    $('clearGeminiKeyBtn').addEventListener('click', () => {
-      localStorage.removeItem(GEMINI_KEY_STORAGE);
-      $('geminiApiKeyInput').value = '';
-      showToast('Gemini API key cleared');
-    });
-
-    // PDF Upload Handler
-    $('pdfFileInput').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      $('pdfStatusText').textContent = `Extracting ${file.name}...`;
-      try {
-        const extracted = await extractTextFromPdfFile(file);
-        if (!extracted.trim()) {
-          $('pdfStatusText').textContent = 'No text layer found (likely scanned PDF)';
-          showToast('No extractable text found. Try pasting notes manually.', true);
-        } else {
-          const current = $('notesSourceTextarea').value.trim();
-          $('notesSourceTextarea').value = current ? `${current}\n\n${extracted}` : extracted;
-          $('pdfStatusText').textContent = `Extracted from ${file.name}`;
-          showToast('PDF text extracted into notes box');
-        }
-      } catch {
-        $('pdfStatusText').textContent = 'PDF extraction failed';
-        showToast('Could not read PDF file.', true);
-      }
-      e.target.value = '';
-    });
-
-    // Generate MCQs from Notes
-    $('generateDraftsBtn').addEventListener('click', async () => {
-      const notes = $('notesSourceTextarea').value.trim();
-      if (!notes) return showToast('Paste notes or upload a PDF first.', true);
-      const topic = ensureTopicExists($('genTopicSelect').value || 'General');
-      const mode = $('genModeSelect').value;
-      const count = Math.min(12, Math.max(1, parseInt($('genCountInput').value, 10) || 5));
-
-      const btn = $('generateDraftsBtn');
-      btn.disabled = true;
-      btn.textContent = mode === 'gemini' ? 'Generating with Gemini...' : 'Generating Drafts...';
-
-      try {
-        let generated = [];
-        if (mode === 'gemini') {
-          const key = ($('geminiApiKeyInput').value || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-          if (!key) {
-            showToast('Enter a Gemini API key or switch to Offline Smart Generator.', true);
-          } else {
-            generated = await generateGeminiMcqsFromNotes(key, getActiveSubject().name, topic, notes, count);
-          }
-        } else {
-          generated = generateOfflineMcqsFromNotes(notes, topic, count);
-        }
-
-        if (!generated.length) {
-          showToast('Could not form MCQs from those notes. Add longer sentences or formulas.', true);
-        } else {
-          draftQuestions = generated;
-          renderTopicDropdowns();
-          renderDraftQueue();
-          showToast(`Generated ${generated.length} draft MCQ(s)`);
-        }
-      } catch (err) {
-        showToast(err.message || 'Generation failed.', true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Generate Draft MCQs';
-      }
-    });
     function handleImportFile(file) {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           let raw = String(reader.result || '').trim();
-          // Strip optional Markdown code fences (e.g. ```json ... ``` or ```markdown ... ```)
           raw = raw.replace(/^```[a-zA-Z0-9_-]*\s*\r?\n/, '').replace(/\r?\n```(?:eof)?\s*$/i, '').trim();
-          // Unescape markdown-escaped brackets if saved from a markdown editor
           raw = raw.replace(/\\\[/g, '[').replace(/\\\]/g, ']');
           const data = JSON.parse(raw);
           if (!Array.isArray(data.questions) || !Array.isArray(data.subjects)) {
             return showToast('Invalid import file format.', true);
           }
-          applyStatePayload(data);
+
+          // Merge subjects and topics without deleting existing ones
+          data.subjects.forEach(impSubj => {
+            const existing = state.subjects.find(s => s.id === impSubj.id);
+            if (!existing) {
+              state.subjects.push({
+                id: impSubj.id,
+                name: impSubj.name,
+                topics: Array.isArray(impSubj.topics) ? [...impSubj.topics] : []
+              });
+            } else if (Array.isArray(impSubj.topics)) {
+              impSubj.topics.forEach(t => {
+                if (!existing.topics.includes(t)) existing.topics.push(t);
+              });
+            }
+          });
+
+          // Merge questions without deleting existing ones (skip duplicate IDs)
+          const existingIds = new Set(state.questions.map(q => q.id));
+          let addedCount = 0;
+          data.questions.forEach(q => {
+            if (q && q.id && !existingIds.has(q.id)) {
+              state.questions.push(q);
+              existingIds.add(q.id);
+              addedCount++;
+            } else if (q && !q.id) {
+              const newId = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+              state.questions.push({ ...q, id: newId });
+              existingIds.add(newId);
+              addedCount++;
+            }
+          });
+
+          // Merge mastery records without overwriting existing progress
+          if (data.mastery && typeof data.mastery === 'object') {
+            Object.entries(data.mastery).forEach(([k, v]) => {
+              if (!state.mastery[k]) state.mastery[k] = v;
+            });
+          }
+
           saveToLocalStorage();
           renderAll();
           startNewQuizRound();
-          showToast(`Imported ${data.questions.length} question(s)!`);
+          showToast(`Added ${addedCount} new question(s)! Existing questions kept.`);
         } catch {
           showToast('Could not parse .json / .md file.', true);
         }
