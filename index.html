@@ -45,6 +45,9 @@
 
       <!-- Subject Switcher & Backup Controls -->
       <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="googleAuthBtn" type="button" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
+          <span id="googleAuthBtnLabel">Sign in with Google</span>
+        </button>
         <button id="exportBackupBtn" type="button" title="Export JSON Backup" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition hidden sm:inline-flex items-center gap-1">
           Export
         </button>
@@ -387,7 +390,6 @@
         </button>
       </div>
       <div class="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-800">
-        <!-- Data Constants -->
         <section class="space-y-2">
           <h4 class="text-xs font-bold uppercase tracking-wide text-blue-700 border-b border-blue-100 pb-1">Data</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1.5 text-xs">
@@ -409,7 +411,6 @@
           </div>
         </section>
 
-        <!-- Core Formulae Sections A - E -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <section class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
             <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">Rectilinear Motion &amp; Maths</h4>
@@ -536,22 +537,24 @@
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg transition"></div>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window._firebaseModules = { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, doc, getDoc, setDoc };
+    if (typeof window._initCloudSync === 'function') window._initCloudSync();
+  </script>
+
   <script>
     // --- Helpers ---
     const $ = (id) => document.getElementById(id);
     const LOCAL_STORAGE_KEY = 'hkdse_revision_studio_state_v1';
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, '&#39;');
-    }
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let fbAuth = null;
+    let fbDb = null;
+    let fbUserId = null;
+    let fbReady = false;
 
     function showToast(msg, isError = false) {
       const el = $('toast');
@@ -672,6 +675,7 @@
     let stopwatchInterval = null;
     let calcExpression = '';
     let calcLastAns = 0;
+
     function formatElapsed(totalSeconds) {
       const s = Math.max(0, Math.floor(totalSeconds));
       const m = Math.floor(s / 60);
@@ -701,7 +705,11 @@
     // --- Persistence ---
     function setSyncStatus(mode) {
       const el = $('syncStatusText');
-      if (mode === 'local-saved') {
+      if (mode === 'cloud-synced') {
+        el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Cloud synced`;
+      } else if (mode === 'cloud-saving') {
+        el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Syncing to cloud...`;
+      } else if (mode === 'local-saved') {
         el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Saved to browser';
       } else if (mode === 'saving') {
         el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Saving...';
@@ -711,337 +719,394 @@
     }
 
     function applyStatePayload(data) {
-      if (!data || typeof data !== 'object') return;
-      if (Array.isArray(data.subjects) && data.subjects.length > 0) state.subjects = data.subjects;
+      if (!data || typeof data !== 'object') return false;
+      if (Array.isArray(data.subjects) && data.subjects.length) state.subjects = data.subjects;
       if (Array.isArray(data.questions)) state.questions = data.questions;
       if (data.mastery && typeof data.mastery === 'object') state.mastery = data.mastery;
       if (data.stats && typeof data.stats === 'object') state.stats = data.stats;
       if (Array.isArray(data.history)) state.history = data.history;
-      if (data.activeSubjectId && state.subjects.some(s => s.id === data.activeSubjectId)) {
-        state.activeSubjectId = data.activeSubjectId;
-      }
+      if (data.activeSubjectId) state.activeSubjectId = data.activeSubjectId;
+      return true;
     }
 
     function loadFromLocalStorage() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (!raw) return false;
-        applyStatePayload(JSON.parse(raw));
-        return true;
+        return applyStatePayload(JSON.parse(raw));
       } catch {
         return false;
       }
     }
 
-    function saveToLocalStorage() {
+    async function saveToCloud(payload) {
+      if (!fbReady || !fbDb || !fbUserId || !window._firebaseModules) return;
       try {
-        setSyncStatus('saving');
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
-          subjects: state.subjects,
-          questions: state.questions,
-          mastery: state.mastery,
-          stats: state.stats,
-          history: state.history,
-          activeSubjectId: state.activeSubjectId,
-          updatedAt: Date.now()
-        }));
+        setSyncStatus('cloud-saving');
+        const { doc, setDoc } = window._firebaseModules;
+        const ref = doc(fbDb, 'artifacts', appId, 'users', fbUserId, 'appState', 'main');
+        await setDoc(ref, payload);
+        setSyncStatus('cloud-synced');
+      } catch (err) {
+        console.error('Cloud save error:', err);
         setSyncStatus('local-saved');
-      } catch {
-        setSyncStatus('local');
       }
     }
 
-    function getActiveSubject() {
-      return state.subjects.find(s => s.id === state.activeSubjectId) || state.subjects[0];
+    function saveToLocalStorage() {
+      const payload = {
+        subjects: state.subjects,
+        questions: state.questions,
+        mastery: state.mastery,
+        stats: state.stats,
+        history: state.history,
+        activeSubjectId: state.activeSubjectId,
+        updatedAt: Date.now()
+      };
+      try {
+        setSyncStatus('saving');
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+        setSyncStatus(fbReady ? 'cloud-synced' : 'local-saved');
+      } catch {
+        setSyncStatus('local');
+      }
+      if (fbReady) saveToCloud(payload);
     }
 
-    function ensureTopicExists(topicName) {
-      const clean = (topicName || 'General').trim();
-      const subj = getActiveSubject();
-      if (!subj.topics.includes(clean)) subj.topics.push(clean);
-      return clean;
+    window._initCloudSync = async function () {
+      if (typeof __firebase_config === 'undefined' || !window._firebaseModules) return;
+      try {
+        const { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, getFirestore, doc, getDoc } = window._firebaseModules;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        fbAuth = getAuth(app);
+        fbDb = getFirestore(app);
+
+        onAuthStateChanged(fbAuth, async (user) => {
+          const authBtnLabel = $('googleAuthBtnLabel');
+          if (!user) {
+            fbUserId = null;
+            fbReady = false;
+            if (authBtnLabel) authBtnLabel.textContent = 'Sign in with Google';
+            setSyncStatus('local-saved');
+            return;
+          }
+
+          fbUserId = user.uid;
+          fbReady = true;
+          if (authBtnLabel) {
+            authBtnLabel.textContent = user.isAnonymous ? 'Sign in with Google' : `Sign out (${user.displayName?.split(' ')[0] || 'Google'})`;
+          }
+
+          const ref = doc(fbDb, 'artifacts', appId, 'users', fbUserId, 'appState', 'main');
+          const snap = await getDoc(ref);
+          if (snap.exists()) {
+            applyStatePayload(snap.data());
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(snap.data()));
+            renderAll();
+            showQuizLobby();
+          } else {
+            await saveToCloud({
+              subjects: state.subjects,
+              questions: state.questions,
+              mastery: state.mastery,
+              stats: state.stats,
+              history: state.history,
+              activeSubjectId: state.activeSubjectId,
+              updatedAt: Date.now()
+            });
+          }
+          setSyncStatus('cloud-synced');
+        });
+
+        if (!fbAuth.currentUser) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(fbAuth, __initial_auth_token);
+          } else {
+            await signInAnonymously(fbAuth);
+          }
+        }
+      } catch (err) {
+        console.error('Firebase init error:', err);
+      }
+    };
+
+    // --- State Helpers ---
+    function getActiveSubject() {
+      return state.subjects.find(s => s.id === state.activeSubjectId) || state.subjects[0];
     }
 
     function getSubjectQuestions() {
       return state.questions.filter(q => q.subjectId === state.activeSubjectId);
     }
 
+    function ensureTopicExists(topicName) {
+      const subj = getActiveSubject();
+      const clean = (topicName || 'General').trim() || 'General';
+      if (subj && !subj.topics.includes(clean)) {
+        subj.topics.push(clean);
+      }
+      return clean;
+    }
+
+    function getFilteredQuestions(overrideMode = null) {
+      const topic = $('quizTopicFilter').value || 'ALL';
+      const mode = overrideMode || $('quizModeSelect').value || 'all';
+      let list = getSubjectQuestions();
+      if (topic !== 'ALL') {
+        list = list.filter(q => q.topic === topic);
+      }
+      if (mode === 'wrong') {
+        list = list.filter(q => {
+          const m = state.mastery[q.id];
+          return m && m.wrong > 0 && !m.mastered;
+        });
+      }
+      return [...list];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
     // --- Rendering ---
-    function renderSubjects() {
-      const sel = $('subjectSelect');
-      sel.innerHTML = state.subjects
-        .map(s => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)}</option>`)
-        .join('');
-      sel.value = state.activeSubjectId;
-    }
+    function renderAll() {
+      const subj = getActiveSubject();
+      if (!subj) return;
 
-    function renderTopicDropdowns() {
-      const topics = getActiveSubject().topics;
-      const filterEl = $('quizTopicFilter');
-      const prevFilter = filterEl.value;
-      filterEl.innerHTML = `<option value="ALL">All Topics</option>` +
-        topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
-      if ([...filterEl.options].some(o => o.value === prevFilter)) filterEl.value = prevFilter;
+      // Subject switcher
+      $('subjectSelect').innerHTML = state.subjects.map(s =>
+        `<option value="${s.id}" ${s.id === state.activeSubjectId ? 'selected' : ''}>${s.name}</option>`
+      ).join('');
 
-      const formSelect = $('qFormTopic');
-      const prevForm = formSelect.value;
-      formSelect.innerHTML = topics.length
-        ? topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('')
-        : `<option value="General">General</option>`;
-      if ([...formSelect.options].some(o => o.value === prevForm)) formSelect.value = prevForm;
-    }
+      // Topic selects
+      const currentTopic = $('quizTopicFilter').value || 'ALL';
+      $('quizTopicFilter').innerHTML = `<option value="ALL">All Topics</option>` +
+        subj.topics.map(t => `<option value="${t}" ${t === currentTopic ? 'selected' : ''}>${t}</option>`).join('');
 
-    function renderStatsBar() {
+      $('qFormTopic').innerHTML = subj.topics.map(t => `<option value="${t}">${t}</option>`).join('');
+
+      // Quick stats
       const qs = getSubjectQuestions();
-      const mastered = qs.filter(q => state.mastery[q.id] === 'mastered').length;
-      const acc = state.stats.attempts > 0 ? Math.round((state.stats.correct / state.stats.attempts) * 100) : 0;
+      const masteredCount = qs.filter(q => state.mastery[q.id]?.mastered).length;
+      const attempts = state.stats?.attempts || 0;
+      const correct = state.stats?.correct || 0;
+      const acc = attempts > 0 ? Math.round((correct / attempts) * 100) : 0;
+
       $('statTotalQ').textContent = qs.length;
-      $('statMastered').textContent = mastered;
+      $('statMastered').textContent = masteredCount;
       $('statAccuracy').textContent = `${acc}%`;
-      $('statStreak').textContent = state.stats.streak || 0;
+      $('statStreak').textContent = state.stats?.streak || 0;
+
+      updateSetupQuestionCount();
+      renderQuestionBank();
+      renderProgressCharts();
+    }
+
+    function updateSetupQuestionCount() {
+      const count = getFilteredQuestions().length;
+      $('setupQuestionCount').textContent = `${count} question${count === 1 ? '' : 's'} available`;
     }
 
     function renderQuestionBank() {
-      const query = ($('bankSearchInput').value || '').toLowerCase().trim();
-      const list = getSubjectQuestions().filter(q => {
-        if (!query) return true;
-        return q.question.toLowerCase().includes(query) || q.topic.toLowerCase().includes(query) || (q.paper || '').toLowerCase().includes(query);
-      });
-
       const container = $('questionBankList');
-      if (list.length === 0) {
-        container.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">No questions found.</p>`;
+      const query = ($('bankSearchInput').value || '').trim().toLowerCase();
+      let list = getSubjectQuestions();
+      if (query) {
+        list = list.filter(q =>
+          q.question.toLowerCase().includes(query) ||
+          (q.topic || '').toLowerCase().includes(query) ||
+          (q.paper || '').toLowerCase().includes(query)
+        );
+      }
+      if (!list.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No questions found.</p>`;
         return;
       }
-
-      container.innerHTML = list.map(q => {
-        const status = state.mastery[q.id];
-        const badge = status === 'mastered'
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Mastered</span>`
-          : status === 'wrong'
-            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700">Needs Review</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">New</span>`;
+      container.innerHTML = list.map((q, idx) => {
+        const m = state.mastery[q.id];
+        const statusBadge = m?.mastered
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">Mastered</span>`
+          : m?.wrong > 0
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700">Needs Review</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">New</span>`;
         return `
-          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/40 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div class="space-y-1.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">${escapeHtml(q.topic)}</span>
-                <span class="text-[11px] text-slate-500">${escapeHtml(q.paper || '')}</span>
-                ${badge}
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700">${q.topic || 'General'}</span>
+                ${statusBadge}
               </div>
-              <p class="text-sm font-medium text-slate-900 leading-snug whitespace-pre-line">${escapeHtml(q.question)}</p>
-              <p class="text-xs text-slate-500">Answer: <strong>${['A','B','C','D'][q.answer]}</strong> — ${escapeHtml(q.options[q.answer] || '')}</p>
+              <button type="button" data-del-id="${q.id}" class="del-q-btn text-[11px] font-semibold text-rose-600 hover:underline">Delete</button>
             </div>
-            <button type="button" data-del-id="${escapeAttr(q.id)}" class="delete-q-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 shrink-0 self-start">
-              Delete
-            </button>
+            <p class="text-xs sm:text-sm font-medium text-slate-800 whitespace-pre-line">${q.question}</p>
           </div>
         `;
       }).join('');
 
-      container.querySelectorAll('.delete-q-btn').forEach(btn => {
+      container.querySelectorAll('.del-q-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.delId;
+          const id = btn.getAttribute('data-del-id');
           state.questions = state.questions.filter(q => q.id !== id);
           delete state.mastery[id];
           saveToLocalStorage();
           renderAll();
-          showQuizLobby();
           showToast('Question deleted');
         });
       });
     }
 
-    function renderTopicBreakdown() {
+    function renderProgressCharts() {
+      const subj = getActiveSubject();
       const qs = getSubjectQuestions();
-      const topics = getActiveSubject().topics;
-      const container = $('topicBreakdownList');
-      if (!topics.length) {
-        container.innerHTML = `<p class="text-sm text-slate-500">No topics yet.</p>`;
-        return;
+      const hist = (state.history || []).filter(h => h.subjectId === state.activeSubjectId);
+
+      // Accuracy line chart (SVG)
+      const accContainer = $('accuracyChartContainer');
+      if (!hist.length) {
+        accContainer.innerHTML = `<p class="text-xs text-slate-400">Complete a quiz round to see your trend chart.</p>`;
+      } else {
+        const recent = hist.slice(-10);
+        const w = 360, h = 140, pad = 22;
+        const points = recent.map((r, i) => {
+          const x = recent.length === 1 ? w / 2 : pad + (i / (recent.length - 1)) * (w - pad * 2);
+          const y = h - pad - ((r.accuracy || 0) / 100) * (h - pad * 2);
+          return { x, y, acc: r.accuracy || 0 };
+        });
+        const polyline = points.map(p => `${p.x},${p.y}`).join(' ');
+        const circles = points.map(p =>
+          `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563EB" /><text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="10" fill="#334155" font-weight="600">${p.acc}%</text>`
+        ).join('');
+        accContainer.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" class="w-full h-full">
+            <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#CBD5E1" stroke-width="1"/>
+            <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#E2E8F0" stroke-dasharray="3 3" stroke-width="1"/>
+            ${recent.length > 1 ? `<polyline fill="none" stroke="#2563EB" stroke-width="2.5" points="${polyline}" />` : ''}
+            ${circles}
+          </svg>
+        `;
       }
 
-      container.innerHTML = topics.map(t => {
-        const tQs = qs.filter(q => q.topic === t);
-        const mastered = tQs.filter(q => state.mastery[q.id] === 'mastered').length;
-        const pct = tQs.length ? Math.round((mastered / tQs.length) * 100) : 0;
-        return `
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs sm:text-sm">
-              <span class="font-semibold text-slate-800">${escapeHtml(t)}</span>
-              <span class="text-slate-500">${mastered} / ${tQs.length} mastered (${pct}%)</span>
+      // Topic Bar Chart
+      const barContainer = $('topicBarChartContainer');
+      const topics = subj?.topics || [];
+      if (!topics.length) {
+        barContainer.innerHTML = `<p class="text-xs text-slate-400">No topics yet.</p>`;
+      } else {
+        barContainer.innerHTML = topics.map(t => {
+          const tqs = qs.filter(q => q.topic === t);
+          const mastered = tqs.filter(q => state.mastery[q.id]?.mastered).length;
+          const pct = tqs.length ? Math.round((mastered / tqs.length) * 100) : 0;
+          const shortLabel = t.length > 12 ? t.slice(0, 10) + '…' : t;
+          return `
+            <div class="flex flex-col items-center justify-end h-full min-w-[56px] gap-1">
+              <span class="text-[10px] font-bold text-slate-600">${pct}%</span>
+              <div class="w-8 bg-slate-200 rounded-t-lg overflow-hidden flex items-end h-28">
+                <div class="w-full bg-emerald-500 rounded-t-lg transition-all" style="height: ${pct}%"></div>
+              </div>
+              <span class="text-[10px] text-slate-500 truncate max-w-[64px]" title="${t}">${shortLabel}</span>
             </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          `;
+        }).join('');
+      }
+
+      // Topic Breakdown List
+      $('topicBreakdownList').innerHTML = topics.map(t => {
+        const tqs = qs.filter(q => q.topic === t);
+        const mastered = tqs.filter(q => state.mastery[q.id]?.mastered).length;
+        const pct = tqs.length ? Math.round((mastered / tqs.length) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="text-slate-700">${t}</span>
+              <span class="text-slate-500">${mastered} / ${tqs.length} mastered (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
               <div class="h-full bg-blue-600 rounded-full transition-all" style="width: ${pct}%"></div>
             </div>
           </div>
         `;
       }).join('');
 
-      renderCharts();
-    }
-
-    function renderRoundHistory() {
-      const container = $('roundHistoryList');
-      if (!container) return;
-      const subjectHistory = (state.history || []).filter(h => h.subjectId === state.activeSubjectId).slice(-10).reverse();
-      if (subjectHistory.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 py-2">No completed rounds yet.</p>`;
-        return;
-      }
-      container.innerHTML = subjectHistory.map((item, idx) => {
-        const avgText = typeof item.avgTimePerQuestion === 'number'
-          ? `${item.avgTimePerQuestion.toFixed(1)}s / question`
-          : 'No timer';
-        const dateStr = item.date ? new Date(item.date).toLocaleDateString() : '';
-        return `
-          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-100 bg-slate-50/70 text-xs sm:text-sm">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-slate-700">Round #${subjectHistory.length - idx}</span>
-              <span class="text-slate-400">•</span>
-              <span class="text-slate-500">${escapeHtml(dateStr)}</span>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="font-semibold text-blue-600">${item.correct}/${item.total} (${item.accuracy}%)</span>
-              <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 font-medium">${escapeHtml(avgText)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderCharts() {
-      // 1. Round Accuracy Trend Line Chart (SVG)
-      const accContainer = $('accuracyChartContainer');
-      const subjectHistory = (state.history || []).filter(h => h.subjectId === state.activeSubjectId).slice(-12);
-      if (subjectHistory.length === 0) {
-        accContainer.innerHTML = `<p class="text-xs text-slate-400 text-center">Complete a quiz round to see your trend chart.</p>`;
+      // Recent Completed Rounds
+      const histEl = $('roundHistoryList');
+      if (!hist.length) {
+        histEl.innerHTML = `<p class="text-xs text-slate-400">No completed rounds yet.</p>`;
       } else {
-        const w = 420;
-        const h = 150;
-        const padX = 28;
-        const padY = 18;
-        const points = subjectHistory.map((item, i) => {
-          const x = subjectHistory.length === 1
-            ? w / 2
-            : padX + (i / (subjectHistory.length - 1)) * (w - padX * 2);
-          const y = h - padY - (item.accuracy / 100) * (h - padY * 2);
-          return { x, y, accuracy: item.accuracy, label: `#${i + 1}` };
-        });
-        const polylinePoints = points.map(p => `${p.x},${p.y}`).join(' ');
-        const circles = points.map(p => `
-          <circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563EB" stroke="#fff" stroke-width="2"></circle>
-          <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="10" font-weight="600" fill="#1E293B">${p.accuracy}%</text>
-          <text x="${p.x}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#64748B">${p.label}</text>
-        `).join('');
-        accContainer.innerHTML = `
-          <svg viewBox="0 0 ${w} ${h}" class="w-full h-full">
-            <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="#E2E8F0" stroke-dasharray="3 3" />
-            <line x1="${padX}" y1="${h / 2}" x2="${w - padX}" y2="${h / 2}" stroke="#E2E8F0" stroke-dasharray="3 3" />
-            <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="#CBD5E1" />
-            ${subjectHistory.length > 1 ? `<polyline fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="round" points="${polylinePoints}" />` : ''}
-            ${circles}
-          </svg>
-        `;
-      }
-
-      // 2. Topic Mastery Bar Chart
-      const barContainer = $('topicBarChartContainer');
-      const qs = getSubjectQuestions();
-      const topics = getActiveSubject().topics;
-      if (!topics.length) {
-        barContainer.innerHTML = `<p class="text-xs text-slate-400">No topics yet.</p>`;
-      } else {
-        barContainer.innerHTML = topics.map(t => {
-          const tQs = qs.filter(q => q.topic === t);
-          const mastered = tQs.filter(q => state.mastery[q.id] === 'mastered').length;
-          const pct = tQs.length ? Math.round((mastered / tQs.length) * 100) : 0;
-          const shortName = t.length > 10 ? t.slice(0, 9) + '…' : t;
+        histEl.innerHTML = [...hist].reverse().slice(0, 10).map(r => {
+          const avgStr = r.avgTimeSec != null ? `${r.avgTimeSec.toFixed(1)}s / Q` : 'No timer';
+          const dateStr = new Date(r.completedAt).toLocaleString();
           return `
-            <div class="flex flex-col items-center justify-end h-full min-w-[44px] flex-1 gap-1">
-              <span class="text-[10px] font-semibold text-slate-600">${pct}%</span>
-              <div class="w-full max-w-[32px] h-28 bg-slate-200/70 rounded-t-lg flex items-end overflow-hidden">
-                <div class="w-full bg-emerald-500 rounded-t-lg transition-all duration-300" style="height: ${pct}%"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div>
+                <p class="font-bold text-slate-800">${r.topic === 'ALL' ? 'All Topics' : r.topic} • ${r.correct}/${r.total} (${r.accuracy}%)</p>
+                <p class="text-[11px] text-slate-500">${dateStr}</p>
               </div>
-              <span class="text-[9px] text-slate-500 truncate max-w-[56px]" title="${escapeAttr(t)}">${escapeHtml(shortName)}</span>
+              <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-semibold text-slate-700">${avgStr}</span>
             </div>
           `;
         }).join('');
       }
     }
 
-    function updateSetupCount() {
-      const pool = getFilteredPool();
-      $('setupQuestionCount').textContent = `${pool.length} question(s) ready for this round`;
-    }
-
-    function renderAll() {
-      renderSubjects();
-      renderTopicDropdowns();
-      renderStatsBar();
-      renderQuestionBank();
-      renderTopicBreakdown();
-      renderRoundHistory();
-      updateSetupCount();
-    }
-
-    // --- Quiz Logic ---
-    function getFilteredPool() {
-      const topic = $('quizTopicFilter').value;
-      const mode = $('quizModeSelect').value;
-      let pool = getSubjectQuestions();
-      if (topic !== 'ALL') pool = pool.filter(q => q.topic === topic);
-      if (mode === 'wrong') pool = pool.filter(q => state.mastery[q.id] === 'wrong');
-      if (mode === 'shuffle') pool = [...pool].sort(() => Math.random() - 0.5);
-      return pool;
-    }
-
-    function setFocusUI(active) {
-      isQuizActive = active;
-      $('mainHeader').classList.toggle('hidden', active);
-      $('quickStatsBar').classList.toggle('hidden', active);
-    }
-
+    // --- Quiz Flow ---
     function showQuizLobby() {
+      isQuizActive = false;
       stopStopwatch();
-      setFocusUI(false);
-      $('calcWidget').classList.add('hidden');
-      $('toggleCalcBtn').classList.add('hidden');
-      $('liveTimerDivider').classList.add('hidden');
-      $('liveTimerText').classList.add('hidden');
+      $('mainHeader').classList.remove('hidden');
+      $('quickStatsBar').classList.remove('hidden');
+      $('quizSetupCard').classList.remove('hidden');
       $('quizCard').classList.add('hidden');
       $('quizSummaryCard').classList.add('hidden');
       $('quizEmptyCard').classList.add('hidden');
-      $('quizSetupCard').classList.remove('hidden');
-      updateSetupCount();
+      $('calcWidget').classList.add('hidden');
+      $('formulaSheetModal').classList.add('hidden');
+      updateSetupQuestionCount();
     }
 
-    function updateLiveAccuracy() {
-      const pct = roundAnswered > 0 ? Math.round((roundCorrect / roundAnswered) * 100) : 0;
-      $('liveAccuracyText').textContent = `Accuracy: ${pct}%`;
-    }
+    function startNewQuizRound(forceShuffle = false) {
+      const mode = forceShuffle ? 'shuffle' : $('quizModeSelect').value;
+      let list = getFilteredQuestions(mode);
+      if (!list.length) {
+        $('quizSetupCard').classList.add('hidden');
+        $('quizEmptyCard').classList.remove('hidden');
+        return;
+      }
+      if (mode === 'shuffle' || forceShuffle) {
+        list = shuffleArray(list);
+      }
 
-    function startNewQuizRound() {
-      const pool = getFilteredPool();
-      quizQueue = pool;
+      quizQueue = list;
       quizIndex = 0;
       roundCorrect = 0;
       roundAnswered = 0;
       roundResults = {};
+      isQuizActive = true;
       answeredCurrent = false;
 
+      stopwatchEnabled = $('quizStopwatchToggle').checked;
+      const hasCalc = $('quizHasCalculatorToggle').checked;
+
+      $('mainHeader').classList.add('hidden');
+      $('quickStatsBar').classList.add('hidden');
       $('quizSetupCard').classList.add('hidden');
       $('quizSummaryCard').classList.add('hidden');
+      $('quizEmptyCard').classList.add('hidden');
+      $('quizCard').classList.remove('hidden');
 
-      if (quizQueue.length === 0) {
-        setFocusUI(false);
-        $('quizCard').classList.add('hidden');
-        $('quizEmptyCard').classList.remove('hidden');
-        return;
+      if (!hasCalc) {
+        $('toggleCalcBtn').classList.remove('hidden');
+      } else {
+        $('toggleCalcBtn').classList.add('hidden');
+        $('calcWidget').classList.add('hidden');
       }
 
-      setFocusUI(true);
-      stopwatchEnabled = !!$('quizStopwatchToggle')?.checked;
       if (stopwatchEnabled) {
         startStopwatch();
       } else {
@@ -1049,35 +1114,34 @@
         $('liveTimerDivider').classList.add('hidden');
         $('liveTimerText').classList.add('hidden');
       }
-      const hasCalculator = !!$('quizHasCalculatorToggle')?.checked;
-      $('toggleCalcBtn').classList.toggle('hidden', hasCalculator);
-      if (hasCalculator) $('calcWidget').classList.add('hidden');
-      $('quizEmptyCard').classList.add('hidden');
-      $('quizCard').classList.remove('hidden');
-      updateLiveAccuracy();
+
       renderCurrentQuestion();
     }
 
     function renderCurrentQuestion() {
       const q = quizQueue[quizIndex];
-      if (!q) return;
+      if (!q) return finishQuizRound();
       answeredCurrent = false;
-      $('qTopicBadge').textContent = q.topic;
-      $('qPaperBadge').textContent = q.paper || 'Past Paper';
+
       $('qProgressText').textContent = `${quizIndex + 1} / ${quizQueue.length}`;
+      const liveAcc = roundAnswered > 0 ? Math.round((roundCorrect / roundAnswered) * 100) : 0;
+      $('liveAccuracyText').textContent = `Accuracy: ${liveAcc}%`;
+
+      $('qTopicBadge').textContent = q.topic || 'General';
+      $('qPaperBadge').textContent = q.paper || 'Practice';
       $('qStemText').textContent = q.question;
       $('feedbackBox').classList.add('hidden');
 
       const labels = ['A', 'B', 'C', 'D'];
       $('optionsContainer').innerHTML = q.options.map((opt, idx) => `
-        <button type="button" data-idx="${idx}" class="opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-blue-50/50 hover:border-blue-300 transition">
-          <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${labels[idx]}</span>
-          <span class="text-sm text-slate-800 leading-relaxed">${escapeHtml(opt)}</span>
+        <button type="button" data-opt="${idx}" class="opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50/50 hover:border-blue-300 transition">
+          <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${labels[idx]}</span>
+          <span class="text-sm text-slate-800 leading-snug">${opt}</span>
         </button>
       `).join('');
 
-      document.querySelectorAll('.opt-btn').forEach(btn => {
-        btn.addEventListener('click', () => handleAnswer(parseInt(btn.dataset.idx, 10)));
+      $('optionsContainer').querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleAnswer(parseInt(btn.getAttribute('data-opt'), 10)));
       });
     }
 
@@ -1086,97 +1150,145 @@
       answeredCurrent = true;
       const q = quizQueue[quizIndex];
       const isCorrect = selectedIdx === q.answer;
-
-      // Track locally until the round finishes (so quitting records nothing)
       roundAnswered++;
       if (isCorrect) roundCorrect++;
       roundResults[q.id] = isCorrect;
-      updateLiveAccuracy();
 
-      document.querySelectorAll('.opt-btn').forEach(btn => {
-        const idx = parseInt(btn.dataset.idx, 10);
+      const liveAcc = Math.round((roundCorrect / roundAnswered) * 100);
+      $('liveAccuracyText').textContent = `Accuracy: ${liveAcc}%`;
+
+      $('optionsContainer').querySelectorAll('.opt-btn').forEach((btn, idx) => {
         btn.disabled = true;
+        btn.classList.remove('hover:bg-blue-50/50', 'hover:border-blue-300');
         if (idx === q.answer) {
-          btn.className = 'opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-900 transition';
+          btn.classList.add('bg-emerald-50', 'border-emerald-400');
         } else if (idx === selectedIdx && !isCorrect) {
-          btn.className = 'opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-rose-400 bg-rose-50 text-rose-900 transition';
+          btn.classList.add('bg-rose-50', 'border-rose-400');
         } else {
-          btn.className = 'opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 opacity-60 transition';
+          btn.classList.add('opacity-60');
         }
       });
 
       const fb = $('feedbackBox');
-      fb.className = `rounded-2xl border p-4 space-y-3 fade-in ${
-        isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'
-      }`;
-      $('feedbackTitle').textContent = isCorrect ? 'Correct! Nice work.' : `Not quite — Correct answer is ${['A','B','C','D'][q.answer]}.`;
-      $('feedbackTitle').className = `text-sm font-bold ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}`;
-      $('feedbackExplanation').textContent = q.explanation || 'No explanation provided.';
-      if (q.framework && q.framework.trim()) {
-        $('feedbackFrameworkBox').classList.remove('hidden');
+      fb.classList.remove('hidden', 'bg-emerald-50/70', 'border-emerald-200', 'bg-rose-50/70', 'border-rose-200');
+      if (isCorrect) {
+        fb.classList.add('bg-emerald-50/70', 'border-emerald-200');
+        $('feedbackTitle').textContent = 'Correct!';
+        $('feedbackTitle').className = 'text-sm font-bold text-emerald-700';
+      } else {
+        fb.classList.add('bg-rose-50/70', 'border-rose-200');
+        $('feedbackTitle').textContent = `Incorrect — Correct Answer: ${['A', 'B', 'C', 'D'][q.answer]}`;
+        $('feedbackTitle').className = 'text-sm font-bold text-rose-700';
+      }
+      $('feedbackExplanation').textContent = q.explanation || '';
+      if (q.framework) {
         $('feedbackFramework').textContent = q.framework;
+        $('feedbackFrameworkBox').classList.remove('hidden');
       } else {
         $('feedbackFrameworkBox').classList.add('hidden');
       }
-      $('nextQuestionBtn').textContent = quizIndex + 1 >= quizQueue.length ? 'Finish Round →' : 'Next Question →';
-      fb.classList.remove('hidden');
+      $('nextQuestionBtn').textContent = quizIndex + 1 >= quizQueue.length ? 'Finish Round ✓' : 'Next Question →';
     }
 
     function nextQuestion() {
-      if (!answeredCurrent) return;
       if (quizIndex + 1 >= quizQueue.length) {
-        // Commit round results only upon completion
-        quizQueue.forEach(q => {
-          const ok = roundResults[q.id];
-          state.stats.attempts = (state.stats.attempts || 0) + 1;
-          if (ok) {
-            state.stats.correct = (state.stats.correct || 0) + 1;
-            state.stats.streak = (state.stats.streak || 0) + 1;
-            state.stats.bestStreak = Math.max(state.stats.bestStreak || 0, state.stats.streak);
-            state.mastery[q.id] = 'mastered';
-          } else {
-            state.stats.streak = 0;
-            state.mastery[q.id] = 'wrong';
-          }
-        });
-
-        const pct = Math.round((roundCorrect / quizQueue.length) * 100);
-        const totalElapsedSec = stopwatchEnabled ? (Date.now() - roundStartTime) / 1000 : null;
-        const avgTimePerQuestion = totalElapsedSec !== null ? (totalElapsedSec / quizQueue.length) : null;
-        stopStopwatch();
-        if (!Array.isArray(state.history)) state.history = [];
-        state.history.push({
-          subjectId: state.activeSubjectId,
-          accuracy: pct,
-          correct: roundCorrect,
-          total: quizQueue.length,
-          avgTimePerQuestion,
-          date: new Date().toISOString()
-        });
-
-        saveToLocalStorage();
-        renderAll();
-
-        setFocusUI(false);
-        $('quizCard').classList.add('hidden');
-        $('quizSummaryCard').classList.remove('hidden');
-        const timeSummary = avgTimePerQuestion !== null ? ` Avg: ${avgTimePerQuestion.toFixed(1)}s / question.` : '';
-        $('summaryScoreText').textContent = `You scored ${roundCorrect} out of ${quizQueue.length} (${pct}%).${timeSummary}`;
+        finishQuizRound();
       } else {
         quizIndex++;
         renderCurrentQuestion();
       }
     }
 
-    // --- Event Listeners ---
+    function finishQuizRound() {
+      isQuizActive = false;
+      const elapsedSec = stopwatchEnabled ? (Date.now() - roundStartTime) / 1000 : null;
+      stopStopwatch();
+
+      // Commit mastery & stats only on completion
+      Object.entries(roundResults).forEach(([qId, ok]) => {
+        if (!state.mastery[qId]) state.mastery[qId] = { correct: 0, wrong: 0, mastered: false };
+        state.stats.attempts = (state.stats.attempts || 0) + 1;
+        if (ok) {
+          state.mastery[qId].correct++;
+          state.mastery[qId].mastered = true;
+          state.stats.correct = (state.stats.correct || 0) + 1;
+          state.stats.streak = (state.stats.streak || 0) + 1;
+          state.stats.bestStreak = Math.max(state.stats.bestStreak || 0, state.stats.streak);
+        } else {
+          state.mastery[qId].wrong++;
+          state.mastery[qId].mastered = false;
+          state.stats.streak = 0;
+        }
+      });
+
+      const total = quizQueue.length;
+      const accuracy = total ? Math.round((roundCorrect / total) * 100) : 0;
+      const avgTimeSec = elapsedSec != null && total > 0 ? elapsedSec / total : null;
+
+      if (!Array.isArray(state.history)) state.history = [];
+      state.history.push({
+        subjectId: state.activeSubjectId,
+        topic: $('quizTopicFilter').value || 'ALL',
+        total,
+        correct: roundCorrect,
+        accuracy,
+        avgTimeSec,
+        completedAt: Date.now()
+      });
+
+      saveToLocalStorage();
+      renderAll();
+
+      $('mainHeader').classList.remove('hidden');
+      $('quickStatsBar').classList.remove('hidden');
+      $('quizCard').classList.add('hidden');
+      $('calcWidget').classList.add('hidden');
+      $('formulaSheetModal').classList.add('hidden');
+      $('quizSummaryCard').classList.remove('hidden');
+
+      const timeNote = avgTimeSec != null ? ` • Avg time: ${avgTimeSec.toFixed(1)}s / Q` : '';
+      $('summaryScoreText').textContent = `You scored ${roundCorrect} / ${total} (${accuracy}%)${timeNote}`;
+    }
+
+    // --- Casio-style Calculator Evaluator ---
+    function evalCasio(expr) {
+      let s = String(expr)
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/−/g, '-')
+        .replace(/Ans/g, `(${calcLastAns})`)
+        .replace(/²/g, '**2');
+
+      // Implicit multiplication e.g. 2sin(30), 2(3), )(
+      s = s.replace(/(\d)(sin|cos|tan|√|\()/g, '$1*$2');
+      s = s.replace(/(\))(\d|sin|cos|tan|√|\()/g, '$1*$2');
+
+      // Map functions (degree mode)
+      s = s.replace(/sin\(/g, 'Math.sin((Math.PI/180)*');
+      s = s.replace(/cos\(/g, 'Math.cos((Math.PI/180)*');
+      s = s.replace(/tan\(/g, 'Math.tan((Math.PI/180)*');
+      s = s.replace(/√\(/g, 'Math.sqrt(');
+
+      // Auto-close missing parentheses
+      const openCount = (s.match(/\(/g) || []).length;
+      const closeCount = (s.match(/\)/g) || []).length;
+      if (openCount > closeCount) s += ')'.repeat(openCount - closeCount);
+
+      return Function(`"use strict"; return (${s});`)();
+    }
+
+    // --- Navigation & Event Listeners ---
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const target = btn.dataset.tab;
+        const target = btn.getAttribute('data-tab');
         document.querySelectorAll('.tab-btn').forEach(b => {
           b.className = 'tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
         });
         btn.className = 'tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition';
-        ['quiz', 'manage', 'stats'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== target));
+        ['quiz', 'manage', 'stats'].forEach(id => {
+          $(`tab-${id}`).classList.toggle('hidden', id !== target);
+        });
+        if (target === 'stats') renderProgressCharts();
       });
     });
 
@@ -1187,68 +1299,36 @@
       showQuizLobby();
     });
 
-    $('quizTopicFilter').addEventListener('change', updateSetupCount);
-    $('quizModeSelect').addEventListener('change', updateSetupCount);
-    $('startQuizBtn').addEventListener('click', startNewQuizRound);
-    $('shuffleRoundBtn').addEventListener('click', () => {
-      $('quizModeSelect').value = 'shuffle';
-      startNewQuizRound();
-    });
+    $('quizTopicFilter').addEventListener('change', updateSetupQuestionCount);
+    $('quizModeSelect').addEventListener('change', updateSetupQuestionCount);
+    $('startQuizBtn').addEventListener('click', () => startNewQuizRound(false));
+    $('shuffleRoundBtn').addEventListener('click', () => startNewQuizRound(true));
     $('backToLobbyBtn').addEventListener('click', showQuizLobby);
+
     $('toggleFormulaBtn').addEventListener('click', () => {
       $('formulaSheetModal').classList.toggle('hidden');
     });
+    $('closeFormulaBtn').addEventListener('click', () => {
+      $('formulaSheetModal').classList.add('hidden');
+    });
+    $('formulaSheetModal').addEventListener('click', (e) => {
+      if (e.target === $('formulaSheetModal')) {
+        $('formulaSheetModal').classList.add('hidden');
+      }
+    });
+
     $('toggleCalcBtn').addEventListener('click', () => {
       $('calcWidget').classList.toggle('hidden');
     });
     $('closeCalcBtn').addEventListener('click', () => {
       $('calcWidget').classList.add('hidden');
     });
+
     document.querySelectorAll('.calc-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const val = btn.dataset.calc;
+        const val = btn.getAttribute('data-calc');
         const display = $('calcDisplay');
         const history = $('calcHistory');
-
-        // Convert Casio-style expression to safe JavaScript (degrees for trig)
-        const evalCasio = (raw) => {
-          let expr = String(raw || '').trim();
-          if (!expr) return 0;
-
-          // Auto-close any unclosed parentheses like Casio calculators
-          const openCount = (expr.match(/\(/g) || []).length;
-          const closeCount = (expr.match(/\)/g) || []).length;
-          if (openCount > closeCount) expr += ')'.repeat(openCount - closeCount);
-
-          // Implicit multiplication: e.g. 2sin(30), 2(3+4), (2)(3), 5√(4)
-          expr = expr
-            .replace(/(\d|\)|²)([a-z√(])/gi, '$1*$2')
-            .replace(/(\))\s*(\d)/g, '$1*$2');
-
-          // Replace Casio symbols with JS equivalents
-          expr = expr
-            .replace(/×/g, '*')
-            .replace(/÷/g, '/')
-            .replace(/−/g, '-')
-            .replace(/²/g, '**2')
-            .replace(/√\(/g, 'Math.sqrt(')
-            .replace(/\bAns\b/g, `(${calcLastAns})`)
-            .replace(/\bsin\(/g, '_sin(')
-            .replace(/\bcos\(/g, '_cos(')
-            .replace(/\btan\(/g, '_tan(');
-
-          const _sin = (d) => Math.sin((d * Math.PI) / 180);
-          const _cos = (d) => Math.cos((d * Math.PI) / 180);
-          const _tan = (d) => Math.tan((d * Math.PI) / 180);
-
-          return Function(
-            '_sin',
-            '_cos',
-            '_tan',
-            `"use strict"; return (${expr});`
-          )(_sin, _cos, _tan);
-        };
-
         if (val === 'C') {
           calcExpression = '';
           display.value = '0';
@@ -1293,14 +1373,7 @@
         }
       });
     });
-    $('closeFormulaBtn').addEventListener('click', () => {
-      $('formulaSheetModal').classList.add('hidden');
-    });
-    $('formulaSheetModal').addEventListener('click', (e) => {
-      if (e.target === $('formulaSheetModal')) {
-        $('formulaSheetModal').classList.add('hidden');
-      }
-    });
+
     $('quitQuizBtn').addEventListener('click', () => $('quitModal').classList.remove('hidden'));
     $('quitCancelBtn').addEventListener('click', () => $('quitModal').classList.add('hidden'));
     $('quitConfirmBtn').addEventListener('click', () => {
@@ -1309,10 +1382,10 @@
       showToast('Quiz cancelled. No results recorded.');
     });
     $('nextQuestionBtn').addEventListener('click', nextQuestion);
-    $('newRoundBtn').addEventListener('click', startNewQuizRound);
+    $('newRoundBtn').addEventListener('click', () => startNewQuizRound(false));
     $('retryWrongBtn').addEventListener('click', () => {
       $('quizModeSelect').value = 'wrong';
-      startNewQuizRound();
+      startNewQuizRound(false);
     });
     $('bankSearchInput').addEventListener('input', renderQuestionBank);
 
@@ -1400,6 +1473,26 @@
     });
 
     // Export / Import Backup (.json & .md)
+    $('googleAuthBtn').addEventListener('click', async () => {
+      if (!fbAuth || !window._firebaseModules) {
+        return showToast('Cloud sign-in is not configured in this preview.', true);
+      }
+      const { GoogleAuthProvider, signInWithPopup, signOut } = window._firebaseModules;
+      try {
+        if (fbAuth.currentUser && !fbAuth.currentUser.isAnonymous) {
+          await signOut(fbAuth);
+          showToast('Signed out of Google.');
+        } else {
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(fbAuth, provider);
+          showToast('Signed in with Google! Cloud sync active.');
+        }
+      } catch (err) {
+        console.error('Google auth error:', err);
+        showToast('Could not complete Google Sign-In.', true);
+      }
+    });
+
     $('exportBackupBtn').addEventListener('click', () => {
       const payload = {
         exportedAt: new Date().toISOString(),
@@ -1500,6 +1593,7 @@
     }
     renderAll();
     showQuizLobby();
+    if (window._firebaseModules) window._initCloudSync();
   </script>
 </body>
 </html>
