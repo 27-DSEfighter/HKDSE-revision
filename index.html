@@ -238,7 +238,7 @@
         <div class="space-y-1">
           <h2 class="text-base font-bold text-blue-950">Import Question Bank (.json or .md)</h2>
           <p class="text-xs sm:text-sm text-blue-800/80">
-            Upload your exported <code>.json</code> or Markdown (<code>.md</code>) file directly to load topics and questions.
+            Upload your exported <code>.json</code> or Markdown (<code>.md</code>) file directly to load or update topics and questions.
           </p>
         </div>
         <label class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2 shrink-0">
@@ -949,6 +949,9 @@
           : m?.wrong > 0
           ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700">Needs Review</span>`
           : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">New</span>`;
+        const diagBadge = q.diagram
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700">SVG</span>`
+          : '';
         return `
           <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -956,6 +959,7 @@
                 <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700">${q.topic || 'General'}</span>
                 ${statusBadge}
+                ${diagBadge}
               </div>
               <button type="button" data-del-id="${q.id}" class="del-q-btn text-[11px] font-semibold text-rose-600 hover:underline">Delete</button>
             </div>
@@ -1145,7 +1149,7 @@
       $('qPaperBadge').textContent = q.paper || 'Practice';
       $('qStemText').textContent = q.question;
       const diagEl = $('qDiagramContainer');
-      if (q.diagram) {
+      if (q.diagram && typeof q.diagram === 'string' && q.diagram.includes('<svg')) {
         diagEl.innerHTML = q.diagram;
         diagEl.classList.remove('hidden');
       } else {
@@ -1563,18 +1567,21 @@
             }
           });
 
-          // Merge questions without deleting existing ones (skip duplicate IDs)
-          const existingIds = new Set(state.questions.map(q => q.id));
+          // Merge questions: add new ones, or update existing ones with matching ID (preserving mastery)
+          const existingIndexById = new Map(state.questions.map((q, i) => [q.id, i]));
           let addedCount = 0;
+          let updatedCount = 0;
           data.questions.forEach(q => {
-            if (q && q.id && !existingIds.has(q.id)) {
-              state.questions.push(q);
-              existingIds.add(q.id);
-              addedCount++;
-            } else if (q && !q.id) {
-              const newId = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-              state.questions.push({ ...q, id: newId });
-              existingIds.add(newId);
+            if (!q) return;
+            if (q.id && existingIndexById.has(q.id)) {
+              const idx = existingIndexById.get(q.id);
+              state.questions[idx] = { ...state.questions[idx], ...q };
+              updatedCount++;
+            } else {
+              const newId = q.id || ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+              const newQ = { ...q, id: newId };
+              state.questions.push(newQ);
+              existingIndexById.set(newId, state.questions.length - 1);
               addedCount++;
             }
           });
@@ -1589,7 +1596,7 @@
           saveToLocalStorage();
           renderAll();
           showQuizLobby();
-          showToast(`Added ${addedCount} new question(s)! Existing questions kept.`);
+          showToast(`Imported: ${addedCount} added, ${updatedCount} updated!`);
         } catch {
           showToast('Could not parse .json / .md file.', true);
         }
