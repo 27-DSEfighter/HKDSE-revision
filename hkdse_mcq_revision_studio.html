@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE MCQ Revision Studio</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: '#FFFFFF',
+            canvas: '#F8FAFC',
+            primary: '#2563EB',
+            'primary-dark': '#1D4ED8',
+            correct: '#10B981',
+            incorrect: '#EF4444',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Subtle scrollbar for clean light UI */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">HKDSE Revision Studio</h1>
+          <p id="syncStatusText" class="text-[11px] text-slate-500 flex items-center gap-1.5">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Connecting...
+          </p>
+        </div>
+      </div>
+
+      <!-- Subject Switcher & Navigation Tabs -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Subject Selector -->
+        <div class="flex items-center gap-1.5">
+          <select id="subjectSelect" class="text-xs sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+            <option value="physics">Physics</option>
+          </select>
+          <button id="openAddSubjectBtn" title="Add Subject" class="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition text-xs font-semibold flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span class="hidden md:inline">Subject</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 border-t border-slate-100 bg-white overflow-x-auto">
+      <button data-tab="quiz" class="nav-tab px-4 py-2.5 text-sm font-medium border-b-2 border-blue-600 text-blue-600 whitespace-nowrap transition">
+        Practice Drill
+      </button>
+      <button data-tab="manage" class="nav-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+        Manage & Upload
+      </button>
+      <button data-tab="progress" class="nav-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+        Progress & Topics
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Compact Stats Bar (Always Visible) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">Answered</p>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="statAnswered" class="text-2xl font-bold text-slate-900">0</span>
+          <span id="statTotalInSubject" class="text-xs text-slate-400">/ 0</span>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">Accuracy</p>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="statAccuracy" class="text-2xl font-bold text-blue-600">—</span>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">Current Streak</p>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="statStreak" class="text-2xl font-bold text-emerald-600">0</span>
+          <span id="statBestStreak" class="text-xs text-slate-400">Best: 0</span>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">Needs Review</p>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="statReview" class="text-2xl font-bold text-rose-500">0</span>
+          <button id="quickReviewBtn" class="ml-auto text-xs font-medium text-rose-600 hover:underline hidden">Drill</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: QUIZ & INSTANT FEEDBACK -->
+    <section id="tab-quiz" class="space-y-5 fade-in">
+      <!-- Drill Controls -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-mode="all" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">All Questions</button>
+          <button data-mode="shuffle" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Shuffle Drill</button>
+          <button data-mode="wrong" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Review Wrong Only</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="quizTopicFilter" class="text-xs font-medium text-slate-500 shrink-0">Topic:</label>
+          <select id="quizTopicFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+            <option value="ALL">All Topics</option>
+          </select>
+          <button id="restartDrillBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+            Restart
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Quiz Card -->
+      <div id="quizCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <!-- Progress bar header -->
+        <div class="w-full h-1.5 bg-slate-100">
+          <div id="quizProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-6">
+          <!-- Question Meta -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="qCounterBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Q 1 / 5</span>
+              <span id="qTopicBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">Topic</span>
+              <span id="qPaperBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 hidden">2023 P1 Q1</span>
+            </div>
+            <span id="qMasteryBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">Unseen</span>
+          </div>
+
+          <!-- Question Text -->
+          <div id="qText" class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed whitespace-pre-line"></div>
+
+          <!-- Options A-D -->
+          <div id="optionsContainer" class="grid grid-cols-1 gap-3"></div>
+
+          <!-- Instant Feedback & Answering Framework Box -->
+          <div id="feedbackBox" class="hidden space-y-3 pt-2 fade-in">
+            <div id="feedbackBanner" class="rounded-xl p-4 border">
+              <div class="flex items-start gap-3">
+                <div id="feedbackIcon" class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-white font-bold text-xs"></div>
+                <div class="space-y-1 flex-1">
+                  <p id="feedbackTitle" class="text-sm font-bold"></p>
+                  <p id="feedbackExplanation" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Collapsible Answering Framework -->
+            <div id="frameworkCard" class="rounded-xl border border-indigo-200 bg-indigo-50/60 overflow-hidden">
+              <button id="toggleFrameworkBtn" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-indigo-50 transition">
+                <span class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-indigo-900">
+                  <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                  Answering Framework & Key Concept
+                </span>
+                <svg id="frameworkChevron" class="w-4 h-4 text-indigo-600 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div id="frameworkContent" class="px-4 pb-4 text-sm text-indigo-950/90 leading-relaxed whitespace-pre-line border-t border-indigo-100 pt-3"></div>
+            </div>
+          </div>
+
+          <!-- Footer Navigation -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-[11px] text-slate-400 hidden sm:block">
+              Shortcuts: <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">A–D</kbd> or <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">1–4</kbd> to answer • <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">Enter</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">Space</kbd> for next
+            </p>
+            <div class="flex items-center gap-2 ml-auto">
+              <button id="prevQuestionBtn" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 text-slate-700 hover:bg-slate-50 transition disabled:opacity-40">
+                Previous
+              </button>
+              <button id="nextQuestionBtn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                Next Question
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty Quiz State -->
+      <div id="quizEmptyState" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-3 shadow-sm">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">No questions match this filter</h3>
+        <p id="quizEmptyDesc" class="text-sm text-slate-500 max-w-md mx-auto">Switch to "All Questions" or add your HKDSE past paper questions in the Manage & Upload tab.</p>
+        <div class="pt-2 flex justify-center gap-2">
+          <button id="emptySwitchAllBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Show All Questions</button>
+          <button id="emptyGoUploadBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Upload Questions</button>
+        </div>
+      </div>
+
+      <!-- End of Round Summary Card -->
+      <div id="roundSummaryCard" class="hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-sm fade-in">
+        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Drill Complete!</h2>
+          <p class="text-sm text-slate-500 mt-1">Here is your performance summary for this round.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <p class="text-xs text-slate-500">Score</p>
+            <p id="summaryScore" class="text-lg font-bold text-slate-900">0/0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <p class="text-xs text-slate-500">Accuracy</p>
+            <p id="summaryAccuracy" class="text-lg font-bold text-blue-600">0%</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <p class="text-xs text-slate-500">Best Streak</p>
+            <p id="summaryStreak" class="text-lg font-bold text-emerald-600">0</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button id="summaryRetryWrongBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition hidden">
+            Retry Wrong Questions
+          </button>
+          <button id="summaryRestartBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+            Start New Round
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MANAGE & UPLOAD -->
+    <section id="tab-manage" class="hidden space-y-6 fade-in">
+      <!-- Top Row: Add Single + Bulk Import -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Add / Edit Single Question Form -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="formHeading" class="text-base font-bold text-slate-900">Add Single Question</h2>
+            <button id="cancelEditBtn" class="hidden text-xs font-medium text-slate-500 hover:text-slate-800">Cancel Edit</button>
+          </div>
+          <form id="questionForm" class="space-y-3.5">
+            <input type="hidden" id="editQuestionId" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Topic *</label>
+                <div class="flex gap-1.5">
+                  <select id="qFormTopic" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
+                  <button type="button" id="inlineAddTopicBtn" title="New Topic" class="px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-bold">+</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Year / Paper Tag</label>
+                <input id="qFormPaper" type="text" placeholder="e.g. 2023 P1 Q12" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Question Stem *</label>
+              <textarea id="qFormText" rows="3" required placeholder="Type or paste the HKDSE MCQ question..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Option A *</label>
+                <input id="qFormA" type="text" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Option B *</label>
+                <input id="qFormB" type="text" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Option C *</label>
+                <input id="qFormC" type="text" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Option D *</label>
+                <input id="qFormD" type="text" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Correct Answer *</label>
+              <select id="qFormAnswer" required class="w-full sm:w-32 text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Explanation</label>
+              <textarea id="qFormExplanation" rows="2" placeholder="Concise explanation of why the answer is correct..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Answering Framework / Key Concept</label>
+              <textarea id="qFormFramework" rows="2" placeholder="Formulas, step-by-step method, common traps, or marking scheme notes..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+            </div>
+
+            <button type="submit" id="saveQuestionBtn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+              Save Question
+            </button>
+          </form>
+        </div>
+
+        <!-- Bulk Import Panel -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Bulk Import Past Papers</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Upload a <code>.json</code> or <code>.csv</code> file, or paste JSON directly.</p>
+            </div>
+            <button id="downloadTemplateBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0">
+              Download Template
+            </button>
+          </div>
+
+          <label class="border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-xl p-5 text-center cursor-pointer bg-slate-50/70 transition block">
+            <input id="bulkFileInput" type="file" accept=".json,.csv" class="hidden" />
+            <svg class="w-7 h-7 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <p class="text-sm font-medium text-slate-700">Click to choose .json or .csv file</p>
+            <p class="text-xs text-slate-400 mt-1">New topics in the file are added automatically.</p>
+          </label>
+
+          <div class="flex-1 flex flex-col gap-2">
+            <label class="text-xs font-medium text-slate-600">Or paste JSON array directly:</label>
+            <textarea id="bulkPasteInput" rows="7" placeholder='[{"topic":"Force & Motion","paper":"2022 P1 Q5","question":"...","options":["A","B","C","D"],"answer":"B","explanation":"...","framework":"..."}]' class="flex-1 w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+            <button id="importPasteBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+              Import Pasted Questions
+            </button>
+          </div>
+
+          <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-900 leading-relaxed">
+            <strong>CSV columns:</strong> <code>topic, paper, question, optionA, optionB, optionC, optionD, answer, explanation, framework</code> (where <code>answer</code> is A, B, C, D or 0–3).
+          </div>
+        </div>
+      </div>
+
+      <!-- Existing Question Bank List -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-slate-900">Question Bank (<span id="bankCount">0</span>)</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="bankSearchInput" type="text" placeholder="Search question or paper..." class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 w-full sm:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            <select id="bankTopicFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+              <option value="ALL">All Topics</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="bankListContainer" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROGRESS & TOPICS -->
+    <section id="tab-progress" class="hidden space-y-6 fade-in">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Topic Accuracy Breakdown</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Track mastery by topic to identify weak areas quickly.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="openAddTopicBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
+              + Add Topic
+            </button>
+            <button id="resetSubjectProgressBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 transition">
+              Reset Subject Progress
+            </button>
+          </div>
+        </div>
+
+        <div id="topicBreakdownContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- Recent Activity / Mastery Legend -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Quick Subject Switcher</h3>
+        <div id="subjectChipsContainer" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Reusable Modal: Add Subject -->
+  <div id="addSubjectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 space-y-4 fade-in">
+      <h3 class="text-lg font-bold text-slate-900">Add New Subject</h3>
+      <p class="text-xs text-slate-500">Add subjects like Economics, Biology, Chemistry, English, or Chinese.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Subject Name *</label>
+          <input id="newSubjectName" type="text" placeholder="e.g. Economics" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Initial Topics (comma separated)</label>
+          <input id="newSubjectTopics" type="text" placeholder="e.g. Demand & Supply, Market Structure" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelSubjectModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button id="confirmAddSubject" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white">Create Subject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Modal: Add Topic -->
+  <div id="addTopicModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-6 space-y-4 fade-in">
+      <h3 class="text-lg font-bold text-slate-900">Add Topic</h3>
+      <input id="newTopicName" type="text" placeholder="e.g. Atomic World" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+      <div class="flex justify-end gap-2">
+        <button id="cancelTopicModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button id="confirmAddTopic" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white">Add Topic</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg fade-in"></div>
+
+  <!-- Confirmation Modal (replaces native confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-6 space-y-4 fade-in">
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Are you sure?</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- Default Seed Data (HKDSE Physics) ---
+    const DEFAULT_SUBJECTS = [
+      {
+        id: 'physics',
+        name: 'Physics',
+        topics: [
+          'Heat & Gases',
+          'Force & Motion',
+          'Wave Motion',
+          'Electricity & Magnetism',
+          'Radioactivity & Nuclear Energy'
+        ]
+      }
+    ];
+
+    const DEFAULT_QUESTIONS = [
+      {
+        id: 'phy_001',
+        subjectId: 'physics',
+        topic: 'Heat & Gases',
+        paper: 'Sample • Heat',
+        question: 'An electric heater of power 1000 W is used to heat 2 kg of water initially at 20 °C. If 20% of the energy supplied is lost to the surroundings, what is the temperature of the water after 3 minutes? (Specific heat capacity of water = 4200 J kg⁻¹ °C⁻¹)',
+        options: ['37.1 °C', '41.4 °C', '45.0 °C', '54.3 °C'],
+        answer: 0,
+        explanation: 'Useful energy = 0.8 × 1000 × (3 × 60) = 144,000 J. Using Q = mcΔT, ΔT = 144,000 / (2 × 4200) ≈ 17.14 °C. Final temperature = 20 + 17.14 = 37.1 °C.',
+        framework: '1. Convert time to seconds (t = 3 × 60 = 180 s).\n2. Apply efficiency: Q_useful = η × P × t.\n3. Equate to mcΔT and solve for ΔT.\n4. Trap: Remember to ADD initial temperature (20 °C) to ΔT!'
+      },
+      {
+        id: 'phy_002',
+        subjectId: 'physics',
+        topic: 'Force & Motion',
+        paper: 'Sample • Mechanics',
+        question: 'A block of mass 4 kg is pulled along a rough horizontal surface by a horizontal force of 20 N. If the block accelerates at 2 m s⁻², what is the magnitude of the friction acting on the block?',
+        options: ['8 N', '12 N', '20 N', '28 N'],
+        answer: 1,
+        explanation: 'By Newton\'s Second Law, F_net = ma → 20 - f = 4 × 2 = 8 N. Therefore, friction f = 20 - 8 = 12 N.',
+        framework: '1. Draw a free-body diagram along the horizontal axis.\n2. Identify driving force vs. opposing friction.\n3. Write F_net = F_pull - f = ma.\n4. Trap: 8 N is the net force, not the friction!'
+      },
+      {
+        id: 'phy_003',
+        subjectId: 'physics',
+        topic: 'Wave Motion',
+        paper: 'Sample • Optics',
+        question: 'A light ray travels from glass (refractive index 1.5) into air (refractive index 1.0). What is the critical angle for the glass-air boundary?',
+        options: ['33.7°', '41.8°', '48.2°', '60.0°'],
+        answer: 1,
+        explanation: 'sin c = n_air / n_glass = 1.0 / 1.5 = 2/3. Therefore, c = sin⁻¹(2/3) ≈ 41.8°.',
+        framework: '1. Check condition: total internal reflection only happens going from denser to less dense medium (n₁ > n₂).\n2. Formula: sin c = 1 / n (when second medium is air).\n3. Always ensure your calculator is in Degree (DEG) mode.'
+      },
+      {
+        id: 'phy_004',
+        subjectId: 'physics',
+        topic: 'Electricity & Magnetism',
+        paper: 'Sample • Circuits',
+        question: 'Two resistors of resistance 6 Ω and 12 Ω are connected in parallel across a 12 V battery of negligible internal resistance. What is the total current drawn from the battery?',
+        options: ['0.67 A', '1.0 A', '2.0 A', '3.0 A'],
+        answer: 3,
+        explanation: 'Equivalent resistance R_eq = (6 × 12) / (6 + 12) = 4 Ω. Total current I = V / R_eq = 12 / 4 = 3.0 A.',
+        framework: '1. For two resistors in parallel, use the product-over-sum shortcut: R = (R₁R₂)/(R₁+R₂).\n2. Alternative faster check: I = V/R₁ + V/R₂ = 12/6 + 12/12 = 2 + 1 = 3 A.\n3. Trap: Do not just add resistances like in series.'
+      },
+      {
+        id: 'phy_005',
+        subjectId: 'physics',
+        topic: 'Radioactivity & Nuclear Energy',
+        paper: 'Sample • Nuclear',
+        question: 'A radioactive sample has a half-life of 4 hours. If its initial activity is 800 Bq, what will its activity be after 12 hours?',
+        options: ['100 Bq', '200 Bq', '267 Bq', '400 Bq'],
+        answer: 0,
+        explanation: 'Number of half-lives n = 12 / 4 = 3. Remaining activity A = A₀ × (1/2)³ = 800 / 8 = 100 Bq.',
+        framework: '1. Find number of half-lives: n = total time / T½.\n2. Halve the initial activity n times: 800 → 400 → 200 → 100.\n3. Trap: Do not divide by 3 (linear decay).'
+      }
+    ];
+
+    // --- Application State ---
+    let db = null;
+    let auth = null;
+    let user = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'hkdse-revision-default';
+    let saveTimer = null;
+
+    let state = {
+      subjects: [...DEFAULT_SUBJECTS],
+      questions: [...DEFAULT_QUESTIONS],
+      // mastery[questionId] = { status: 'unseen'|'correct'|'wrong', attempts: number, correctCount: number, lastAnswered: number }
+      mastery: {},
+      stats: {
+        currentStreak: 0,
+        bestStreak: 0
+      },
+      activeSubjectId: 'physics'
+    };
+
+    // Quiz session state (in-memory for current round)
+    let quizMode = 'all'; // 'all' | 'shuffle' | 'wrong'
+    let quizTopic = 'ALL';
+    let quizQueue = [];
+    let currentIndex = 0;
+    let currentAnswered = false;
+    let roundCorrect = 0;
+    let roundBestStreak = 0;
+    let roundStreak = 0;
+    let roundWrongIds = [];
+    let frameworkOpen = true;
+
+    // --- DOM Helpers ---
+    const $ = (id) => document.getElementById(id);
+    let confirmCallback = null;
+
+    function showToast(msg, isError = false) {
+      const toast = $('toast');
+      toast.textContent = msg;
+      toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-sm font-medium shadow-lg fade-in ${
+        isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'
+      }`;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      $('confirmTitle').textContent = title;
+      $('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      $('confirmModal').classList.remove('hidden');
+      $('confirmModal').classList.add('flex');
+    }
+
+    function closeConfirm() {
+      $('confirmModal').classList.add('hidden');
+      $('confirmModal').classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function setSyncStatus(mode) {
+      const el = $('syncStatusText');
+      if (mode === 'synced') {
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Saved to cloud';
+      } else if (mode === 'saving') {
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Saving...';
+      } else if (mode === 'local') {
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Session mode';
+      } else {
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500"></span> Sync error';
+      }
+    }
+
+    // --- Firebase Initialization & Persistence ---
+    async function initCloudStorage() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          setSyncStatus('local');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        user = auth.currentUser;
+        if (!user) {
+          setSyncStatus('local');
+          return;
+        }
+
+        const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'revisionData', 'main');
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data.subjects) && data.subjects.length > 0) state.subjects = data.subjects;
+          if (Array.isArray(data.questions)) state.questions = data.questions;
+          if (data.mastery && typeof data.mastery === 'object') state.mastery = data.mastery;
+          if (data.stats && typeof data.stats === 'object') state.stats = data.stats;
+          if (data.activeSubjectId && state.subjects.some(s => s.id === data.activeSubjectId)) {
+            state.activeSubjectId = data.activeSubjectId;
+          }
+          renderAll();
+          startNewQuizRound();
+        } else {
+          // Save initial seed data
+          await saveToCloudNow();
+        }
+        setSyncStatus('synced');
+      } catch (err) {
+        console.error('Storage init error:', err);
+        setSyncStatus('local');
+      }
+    }
+
+    function scheduleSave() {
+      if (!user || !db) return;
+      setSyncStatus('saving');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveToCloudNow, 450);
+    }
+
+    async function saveToCloudNow() {
+      if (!user || !db) return;
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'revisionData', 'main');
+        await setDoc(docRef, {
+          subjects: state.subjects,
+          questions: state.questions,
+          mastery: state.mastery,
+          stats: state.stats,
+          activeSubjectId: state.activeSubjectId,
+          updatedAt: Date.now()
+        });
+        setSyncStatus('synced');
+      } catch (err) {
+        console.error('Save error:', err);
+        setSyncStatus('error');
+      }
+    }
+
+    // --- Selectors ---
+    function getActiveSubject() {
+      return state.subjects.find(s => s.id === state.activeSubjectId) || state.subjects[0];
+    }
+
+    function getSubjectQuestions() {
+      return state.questions.filter(q => q.subjectId === state.activeSubjectId);
+    }
+
+    function getMastery(qId) {
+      return state.mastery[qId] || { status: 'unseen', attempts: 0, correctCount: 0 };
+    }
+
+    // --- Rendering ---
+    function renderAll() {
+      renderSubjectControls();
+      renderTopicDropdowns();
+      renderStatsBar();
+      renderBankList();
+      renderProgressBreakdown();
+    }
+
+    function renderSubjectControls() {
+      const select = $('subjectSelect');
+      select.innerHTML = state.subjects
+        .map(s => `<option value="${s.id}" ${s.id === state.activeSubjectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`)
+        .join('');
+
+      const chips = $('subjectChipsContainer');
+      chips.innerHTML = state.subjects.map(s => {
+        const count = state.questions.filter(q => q.subjectId === s.id).length;
+        const active = s.id === state.activeSubjectId;
+        return `<button data-subj="${s.id}" class="subj-chip px-3.5 py-2 rounded-xl text-sm font-medium border transition ${
+          active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }">${escapeHtml(s.name)} <span class="text-xs opacity-75 ml-1">(${count})</span></button>`;
+      }).join('');
+
+      chips.querySelectorAll('.subj-chip').forEach(btn => {
+        btn.addEventListener('click', () => switchSubject(btn.dataset.subj));
+      });
+    }
+
+    function renderTopicDropdowns() {
+      const subject = getActiveSubject();
+      const topics = subject?.topics || [];
+
+      const quizSelect = $('quizTopicFilter');
+      const prevQuizTopic = quizSelect.value;
+      quizSelect.innerHTML = `<option value="ALL">All Topics</option>` +
+        topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
+      if ([...quizSelect.options].some(o => o.value === prevQuizTopic)) quizSelect.value = prevQuizTopic;
+      else quizTopic = 'ALL';
+
+      const bankSelect = $('bankTopicFilter');
+      const prevBankTopic = bankSelect.value;
+      bankSelect.innerHTML = `<option value="ALL">All Topics</option>` +
+        topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
+      if ([...bankSelect.options].some(o => o.value === prevBankTopic)) bankSelect.value = prevBankTopic;
+
+      const formSelect = $('qFormTopic');
+      const prevFormTopic = formSelect.value;
+      formSelect.innerHTML = topics.length
+        ? topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('')
+        : `<option value="General">General</option>`;
+      if ([...formSelect.options].some(o => o.value === prevFormTopic)) formSelect.value = prevFormTopic;
+    }
+
+    function renderStatsBar() {
+      const qs = getSubjectQuestions();
+      let answeredCount = 0;
+      let totalAttempts = 0;
+      let totalCorrect = 0;
+      let reviewCount = 0;
+
+      qs.forEach(q => {
+        const m = getMastery(q.id);
+        if (m.status !== 'unseen') answeredCount++;
+        if (m.status === 'wrong') reviewCount++;
+        totalAttempts += m.attempts || 0;
+        totalCorrect += m.correctCount || 0;
+      });
+
+      $('statAnswered').textContent = answeredCount;
+      $('statTotalInSubject').textContent = `/ ${qs.length}`;
+      $('statAccuracy').textContent = totalAttempts > 0 ? `${Math.round((totalCorrect / totalAttempts) * 100)}%` : '—';
+      $('statStreak').textContent = state.stats.currentStreak || 0;
+      $('statBestStreak').textContent = `Best: ${state.stats.bestStreak || 0}`;
+      $('statReview').textContent = reviewCount;
+      $('quickReviewBtn').classList.toggle('hidden', reviewCount === 0);
+    }
+
+    // --- Quiz Engine ---
+    function startNewQuizRound() {
+      let pool = getSubjectQuestions();
+      if (quizTopic !== 'ALL') {
+        pool = pool.filter(q => q.topic === quizTopic);
+      }
+      if (quizMode === 'wrong') {
+        pool = pool.filter(q => getMastery(q.id).status === 'wrong');
+      }
+      if (quizMode === 'shuffle') {
+        pool = [...pool].sort(() => Math.random() - 0.5);
+      }
+
+      quizQueue = pool;
+      currentIndex = 0;
+      roundCorrect = 0;
+      roundStreak = 0;
+      roundBestStreak = 0;
+      roundWrongIds = [];
+      currentAnswered = false;
+
+      $('roundSummaryCard').classList.add('hidden');
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      if (quizQueue.length === 0) {
+        $('quizCard').classList.add('hidden');
+        $('quizEmptyState').classList.remove('hidden');
+        $('quizEmptyDesc').textContent = quizMode === 'wrong'
+          ? 'Awesome! You have no questions marked wrong for this filter.'
+          : 'Switch to "All Questions" or upload HKDSE past paper MCQs in the Manage & Upload tab.';
+        return;
+      }
+
+      $('quizEmptyState').classList.add('hidden');
+      $('quizCard').classList.remove('hidden');
+
+      const q = quizQueue[currentIndex];
+      const m = getMastery(q.id);
+      currentAnswered = false;
+
+      const pct = ((currentIndex + 1) / quizQueue.length) * 100;
+      $('quizProgressBar').style.width = `${pct}%`;
+
+      $('qCounterBadge').textContent = `Q ${currentIndex + 1} / ${quizQueue.length}`;
+      $('qTopicBadge').textContent = q.topic || 'General';
+      if (q.paper) {
+        $('qPaperBadge').textContent = q.paper;
+        $('qPaperBadge').classList.remove('hidden');
+      } else {
+        $('qPaperBadge').classList.add('hidden');
+      }
+
+      const mb = $('qMasteryBadge');
+      if (m.status === 'correct') {
+        mb.textContent = 'Mastered';
+        mb.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (m.status === 'wrong') {
+        mb.textContent = 'Needs Review';
+        mb.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+      } else {
+        mb.textContent = 'Unseen';
+        mb.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500';
+      }
+
+      $('qText').textContent = q.question;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      $('optionsContainer').innerHTML = q.options.map((opt, idx) => `
+        <button type="button" data-idx="${idx}" class="option-btn group w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 transition flex items-start gap-3">
+          <span class="opt-letter w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-blue-100 text-slate-700 group-hover:text-blue-700 text-xs font-bold flex items-center justify-center shrink-0 transition">${letters[idx]}</span>
+          <span class="text-sm sm:text-base text-slate-800 pt-0.5 leading-snug">${escapeHtml(opt)}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleAnswer(parseInt(btn.dataset.idx, 10)));
+      });
+
+      $('feedbackBox').classList.add('hidden');
+      $('prevQuestionBtn').disabled = currentIndex === 0;
+      $('nextQuestionBtn').textContent = currentIndex === quizQueue.length - 1 ? 'Finish Round' : 'Next Question';
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (currentAnswered || !quizQueue[currentIndex]) return;
+      currentAnswered = true;
+
+      const q = quizQueue[currentIndex];
+      const isCorrect = selectedIdx === q.answer;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      // Update option styles
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        const idx = parseInt(btn.dataset.idx, 10);
+        btn.disabled = true;
+        btn.classList.remove('hover:border-blue-400', 'hover:bg-blue-50/40');
+        const letterEl = btn.querySelector('.opt-letter');
+
+        if (idx === q.answer) {
+          btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 transition flex items-start gap-3';
+          letterEl.className = 'opt-letter w-7 h-7 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center shrink-0';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-rose-500 bg-rose-50 transition flex items-start gap-3';
+          letterEl.className = 'opt-letter w-7 h-7 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center shrink-0';
+        } else {
+          btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50 opacity-60 flex items-start gap-3';
+        }
+      });
+
+      // Update mastery & streaks
+      const prev = getMastery(q.id);
+      state.mastery[q.id] = {
+        status: isCorrect ? 'correct' : 'wrong',
+        attempts: (prev.attempts || 0) + 1,
+        correctCount: (prev.correctCount || 0) + (isCorrect ? 1 : 0),
+        lastAnswered: Date.now()
+      };
+
+      if (isCorrect) {
+        roundCorrect++;
+        roundStreak++;
+        if (roundStreak > roundBestStreak) roundBestStreak = roundStreak;
+        state.stats.currentStreak = (state.stats.currentStreak || 0) + 1;
+        if (state.stats.currentStreak > (state.stats.bestStreak || 0)) {
+          state.stats.bestStreak = state.stats.currentStreak;
+        }
+      } else {
+        roundStreak = 0;
+        roundWrongIds.push(q.id);
+        state.stats.currentStreak = 0;
+      }
+
+      // Render feedback banner
+      const banner = $('feedbackBanner');
+      const icon = $('feedbackIcon');
+      const title = $('feedbackTitle');
+      if (isCorrect) {
+        banner.className = 'rounded-xl p-4 border border-emerald-200 bg-emerald-50/70';
+        icon.className = 'w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-emerald-500 text-white font-bold text-xs';
+        icon.textContent = '✓';
+        title.textContent = `Correct! Answer is ${letters[q.answer]}.`;
+        title.className = 'text-sm font-bold text-emerald-800';
+      } else {
+        banner.className = 'rounded-xl p-4 border border-rose-200 bg-rose-50/70';
+        icon.className = 'w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-rose-500 text-white font-bold text-xs';
+        icon.textContent = '✕';
+        title.textContent = `Incorrect — Correct answer is ${letters[q.answer]}.`;
+        title.className = 'text-sm font-bold text-rose-800';
+      }
+
+      $('feedbackExplanation').textContent = q.explanation || 'No explanation added for this question yet.';
+
+      if (q.framework && q.framework.trim()) {
+        $('frameworkCard').classList.remove('hidden');
+        $('frameworkContent').textContent = q.framework;
+        $('frameworkContent').classList.toggle('hidden', !frameworkOpen);
+        $('frameworkChevron').classList.toggle('rotate-180', frameworkOpen);
+      } else {
+        $('frameworkCard').classList.add('hidden');
+      }
+
+      $('feedbackBox').classList.remove('hidden');
+      renderStatsBar();
+      renderProgressBreakdown();
+      scheduleSave();
+    }
+
+    function goNextQuestion() {
+      if (quizQueue.length === 0) return;
+      if (currentIndex < quizQueue.length - 1) {
+        currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        // Show round summary
+        $('quizCard').classList.add('hidden');
+        $('roundSummaryCard').classList.remove('hidden');
+        $('summaryScore').textContent = `${roundCorrect}/${quizQueue.length}`;
+        $('summaryAccuracy').textContent = `${Math.round((roundCorrect / quizQueue.length) * 100)}%`;
+        $('summaryStreak').textContent = roundBestStreak;
+        $('summaryRetryWrongBtn').classList.toggle('hidden', roundWrongIds.length === 0);
+      }
+    }
+
+    // --- Manage & Upload Logic ---
+    function renderBankList() {
+      const search = $('bankSearchInput').value.trim().toLowerCase();
+      const topicFilter = $('bankTopicFilter').value;
+      let items = getSubjectQuestions();
+
+      if (topicFilter !== 'ALL') items = items.filter(q => q.topic === topicFilter);
+      if (search) {
+        items = items.filter(q =>
+          q.question.toLowerCase().includes(search) ||
+          (q.paper || '').toLowerCase().includes(search) ||
+          (q.topic || '').toLowerCase().includes(search)
+        );
+      }
+
+      $('bankCount').textContent = items.length;
+      const container = $('bankListContainer');
+      if (items.length === 0) {
+        container.innerHTML = `<p class="py-8 text-center text-sm text-slate-400">No questions found.</p>`;
+        return;
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      container.innerHTML = items.map(q => {
+        const m = getMastery(q.id);
+        const badgeColor = m.status === 'correct'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : m.status === 'wrong'
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : 'bg-slate-100 text-slate-500 border-slate-200';
+        return `
+          <div class="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700">${escapeHtml(q.topic || 'General')}</span>
+                ${q.paper ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">${escapeHtml(q.paper)}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${badgeColor}">${m.status}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-white">Ans: ${letters[q.answer]}</span>
+              </div>
+              <p class="text-sm text-slate-800 line-clamp-2">${escapeHtml(q.question)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button data-edit="${q.id}" class="edit-q-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 hover:bg-slate-50 text-slate-700">Edit</button>
+              <button data-del="${q.id}" class="del-q-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-200 hover:bg-rose-50 text-rose-600">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.edit-q-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadQuestionIntoForm(btn.dataset.edit));
+      });
+      container.querySelectorAll('.del-q-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openConfirm('Delete Question', 'This will permanently remove the question and its progress.', () => {
+            state.questions = state.questions.filter(x => x.id !== btn.dataset.del);
+            delete state.mastery[btn.dataset.del];
+            renderAll();
+            startNewQuizRound();
+            scheduleSave();
+            showToast('Question deleted');
+          });
+        });
+      });
+    }
+
+    function loadQuestionIntoForm(id) {
+      const q = state.questions.find(x => x.id === id);
+      if (!q) return;
+      ensureTopicExists(q.topic);
+      renderTopicDropdowns();
+      $('editQuestionId').value = q.id;
+      $('qFormTopic').value = q.topic || 'General';
+      $('qFormPaper').value = q.paper || '';
+      $('qFormText').value = q.question || '';
+      $('qFormA').value = q.options[0] || '';
+      $('qFormB').value = q.options[1] || '';
+      $('qFormC').value = q.options[2] || '';
+      $('qFormD').value = q.options[3] || '';
+      $('qFormAnswer').value = String(q.answer ?? 0);
+      $('qFormExplanation').value = q.explanation || '';
+      $('qFormFramework').value = q.framework || '';
+      $('formHeading').textContent = 'Edit Question';
+      $('saveQuestionBtn').textContent = 'Update Question';
+      $('cancelEditBtn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetQuestionForm() {
+      $('questionForm').reset();
+      $('editQuestionId').value = '';
+      $('formHeading').textContent = 'Add Single Question';
+      $('saveQuestionBtn').textContent = 'Save Question';
+      $('cancelEditBtn').classList.add('hidden');
+    }
+
+    function ensureTopicExists(topicName) {
+      const name = (topicName || 'General').trim();
+      if (!name) return 'General';
+      const subj = getActiveSubject();
+      if (subj && !subj.topics.includes(name)) {
+        subj.topics.push(name);
+      }
+      return name;
+    }
+
+    function parseAnswerIndex(val) {
+      if (typeof val === 'number' && val >= 0 && val <= 3) return val;
+      const s = String(val || '').trim().toUpperCase();
+      if (s === 'A' || s === '0') return 0;
+      if (s === 'B' || s === '1') return 1;
+      if (s === 'C' || s === '2') return 2;
+      if (s === 'D' || s === '3') return 3;
+      return 0;
+    }
+
+    function importQuestionArray(arr) {
+      if (!Array.isArray(arr) || arr.length === 0) {
+        showToast('No valid questions found in import.', true);
+        return;
+      }
+      let added = 0;
+      arr.forEach(item => {
+        if (!item || !item.question) return;
+        const topic = ensureTopicExists(item.topic || 'General');
+        const options = Array.isArray(item.options) && item.options.length === 4
+          ? item.options.map(String)
+          : [String(item.optionA || ''), String(item.optionB || ''), String(item.optionC || ''), String(item.optionD || '')];
+        if (options.every(o => !o.trim())) return;
+
+        state.questions.push({
+          id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          subjectId: state.activeSubjectId,
+          topic,
+          paper: String(item.paper || '').trim(),
+          question: String(item.question).trim(),
+          options,
+          answer: parseAnswerIndex(item.answer),
+          explanation: String(item.explanation || '').trim(),
+          framework: String(item.framework || '').trim()
+        });
+        added++;
+      });
+
+      if (added > 0) {
+        renderAll();
+        startNewQuizRound();
+        scheduleSave();
+        showToast(`Imported ${added} question${added > 1 ? 's' : ''}!`);
+      } else {
+        showToast('Could not import any questions. Check format.', true);
+      }
+    }
+
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const parseLine = (line) => {
+        const res = [];
+        let cur = '', inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            res.push(cur.trim()); cur = '';
+          } else cur += ch;
+        }
+        res.push(cur.trim());
+        return res;
+      };
+      const headers = parseLine(lines[0]).map(h => h.toLowerCase());
+      return lines.slice(1).map(line => {
+        const cols = parseLine(line);
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = cols[i] || '');
+        return {
+          topic: obj.topic || 'General',
+          paper: obj.paper || '',
+          question: obj.question || '',
+          optionA: obj.optiona || obj.a || '',
+          optionB: obj.optionb || obj.b || '',
+          optionC: obj.optionc || obj.c || '',
+          optionD: obj.optiond || obj.d || '',
+          answer: obj.answer || 'A',
+          explanation: obj.explanation || '',
+          framework: obj.framework || ''
+        };
+      });
+    }
+
+    // --- Progress Breakdown ---
+    function renderProgressBreakdown() {
+      const subject = getActiveSubject();
+      const qs = getSubjectQuestions();
+      const container = $('topicBreakdownContainer');
+      const topics = subject?.topics || [];
+
+      if (topics.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-400 py-4">No topics yet. Click "+ Add Topic" to organize your questions.</p>`;
+        return;
+      }
+
+      container.innerHTML = topics.map(topic => {
+        const tQs = qs.filter(q => q.topic === topic);
+        let attempts = 0, correct = 0, seen = 0;
+        tQs.forEach(q => {
+          const m = getMastery(q.id);
+          if (m.status !== 'unseen') seen++;
+          attempts += m.attempts || 0;
+          correct += m.correctCount || 0;
+        });
+        const acc = attempts > 0 ? Math.round((correct / attempts) * 100) : null;
+        const barColor = acc === null ? 'bg-slate-200' : acc >= 75 ? 'bg-emerald-500' : acc >= 50 ? 'bg-amber-400' : 'bg-rose-500';
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-sm font-semibold text-slate-800">${escapeHtml(topic)}</p>
+                <p class="text-xs text-slate-500">${seen}/${tQs.length} answered • ${attempts} attempt${attempts === 1 ? '' : 's'}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold ${acc === null ? 'text-slate-400' : 'text-slate-800'}">${acc === null ? '—' : acc + '%'}</span>
+                <button data-drill-topic="${escapeAttr(topic)}" class="drill-topic-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100">Drill</button>
+                <button data-reset-topic="${escapeAttr(topic)}" class="reset-topic-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50">Reset</button>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} transition-all duration-300" style="width: ${acc ?? 0}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.drill-topic-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quizTopic = btn.dataset.drillTopic;
+          $('quizTopicFilter').value = quizTopic;
+          switchTab('quiz');
+          startNewQuizRound();
+        });
+      });
+
+      container.querySelectorAll('.reset-topic-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.resetTopic;
+          openConfirm(`Reset "${t}" Progress`, 'All mastery status for questions in this topic will be set back to unseen.', () => {
+            getSubjectQuestions().filter(q => q.topic === t).forEach(q => delete state.mastery[q.id]);
+            renderAll();
+            startNewQuizRound();
+            scheduleSave();
+            showToast(`Reset progress for ${t}`);
+          });
+        });
+      });
+    }
+
+    // --- Navigation Helpers ---
+    function switchTab(tabName) {
+      ['quiz', 'manage', 'progress'].forEach(t => {
+        $(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `nav-tab px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition ${
+          active ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-600 hover:text-slate-900'
+        }`;
+      });
+    }
+
+    function switchSubject(subjId) {
+      state.activeSubjectId = subjId;
+      quizTopic = 'ALL';
+      resetQuestionForm();
+      renderAll();
+      startNewQuizRound();
+      scheduleSave();
+    }
+
+    function setQuizMode(mode) {
+      quizMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === mode;
+        btn.className = `mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }`;
+      });
+      startNewQuizRound();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function escapeAttr(str) { return escapeHtml(str); }
+
+    // --- Event Listeners ---
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    $('subjectSelect').addEventListener('change', (e) => switchSubject(e.target.value));
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setQuizMode(btn.dataset.mode));
+    });
+
+    $('quizTopicFilter').addEventListener('change', (e) => {
+      quizTopic = e.target.value;
+      startNewQuizRound();
+    });
+
+    $('restartDrillBtn').addEventListener('click', startNewQuizRound);
+    $('summaryRestartBtn').addEventListener('click', startNewQuizRound);
+    $('summaryRetryWrongBtn').addEventListener('click', () => {
+      setQuizMode('wrong');
+    });
+    $('quickReviewBtn').addEventListener('click', () => {
+      switchTab('quiz');
+      setQuizMode('wrong');
+    });
+
+    $('prevQuestionBtn').addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderCurrentQuestion();
+      }
+    });
+    $('nextQuestionBtn').addEventListener('click', goNextQuestion);
+
+    $('toggleFrameworkBtn').addEventListener('click', () => {
+      frameworkOpen = !frameworkOpen;
+      $('frameworkContent').classList.toggle('hidden', !frameworkOpen);
+      $('frameworkChevron').classList.toggle('rotate-180', frameworkOpen);
+    });
+
+    $('emptySwitchAllBtn').addEventListener('click', () => {
+      quizTopic = 'ALL';
+      $('quizTopicFilter').value = 'ALL';
+      setQuizMode('all');
+    });
+    $('emptyGoUploadBtn').addEventListener('click', () => switchTab('manage'));
+
+    // Single Question Form Submit
+    $('questionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = $('editQuestionId').value;
+      const payload = {
+        subjectId: state.activeSubjectId,
+        topic: $('qFormTopic').value || 'General',
+        paper: $('qFormPaper').value.trim(),
+        question: $('qFormText').value.trim(),
+        options: [
+          $('qFormA').value.trim(),
+          $('qFormB').value.trim(),
+          $('qFormC').value.trim(),
+          $('qFormD').value.trim()
+        ],
+        answer: parseInt($('qFormAnswer').value, 10),
+        explanation: $('qFormExplanation').value.trim(),
+        framework: $('qFormFramework').value.trim()
+      };
+
+      if (editId) {
+        const idx = state.questions.findIndex(q => q.id === editId);
+        if (idx !== -1) state.questions[idx] = { ...state.questions[idx], ...payload };
+        showToast('Question updated!');
+      } else {
+        state.questions.push({ id: 'q_' + Date.now(), ...payload });
+        showToast('Question added!');
+      }
+      resetQuestionForm();
+      renderAll();
+      startNewQuizRound();
+      scheduleSave();
+    });
+
+    $('cancelEditBtn').addEventListener('click', resetQuestionForm);
+
+    // Search & filter in Question Bank
+    $('bankSearchInput').addEventListener('input', renderBankList);
+    $('bankTopicFilter').addEventListener('change', renderBankList);
+
+    // Bulk File Upload
+    $('bulkFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '');
+          if (file.name.toLowerCase().endsWith('.csv')) {
+            importQuestionArray(parseCSV(text));
+          } else {
+            const parsed = JSON.parse(text);
+            importQuestionArray(Array.isArray(parsed) ? parsed : [parsed]);
+          }
+        } catch (err) {
+          showToast('Invalid file format. Use valid JSON or CSV.', true);
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    $('importPasteBtn').addEventListener('click', () => {
+      const raw = $('bulkPasteInput').value.trim();
+      if (!raw) return showToast('Please paste JSON data first.', true);
+      try {
+        const parsed = JSON.parse(raw);
+        importQuestionArray(Array.isArray(parsed) ? parsed : [parsed]);
+        $('bulkPasteInput').value = '';
+      } catch {
+        showToast('Invalid JSON format. Check brackets and quotes.', true);
+      }
+    });
+
+    $('downloadTemplateBtn').addEventListener('click', () => {
+      const template = [
+        {
+          topic: 'Force & Motion',
+          paper: '2023 P1 Q8',
+          question: 'Sample HKDSE Physics MCQ stem here...',
+          options: ['Option A text', 'Option B text', 'Option C text', 'Option D text'],
+          answer: 'B',
+          explanation: 'Short explanation of why B is correct.',
+          framework: '1. State formula\n2. Substitute values\n3. Highlight common trap'
+        }
+      ];
+      const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hkdse_mcq_template.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Modals: Add Subject
+    $('openAddSubjectBtn').addEventListener('click', () => {
+      $('addSubjectModal').classList.remove('hidden');
+      $('addSubjectModal').classList.add('flex');
+      $('newSubjectName').focus();
+    });
+    $('cancelSubjectModal').addEventListener('click', () => {
+      $('addSubjectModal').classList.add('hidden');
+      $('addSubjectModal').classList.remove('flex');
+    });
+    $('confirmAddSubject').addEventListener('click', () => {
+      const name = $('newSubjectName').value.trim();
+      if (!name) return showToast('Enter a subject name.', true);
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString(36).slice(-3);
+      const topicsRaw = $('newSubjectTopics').value.trim();
+      const topics = topicsRaw ? topicsRaw.split(',').map(t => t.trim()).filter(Boolean) : ['General'];
+      state.subjects.push({ id, name, topics });
+      $('newSubjectName').value = '';
+      $('newSubjectTopics').value = '';
+      $('addSubjectModal').classList.add('hidden');
+      $('addSubjectModal').classList.remove('flex');
+      switchSubject(id);
+      showToast(`Added subject: ${name}`);
+    });
+
+    // Modals: Add Topic
+    function openTopicModal() {
+      $('addTopicModal').classList.remove('hidden');
+      $('addTopicModal').classList.add('flex');
+      $('newTopicName').focus();
+    }
+    $('openAddTopicBtn').addEventListener('click', openTopicModal);
+    $('inlineAddTopicBtn').addEventListener('click', openTopicModal);
+    $('cancelTopicModal').addEventListener('click', () => {
+      $('addTopicModal').classList.add('hidden');
+      $('addTopicModal').classList.remove('flex');
+    });
+    $('confirmAddTopic').addEventListener('click', () => {
+      const name = $('newTopicName').value.trim();
+      if (!name) return showToast('Enter a topic name.', true);
+      ensureTopicExists(name);
+      $('newTopicName').value = '';
+      $('addTopicModal').classList.add('hidden');
+      $('addTopicModal').classList.remove('flex');
+      renderTopicDropdowns();
+      renderProgressBreakdown();
+      $('qFormTopic').value = name;
+      scheduleSave();
+      showToast(`Added topic: ${name}`);
+    });
+
+    // Reset Subject Progress
+    $('resetSubjectProgressBtn').addEventListener('click', () => {
+      const subj = getActiveSubject();
+      openConfirm(`Reset ${subj.name} Progress`, 'This clears all mastered/wrong history for this subject so you can re-do past papers fresh.', () => {
+        getSubjectQuestions().forEach(q => delete state.mastery[q.id]);
+        state.stats.currentStreak = 0;
+        renderAll();
+        startNewQuizRound();
+        scheduleSave();
+        showToast(`Progress reset for ${subj.name}`);
+      });
+    });
+
+    // Confirm Modal Buttons
+    $('confirmCancelBtn').addEventListener('click', closeConfirm);
+    $('confirmOkBtn').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirm();
+      if (cb) cb();
+    });
+
+    // Keyboard Shortcuts (only when not typing in an input)
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if ($('tab-quiz').classList.contains('hidden')) return;
+      if ($('quizCard').classList.contains('hidden')) return;
+
+      const key = e.key.toLowerCase();
+      if (!currentAnswered) {
+        if (key === 'a' || key === '1') handleAnswer(0);
+        else if (key === 'b' || key === '2') handleAnswer(1);
+        else if (key === 'c' || key === '3') handleAnswer(2);
+        else if (key === 'd' || key === '4') handleAnswer(3);
+      } else if (key === 'enter' || key === ' ') {
+        e.preventDefault();
+        goNextQuestion();
+      }
+    });
+
+    // --- Boot ---
+    renderAll();
+    startNewQuizRound();
+    initCloudStorage();
+  </script>
+</body>
+</html>
