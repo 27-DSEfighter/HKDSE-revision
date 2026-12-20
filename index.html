@@ -94,16 +94,15 @@
     </section>
 
     <!-- TAB 1: QUIZ PRACTICE -->
-    <section id="tab-quiz" class="space-y-4 fade-in">
-      <!-- Formal Quiz Setup / Lobby View -->
-      <div id="quizSetupCard" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
-        <div class="space-y-1.5 border-b border-slate-100 pb-4">
-          <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide bg-blue-50 text-blue-700">Formal Practice Mode</span>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Ready to start your quiz?</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Choose your topic and mode below. Results are only recorded when you complete the round.</p>
+    <section id="tab-quiz" class="space-y-6 fade-in">
+      <!-- Quiz Setup Card -->
+      <div id="quizSetupCard" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Quiz Setup</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Choose your topic, mode, and number of questions before starting.</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="space-y-1.5">
             <label for="quizTopicFilter" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Topic</label>
             <select id="quizTopicFilter" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
@@ -116,6 +115,17 @@
               <option value="all">All Questions</option>
               <option value="shuffle">Shuffle Drill</option>
               <option value="wrong">Review Wrong Only</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label for="quizCountSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Questions</label>
+            <select id="quizCountSelect" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+              <option value="ALL">All Available</option>
+              <option value="5">5 Questions</option>
+              <option value="10">10 Questions</option>
+              <option value="15">15 Questions</option>
+              <option value="20">20 Questions</option>
+              <option value="30">30 Questions</option>
             </select>
           </div>
         </div>
@@ -970,153 +980,13 @@
     }
 
     function updateSetupQuestionCount() {
-      const count = getFilteredQuestions().length;
-      $('setupQuestionCount').textContent = `${count} question${count === 1 ? '' : 's'} available`;
-    }
-
-    function renderQuestionBank() {
-      const container = $('questionBankList');
-      const query = ($('bankSearchInput').value || '').trim().toLowerCase();
-      let list = getSubjectQuestions();
-      if (query) {
-        list = list.filter(q =>
-          q.question.toLowerCase().includes(query) ||
-          (q.topic || '').toLowerCase().includes(query) ||
-          (q.paper || '').toLowerCase().includes(query)
-        );
-      }
-      if (!list.length) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No questions found.</p>`;
-        return;
-      }
-      container.innerHTML = list.map((q, idx) => {
-        const m = state.mastery[q.id];
-        const statusBadge = m?.mastered
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">Mastered</span>`
-          : m?.wrong > 0
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700">Needs Review</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">New</span>`;
-        const diagBadge = q.diagram
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700">SVG</span>`
-          : '';
-        return `
-          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700">${q.topic || 'General'}</span>
-                ${statusBadge}
-                ${diagBadge}
-              </div>
-              <button type="button" data-del-id="${q.id}" class="del-q-btn text-[11px] font-semibold text-rose-600 hover:underline">Delete</button>
-            </div>
-            <p class="text-xs sm:text-sm font-medium text-slate-800 whitespace-pre-line">${q.question}</p>
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.del-q-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-del-id');
-          state.questions = state.questions.filter(q => q.id !== id);
-          delete state.mastery[id];
-          saveToLocalStorage();
-          renderAll();
-          showToast('Question deleted');
-        });
-      });
-    }
-
-    function renderProgressCharts() {
-      const subj = getActiveSubject();
-      const qs = getSubjectQuestions();
-      const hist = (state.history || []).filter(h => h.subjectId === state.activeSubjectId);
-
-      // Accuracy line chart (SVG)
-      const accContainer = $('accuracyChartContainer');
-      if (!hist.length) {
-        accContainer.innerHTML = `<p class="text-xs text-slate-400">Complete a quiz round to see your trend chart.</p>`;
+      const total = getFilteredQuestions().length;
+      const limitVal = $('quizCountSelect')?.value || 'ALL';
+      if (limitVal !== 'ALL' && total > 0) {
+        const limit = Math.min(total, parseInt(limitVal, 10));
+        $('setupQuestionCount').textContent = `${limit} of ${total} question${total === 1 ? '' : 's'} selected`;
       } else {
-        const recent = hist.slice(-10);
-        const w = 360, h = 140, pad = 22;
-        const points = recent.map((r, i) => {
-          const x = recent.length === 1 ? w / 2 : pad + (i / (recent.length - 1)) * (w - pad * 2);
-          const y = h - pad - ((r.accuracy || 0) / 100) * (h - pad * 2);
-          return { x, y, acc: r.accuracy || 0 };
-        });
-        const polyline = points.map(p => `${p.x},${p.y}`).join(' ');
-        const circles = points.map(p =>
-          `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563EB" /><text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="10" fill="#334155" font-weight="600">${p.acc}%</text>`
-        ).join('');
-        accContainer.innerHTML = `
-          <svg viewBox="0 0 ${w} ${h}" class="w-full h-full">
-            <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#CBD5E1" stroke-width="1"/>
-            <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#E2E8F0" stroke-dasharray="3 3" stroke-width="1"/>
-            ${recent.length > 1 ? `<polyline fill="none" stroke="#2563EB" stroke-width="2.5" points="${polyline}" />` : ''}
-            ${circles}
-          </svg>
-        `;
-      }
-
-      // Topic Bar Chart
-      const barContainer = $('topicBarChartContainer');
-      const topics = subj?.topics || [];
-      if (!topics.length) {
-        barContainer.innerHTML = `<p class="text-xs text-slate-400">No topics yet.</p>`;
-      } else {
-        barContainer.innerHTML = topics.map(t => {
-          const tqs = qs.filter(q => q.topic === t);
-          const mastered = tqs.filter(q => state.mastery[q.id]?.mastered).length;
-          const pct = tqs.length ? Math.round((mastered / tqs.length) * 100) : 0;
-          const shortLabel = t.length > 12 ? t.slice(0, 10) + '…' : t;
-          return `
-            <div class="flex flex-col items-center justify-end h-full min-w-[56px] gap-1">
-              <span class="text-[10px] font-bold text-slate-600">${pct}%</span>
-              <div class="w-8 bg-slate-200 rounded-t-lg overflow-hidden flex items-end h-28">
-                <div class="w-full bg-emerald-500 rounded-t-lg transition-all" style="height: ${pct}%"></div>
-              </div>
-              <span class="text-[10px] text-slate-500 truncate max-w-[64px]" title="${t}">${shortLabel}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // Topic Breakdown List
-      $('topicBreakdownList').innerHTML = topics.map(t => {
-        const tqs = qs.filter(q => q.topic === t);
-        const mastered = tqs.filter(q => state.mastery[q.id]?.mastered).length;
-        const pct = tqs.length ? Math.round((mastered / tqs.length) * 100) : 0;
-        return `
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-xs font-semibold">
-              <span class="text-slate-700">${t}</span>
-              <span class="text-slate-500">${mastered} / ${tqs.length} mastered (${pct}%)</span>
-            </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full bg-blue-600 rounded-full transition-all" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Recent Completed Rounds
-      const histEl = $('roundHistoryList');
-      if (!hist.length) {
-        histEl.innerHTML = `<p class="text-xs text-slate-400">No completed rounds yet.</p>`;
-      } else {
-        histEl.innerHTML = [...hist].reverse().slice(0, 10).map(r => {
-          const avgStr = r.avgTimeSec != null ? `${r.avgTimeSec.toFixed(1)}s / Q` : 'No timer';
-          const dateStr = new Date(r.completedAt).toLocaleString();
-          return `
-            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-              <div>
-                <p class="font-bold text-slate-800">${r.topic === 'ALL' ? 'All Topics' : r.topic} • ${r.correct}/${r.total} (${r.accuracy}%)</p>
-                <p class="text-[11px] text-slate-500">${dateStr}</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-semibold text-slate-700">${avgStr}</span>
-            </div>
-          `;
-        }).join('');
+        $('setupQuestionCount').textContent = `${total} question${total === 1 ? '' : 's'} available`;
       }
     }
 
@@ -1145,6 +1015,13 @@
       }
       if (mode === 'shuffle' || forceShuffle) {
         list = shuffleArray(list);
+      }
+      const limitVal = $('quizCountSelect')?.value || 'ALL';
+      if (limitVal !== 'ALL') {
+        const limit = parseInt(limitVal, 10);
+        if (!Number.isNaN(limit) && limit > 0) {
+          list = list.slice(0, limit);
+        }
       }
 
       quizQueue = list;
@@ -1411,6 +1288,7 @@
 
     $('quizTopicFilter').addEventListener('change', updateSetupQuestionCount);
     $('quizModeSelect').addEventListener('change', updateSetupQuestionCount);
+    $('quizCountSelect').addEventListener('change', updateSetupQuestionCount);
     $('startQuizBtn').addEventListener('click', () => startNewQuizRound(false));
     $('shuffleRoundBtn').addEventListener('click', () => startNewQuizRound(true));
     $('backToLobbyBtn').addEventListener('click', showQuizLobby);
