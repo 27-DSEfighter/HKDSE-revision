@@ -1149,15 +1149,23 @@
       $('qPaperBadge').textContent = q.paper || 'Practice';
       $('qStemText').textContent = q.question;
       const diagEl = $('qDiagramContainer');
-      if (q.diagram && typeof q.diagram === 'string' && q.diagram.includes('<svg')) {
-        diagEl.innerHTML = q.diagram;
+      const rawDiag = typeof q.diagram === 'string'
+        ? q.diagram.replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim()
+        : '';
+      if (rawDiag && rawDiag.toLowerCase().includes('<svg')) {
+        diagEl.innerHTML = rawDiag;
         const svg = diagEl.querySelector('svg');
         if (svg) {
+          const vb = (svg.getAttribute('viewBox') || '').trim().split(/\s+/).map(Number);
+          if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+            const targetW = Math.min(360, vb[2]);
+            const targetH = Math.round((targetW * vb[3]) / vb[2]);
+            svg.setAttribute('width', String(targetW));
+            svg.setAttribute('height', String(targetH));
+          }
           svg.style.display = 'block';
           svg.style.margin = '0 auto';
-          svg.style.width = '100%';
-          svg.style.maxWidth = '360px';
-          svg.style.height = 'auto';
+          svg.style.maxWidth = '100%';
         }
         diagEl.classList.remove('hidden');
       } else {
