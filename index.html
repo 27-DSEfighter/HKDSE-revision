@@ -182,6 +182,8 @@
 
           <p id="qStemText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line"></p>
 
+          <div id="qDiagramContainer" class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex items-center justify-center overflow-x-auto"></div>
+
           <div id="optionsContainer" class="space-y-2.5"></div>
 
           <!-- Instant Feedback Box -->
@@ -1142,6 +1144,14 @@
       $('qTopicBadge').textContent = q.topic || 'General';
       $('qPaperBadge').textContent = q.paper || 'Practice';
       $('qStemText').textContent = q.question;
+      const diagEl = $('qDiagramContainer');
+      if (q.diagram) {
+        diagEl.innerHTML = q.diagram;
+        diagEl.classList.remove('hidden');
+      } else {
+        diagEl.innerHTML = '';
+        diagEl.classList.add('hidden');
+      }
       $('feedbackBox').classList.add('hidden');
 
       const labels = ['A', 'B', 'C', 'D'];
