@@ -182,7 +182,7 @@
 
           <p id="qStemText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line"></p>
 
-          <div id="qDiagramContainer" class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex items-center justify-center overflow-x-auto"></div>
+          <div id="qDiagramContainer" class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-center overflow-x-auto"></div>
 
           <div id="optionsContainer" class="space-y-2.5"></div>
 
@@ -1151,6 +1151,14 @@
       const diagEl = $('qDiagramContainer');
       if (q.diagram && typeof q.diagram === 'string' && q.diagram.includes('<svg')) {
         diagEl.innerHTML = q.diagram;
+        const svg = diagEl.querySelector('svg');
+        if (svg) {
+          svg.style.display = 'block';
+          svg.style.margin = '0 auto';
+          svg.style.width = '100%';
+          svg.style.maxWidth = '360px';
+          svg.style.height = 'auto';
+        }
         diagEl.classList.remove('hidden');
       } else {
         diagEl.innerHTML = '';
