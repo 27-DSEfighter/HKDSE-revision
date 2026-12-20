@@ -1147,15 +1147,22 @@
 
       $('qTopicBadge').textContent = q.topic || 'General';
       $('qPaperBadge').textContent = q.paper || 'Practice';
-      $('qStemText').textContent = q.question;
+      $('qStemText').textContent = String(q.question || '').replace(/\\n/g, '\n');
       const diagEl = $('qDiagramContainer');
       const rawDiag = typeof q.diagram === 'string'
-        ? q.diagram.replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim()
+        ? q.diagram
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+            .replace(/\\"/g, '"')
+            .replace(/\\'/g, "'")
+            .trim()
         : '';
       if (rawDiag && rawDiag.toLowerCase().includes('<svg')) {
         diagEl.innerHTML = rawDiag;
         const svg = diagEl.querySelector('svg');
-        if (svg) {
+        if (svg && svg.children.length > 0) {
           const vb = (svg.getAttribute('viewBox') || '').trim().split(/\s+/).map(Number);
           if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
             const targetW = Math.min(360, vb[2]);
@@ -1166,6 +1173,8 @@
           svg.style.display = 'block';
           svg.style.margin = '0 auto';
           svg.style.maxWidth = '100%';
+        } else {
+          diagEl.innerHTML = `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Diagram data is empty or corrupted. Please re-import the latest JSON file.</p>`;
         }
         diagEl.classList.remove('hidden');
       } else {
@@ -1222,9 +1231,9 @@
         $('feedbackTitle').textContent = `Incorrect — Correct Answer: ${['A', 'B', 'C', 'D'][q.answer]}`;
         $('feedbackTitle').className = 'text-sm font-bold text-rose-700';
       }
-      $('feedbackExplanation').textContent = q.explanation || '';
+      $('feedbackExplanation').textContent = String(q.explanation || '').replace(/\\n/g, '\n');
       if (q.framework) {
-        $('feedbackFramework').textContent = q.framework;
+        $('feedbackFramework').textContent = String(q.framework).replace(/\\n/g, '\n');
         $('feedbackFrameworkBox').classList.remove('hidden');
       } else {
         $('feedbackFrameworkBox').classList.add('hidden');
