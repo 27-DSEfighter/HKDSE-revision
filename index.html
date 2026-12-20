@@ -182,7 +182,26 @@
 
           <p id="qStemText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line"></p>
 
-          <div id="qDiagramContainer" class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-center overflow-x-auto"></div>
+          <div id="qDiagramContainer" class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4 space-y-2.5">
+            <!-- Pen toolbar for annotating diagram -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-slate-500 mr-1">Pen:</span>
+                <button type="button" data-pen-color="#0F172A" title="Black pen" class="pen-color-btn w-6 h-6 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-blue-500 transition"></button>
+                <button type="button" data-pen-color="#2563EB" title="Blue pen" class="pen-color-btn w-6 h-6 rounded-full bg-blue-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 transition"></button>
+                <button type="button" data-pen-color="#DC2626" title="Red pen" class="pen-color-btn w-6 h-6 rounded-full bg-red-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 transition"></button>
+                <button type="button" id="diagramEraserBtn" title="Eraser" class="ml-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">Eraser</button>
+              </div>
+              <button type="button" id="clearDiagramCanvasBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold text-slate-600 transition">
+                Clear Drawing
+              </button>
+            </div>
+            <!-- Image + transparent drawing canvas overlay -->
+            <div id="qDiagramStage" class="relative mx-auto w-full flex justify-center items-center overflow-hidden rounded-lg bg-white border border-slate-100 touch-none select-none">
+              <div id="qDiagramImgWrap" class="w-full flex justify-center"></div>
+              <canvas id="qDiagramCanvas" class="absolute inset-0 w-full h-full cursor-crosshair touch-none"></canvas>
+            </div>
+          </div>
 
           <div id="optionsContainer" class="space-y-2.5"></div>
 
@@ -199,6 +218,27 @@
                 Next Question →
               </button>
             </div>
+          </div>
+
+          <!-- Scratchpad / Draft Space at the bottom of the question -->
+          <div id="draftSpaceContainer" class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-700">Draft Space</span>
+                <span class="text-[11px] text-slate-400">Scratchpad for rough work</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-draft-color="#0F172A" title="Black pen" class="draft-color-btn w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-blue-500 transition"></button>
+                <button type="button" data-draft-color="#2563EB" title="Blue pen" class="draft-color-btn w-5 h-5 rounded-full bg-blue-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 transition"></button>
+                <button type="button" data-draft-color="#DC2626" title="Red pen" class="draft-color-btn w-5 h-5 rounded-full bg-red-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 transition"></button>
+                <button type="button" id="draftEraserBtn" class="ml-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">Eraser</button>
+                <button type="button" id="clearDraftBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold text-slate-600 transition">Clear</button>
+              </div>
+            </div>
+            <div class="relative w-full h-36 sm:h-44 rounded-lg bg-white border border-slate-200 overflow-hidden touch-none select-none">
+              <canvas id="draftCanvas" class="w-full h-full cursor-crosshair touch-none block"></canvas>
+            </div>
+            <textarea id="draftNotesInput" rows="2" placeholder="Or type quick notes / calculations here..." class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-y"></textarea>
           </div>
         </div>
       </div>
@@ -489,49 +529,13 @@
 
   <!-- Compact Floating Calculator Widget -->
   <div id="calcWidget" class="hidden fixed bottom-5 right-5 z-50 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden fade-in">
-    <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
-      <span class="text-xs font-bold text-slate-700">Scientific Calculator (deg)</span>
-      <button id="closeCalcBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-1.5 py-0.5 rounded-lg hover:bg-slate-200 transition">✕</button>
-    </div>
-    <div class="p-3 space-y-2.5">
-      <div class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 space-y-0.5">
-        <div id="calcHistory" class="text-right text-[11px] font-medium text-slate-500 min-h-[16px] truncate tabular-nums"></div>
-        <input id="calcDisplay" type="text" readonly value="0" class="w-full text-right text-lg font-bold text-slate-900 bg-transparent focus:outline-none tabular-nums" />
-      </div>
-      <div class="grid grid-cols-5 gap-1.5 text-[11px] font-semibold">
-        <button type="button" data-calc="sin" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">sin</button>
-        <button type="button" data-calc="cos" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">cos</button>
-        <button type="button" data-calc="tan" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">tan</button>
-        <button type="button" data-calc="sqrt" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">√</button>
-        <button type="button" data-calc="sq" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">x²</button>
-      </div>
-      <div class="grid grid-cols-4 gap-1.5 text-xs font-semibold">
-        <button type="button" data-calc="(" class="calc-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200">(</button>
-        <button type="button" data-calc=")" class="calc-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200">)</button>
-        <button type="button" data-calc="BS" class="calc-btn py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">⌫</button>
-        <button type="button" data-calc="C" class="calc-btn py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">AC</button>
-
-        <button type="button" data-calc="7" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">7</button>
-        <button type="button" data-calc="8" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">8</button>
-        <button type="button" data-calc="9" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">9</button>
-        <button type="button" data-calc="/" class="calc-btn py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">÷</button>
-
-        <button type="button" data-calc="4" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">4</button>
-        <button type="button" data-calc="5" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">5</button>
-        <button type="button" data-calc="6" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">6</button>
-        <button type="button" data-calc="*" class="calc-btn py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">×</button>
-
-        <button type="button" data-calc="1" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">1</button>
-        <button type="button" data-calc="2" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">2</button>
-        <button type="button" data-calc="3" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">3</button>
-        <button type="button" data-calc="-" class="calc-btn py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">−</button>
-
-        <button type="button" data-calc="0" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">0</button>
-        <button type="button" data-calc="." class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">.</button>
-        <button type="button" data-calc="Ans" class="calc-btn py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">Ans</button>
-        <button type="button" data-calc="+" class="calc-btn py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">+</button>
-
-        <button type="button" data-calc="=" class="calc-btn col-span-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">EXE</button>
+    <div id="calcDragHandle" class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 cursor-move select-none touch-none">
+      <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+        <span class="text-slate-400">⋮⋮</span> Scientific Calculator (deg)
+      </span>
+      <div class="flex items-center gap-1">
+        <button id="pinCalcBtn" type="button" title="Pin / Lock position" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-1.5 py-0.5 rounded-lg hover:bg-slate-200 transition">Pin</button>
+        <button id="closeCalcBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-1.5 py-0.5 rounded-lg hover:bg-slate-200 transition">✕</button>
       </div>
     </div>
   </div>
@@ -689,6 +693,7 @@
     let stopwatchInterval = null;
     let calcExpression = '';
     let calcLastAns = 0;
+    let calcJustEvaluated = false;
 
     function formatElapsed(totalSeconds) {
       const s = Math.max(0, Math.floor(totalSeconds));
@@ -1149,6 +1154,7 @@
       $('qPaperBadge').textContent = q.paper || 'Practice';
       $('qStemText').textContent = String(q.question || '').replace(/\\n/g, '\n');
       const diagEl = $('qDiagramContainer');
+      const diagImgWrap = $('qDiagramImgWrap');
       const rawDiag = typeof q.diagram === 'string'
         ? q.diagram
             .replace(/&lt;/g, '<')
@@ -1171,18 +1177,26 @@
         const svgNode = docSvg.querySelector('svg');
         if (svgNode && svgNode.children.length > 0 && !docSvg.querySelector('parsererror')) {
           const vb = (svgNode.getAttribute('viewBox') || '').trim().split(/\s+/).map(Number);
-          const wAttr = (vb.length === 4 && vb[2] > 0) ? ` width="${Math.min(400, vb[2])}"` : '';
-          const hAttr = (vb.length === 4 && vb[2] > 0 && vb[3] > 0) ? ` height="${Math.round((Math.min(400, vb[2]) * vb[3]) / vb[2])}"` : '';
+          const wAttr = (vb.length === 4 && vb[2] > 0) ? ` width="${Math.min(480, vb[2])}"` : '';
+          const hAttr = (vb.length === 4 && vb[2] > 0 && vb[3] > 0) ? ` height="${Math.round((Math.min(480, vb[2]) * vb[3]) / vb[2])}"` : '';
           const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-          diagEl.innerHTML = `<img src="${dataUrl}" alt="Question diagram"${wAttr}${hAttr} style="display:block;margin:0 auto;max-width:100%;height:auto;" />`;
+          diagImgWrap.innerHTML = `<img id="qDiagramImg" src="${dataUrl}" alt="Question diagram"${wAttr}${hAttr} style="display:block;margin:0 auto;max-width:100%;height:auto;pointer-events:none;user-select:none;" />`;
         } else {
-          diagEl.innerHTML = `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Diagram data is empty or corrupted. Please re-import the latest JSON file.</p>`;
+          diagImgWrap.innerHTML = `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Diagram data is empty or corrupted. Please re-import the latest JSON file.</p>`;
         }
         diagEl.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          resizeCanvasToDisplay($('qDiagramCanvas'), true);
+        });
       } else {
-        diagEl.innerHTML = '';
+        diagImgWrap.innerHTML = '';
         diagEl.classList.add('hidden');
       }
+      // Reset draft space for each new question
+      if ($('draftNotesInput')) $('draftNotesInput').value = '';
+      requestAnimationFrame(() => {
+        resizeCanvasToDisplay($('draftCanvas'), true);
+      });
       $('feedbackBox').classList.add('hidden');
 
       const labels = ['A', 'B', 'C', 'D'];
@@ -1377,49 +1391,76 @@
       $('calcWidget').classList.add('hidden');
     });
 
-    document.querySelectorAll('.calc-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const val = btn.getAttribute('data-calc');
-        const display = $('calcDisplay');
-        const history = $('calcHistory');
-        if (val === 'C') {
-          calcExpression = '';
-          display.value = '0';
-          if (history) history.textContent = '';
-        } else if (val === 'BS') {
-          calcExpression = calcExpression.slice(0, -1);
-          display.value = calcExpression || '0';
-        } else if (val === 'sin' || val === 'cos' || val === 'tan') {
-          calcExpression += `${val}(`;
-          display.value = calcExpression;
-        } else if (val === 'sqrt') {
-          calcExpression += '√(';
-          display.value = calcExpression;
-        } else if (val === 'sq') {
-          calcExpression += '²';
-          display.value = calcExpression;
-        } else if (val === 'Ans') {
-          calcExpression += 'Ans';
-          display.value = calcExpression;
-        } else if (val === '=') {
-          if (!calcExpression) return;
-          try {
-            if (history) history.textContent = `${calcExpression} =`;
-            const result = evalCasio(calcExpression);
-            if (Number.isFinite(result)) {
-              calcLastAns = Number(result.toPrecision(10));
-              calcExpression = String(calcLastAns);
-              display.value = calcExpression;
-            } else {
-              calcExpression = '';
-              display.value = 'Error';
-            }
-          } catch {
-            if (history) history.textContent = '';
+    // --- Draggable & Pinnable Calculator ---
+    let calcPinned = false;
+    $('pinCalcBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      calcPinned = !calcPinned;
+      const btn = $('pinCalcBtn');
+      const handle = $('calcDragHandle');
+      if (calcPinned) {
+        btn.textContent = 'Pinned';
+        btn.className = 'text-xs font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded-lg transition';
+        handle.classList.remove('cursor-move');
+        handle.classList.add('cursor-default');
+      } else {
+        btn.textContent = 'Pin';
+        btn.className = 'text-xs font-bold text-slate-500 hover:text-slate-800 px-1.5 py-0.5 rounded-lg hover:bg-slate-200 transition';
+        handle.classList.add('cursor-move');
+        handle.classList.remove('cursor-default');
+      }
+    });
+
+    (() => {
+      const widget = $('calcWidget');
+      const handle = $('calcDragHandle');
+      let dragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      const startDrag = (e) => {
+        if (calcPinned || e.target.closest('button')) return;
+        const rect = widget.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        offsetX = clientX - rect.left;
+        offsetY = clientY - rect.top;
+        // Switch from bottom/right anchoring to left/top for smooth dragging
+        widget.style.left = `${rect.left}px`;
+        widget.style.top = `${rect.top}px`;
+        widget.style.right = 'auto';
+        widget.style.bottom = 'auto';
+        dragging = true;
+        if (e.cancelable) e.preventDefault();
+      };
+
+      const onDrag = (e) => {
+        if (!dragging) return;
+        if (e.cancelable) e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const maxX = window.innerWidth - widget.offsetWidth - 8;
+        const maxY = window.innerHeight - widget.offsetHeight - 8;
+        const nextX = Math.max(8, Math.min(maxX, clientX - offsetX));
+        const nextY = Math.max(8, Math.min(maxY, clientY - offsetY));
+        widget.style.left = `${nextX}px`;
+        widget.style.top = `${nextY}px`;
+      };
+
+      const endDrag = () => {
+        dragging = false;
+      };
+
+      handle.addEventListener('mousedown', startDrag);
+      window.addEventListener('mousemove', onDrag);
+      window.addEventListener('mouseup', endDrag);
+      handle.addEventListener('touchstart', startDrag, { passive: false });
+      window.addEventListener('touchmove', onDrag, { passive: false });
+      window.addEventListener('touchend', endDrag);
+    })();
             calcExpression = '';
-            display.value = 'Error';
           }
-        } else {
+          calcJustEvaluated = false;
           const symbolMap = { '*': '×', '/': '÷', '-': '−' };
           calcExpression += symbolMap[val] || val;
           display.value = calcExpression;
@@ -1506,139 +1547,139 @@
     }
     $('openAddSubjectBtn').addEventListener('click', () => openModal('subject', 'Add New Subject', 'e.g., Economics, Biology...'));
     $('openAddTopicBtn').addEventListener('click', () => openModal('topic', 'Add New Topic', 'e.g., Optics, Electrostatics...'));
-    $('modalCancelBtn').addEventListener('click', () => $('simpleModal').classList.add('hidden'));
-    $('modalConfirmBtn').addEventListener('click', () => {
-      const val = $('modalInput').value.trim();
-      if (!val) return;
-      if (modalMode === 'subject') {
-        const id = val.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString(36);
-        state.subjects.push({ id, name: val, topics: ['General'] });
-        state.activeSubjectId = id;
-        showToast(`Added subject: ${val}`);
-      } else if (modalMode === 'topic') {
-        ensureTopicExists(val);
-        showToast(`Added topic: ${val}`);
+    // --- Diagram Annotation & Draft Scratchpad Canvas Logic ---
+    let diagramPenColor = '#0F172A';
+    let diagramErasing = false;
+    let draftPenColor = '#0F172A';
+    let draftErasing = false;
+
+    function resizeCanvasToDisplay(canvas, clear = false) {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const prevData = (!clear && canvas.width > 0 && canvas.height > 0) ? canvas.toDataURL() : null;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (prevData) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = prevData;
       }
-      $('simpleModal').classList.add('hidden');
-      saveToLocalStorage();
-      renderAll();
-      showQuizLobby();
-    });
-
-    // Export / Import Backup (.json & .md)
-    $('googleAuthBtn').addEventListener('click', async () => {
-      if (!fbAuth || !window._firebaseModules) {
-        return showToast('Cloud sign-in is not configured in this preview.', true);
-      }
-      const { GoogleAuthProvider, signInWithPopup, signOut } = window._firebaseModules;
-      try {
-        if (fbAuth.currentUser && !fbAuth.currentUser.isAnonymous) {
-          await signOut(fbAuth);
-          showToast('Signed out of Google.');
-        } else {
-          const provider = new GoogleAuthProvider();
-          await signInWithPopup(fbAuth, provider);
-          showToast('Signed in with Google! Cloud sync active.');
-        }
-      } catch (err) {
-        console.error('Google auth error:', err);
-        showToast('Could not complete Google Sign-In.', true);
-      }
-    });
-
-    $('exportBackupBtn').addEventListener('click', () => {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        subjects: state.subjects,
-        questions: state.questions,
-        mastery: state.mastery,
-        stats: state.stats,
-        activeSubjectId: state.activeSubjectId
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `hkdse_revision_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup exported');
-    });
-
-    function handleImportFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          let raw = String(reader.result || '').trim();
-          raw = raw.replace(/^```[a-zA-Z0-9_-]*\s*\r?\n/, '').replace(/\r?\n```(?:eof)?\s*$/i, '').trim();
-          raw = raw.replace(/\\\[/g, '[').replace(/\\\]/g, ']');
-          const data = JSON.parse(raw);
-          if (!Array.isArray(data.questions) || !Array.isArray(data.subjects)) {
-            return showToast('Invalid import file format.', true);
-          }
-
-          // Merge subjects and topics without deleting existing ones
-          data.subjects.forEach(impSubj => {
-            const existing = state.subjects.find(s => s.id === impSubj.id);
-            if (!existing) {
-              state.subjects.push({
-                id: impSubj.id,
-                name: impSubj.name,
-                topics: Array.isArray(impSubj.topics) ? [...impSubj.topics] : []
-              });
-            } else if (Array.isArray(impSubj.topics)) {
-              impSubj.topics.forEach(t => {
-                if (!existing.topics.includes(t)) existing.topics.push(t);
-              });
-            }
-          });
-
-          // Merge questions: add new ones, or update existing ones with matching ID (preserving mastery)
-          const existingIndexById = new Map(state.questions.map((q, i) => [q.id, i]));
-          let addedCount = 0;
-          let updatedCount = 0;
-          data.questions.forEach(q => {
-            if (!q) return;
-            if (q.id && existingIndexById.has(q.id)) {
-              const idx = existingIndexById.get(q.id);
-              state.questions[idx] = { ...state.questions[idx], ...q };
-              updatedCount++;
-            } else {
-              const newId = q.id || ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
-              const newQ = { ...q, id: newId };
-              state.questions.push(newQ);
-              existingIndexById.set(newId, state.questions.length - 1);
-              addedCount++;
-            }
-          });
-
-          // Merge mastery records without overwriting existing progress
-          if (data.mastery && typeof data.mastery === 'object') {
-            Object.entries(data.mastery).forEach(([k, v]) => {
-              if (!state.mastery[k]) state.mastery[k] = v;
-            });
-          }
-
-          saveToLocalStorage();
-          renderAll();
-          showQuizLobby();
-          showToast(`Imported: ${addedCount} added, ${updatedCount} updated!`);
-        } catch {
-          showToast('Could not parse .json / .md file.', true);
-        }
-      };
-      reader.readAsText(file);
     }
 
-    $('importBackupInput').addEventListener('change', (e) => {
-      handleImportFile(e.target.files?.[0]);
-      e.target.value = '';
+    function clearCanvas(canvas) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function bindDrawingCanvas(canvas, getColor, isErasing) {
+      if (!canvas) return;
+      let drawing = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      const startDraw = (e) => {
+        if (e.cancelable) e.preventDefault();
+        if (canvas.width === 0 || canvas.height === 0) resizeCanvasToDisplay(canvas, true);
+        drawing = true;
+        const pos = getPos(e);
+        lastX = pos.x;
+        lastY = pos.y;
+      };
+
+      const moveDraw = (e) => {
+        if (!drawing) return;
+        if (e.cancelable) e.preventDefault();
+        const pos = getPos(e);
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        if (isErasing()) {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = 14;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = getColor();
+          ctx.lineWidth = 2.4;
+        }
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        ctx.restore();
+        lastX = pos.x;
+        lastY = pos.y;
+      };
+
+      const endDraw = () => { drawing = false; };
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+    }
+
+    bindDrawingCanvas($('qDiagramCanvas'), () => diagramPenColor, () => diagramErasing);
+    bindDrawingCanvas($('draftCanvas'), () => draftPenColor, () => draftErasing);
+
+    document.querySelectorAll('.pen-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        diagramPenColor = btn.getAttribute('data-pen-color');
+        diagramErasing = false;
+        document.querySelectorAll('.pen-color-btn').forEach(b => b.classList.replace('ring-blue-500', 'ring-transparent'));
+        btn.classList.replace('ring-transparent', 'ring-blue-500');
+        $('diagramEraserBtn').classList.remove('bg-slate-200', 'text-slate-900');
+      });
     });
 
-    $('manageImportInput').addEventListener('change', (e) => {
-      handleImportFile(e.target.files?.[0]);
-      e.target.value = '';
+    $('diagramEraserBtn').addEventListener('click', () => {
+      diagramErasing = !diagramErasing;
+      $('diagramEraserBtn').classList.toggle('bg-slate-200', diagramErasing);
+      $('diagramEraserBtn').classList.toggle('text-slate-900', diagramErasing);
+    });
+
+    $('clearDiagramCanvasBtn').addEventListener('click', () => clearCanvas($('qDiagramCanvas')));
+
+    document.querySelectorAll('.draft-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        draftPenColor = btn.getAttribute('data-draft-color');
+        draftErasing = false;
+        document.querySelectorAll('.draft-color-btn').forEach(b => b.classList.replace('ring-blue-500', 'ring-transparent'));
+        btn.classList.replace('ring-transparent', 'ring-blue-500');
+        $('draftEraserBtn').classList.remove('bg-slate-200', 'text-slate-900');
+      });
+    });
+
+    $('draftEraserBtn').addEventListener('click', () => {
+      draftErasing = !draftErasing;
+      $('draftEraserBtn').classList.toggle('bg-slate-200', draftErasing);
+      $('draftEraserBtn').classList.toggle('text-slate-900', draftErasing);
+    });
+
+    $('clearDraftBtn').addEventListener('click', () => {
+      clearCanvas($('draftCanvas'));
+      if ($('draftNotesInput')) $('draftNotesInput').value = '';
+    });
+
+    window.addEventListener('resize', () => {
+      if (isQuizActive) {
+        if (!$('qDiagramContainer').classList.contains('hidden')) resizeCanvasToDisplay($('qDiagramCanvas'), false);
+        resizeCanvasToDisplay($('draftCanvas'), false);
+      }
     });
 
     // --- Boot ---
