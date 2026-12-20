@@ -3,42 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HKDSE MCQ Revision Studio</title>
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Inter Font -->
+  <title>HKDSE Revision Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PDF.js for client-side text-based PDF extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            surface: '#FFFFFF',
-            canvas: '#F8FAFC',
-            primary: '#2563EB',
-            'primary-dark': '#1D4ED8',
-            correct: '#10B981',
-            incorrect: '#EF4444',
-          }
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
         }
       }
     };
   </script>
   <style>
-    body {
-      background-color: #F8FAFC;
-      color: #0F172A;
-      font-family: 'Inter', system-ui, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    /* Subtle scrollbar for clean light UI */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #F1F5F9; }
-    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    body { font-family: 'Inter', sans-serif; }
     .fade-in { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
@@ -46,1044 +28,342 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+<body class="bg-[#F8FAFC] text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+          DSE
         </div>
         <div class="truncate">
           <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">HKDSE Revision Studio</h1>
           <p id="syncStatusText" class="text-[11px] text-slate-500 flex items-center gap-1.5">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Connecting...
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local storage ready
           </p>
         </div>
       </div>
 
-      <!-- Subject Switcher & Navigation Tabs -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Subject Selector -->
+      <!-- Subject Switcher & Backup Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="exportBackupBtn" type="button" title="Export JSON Backup" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition hidden sm:inline-flex items-center gap-1">
+          Export
+        </button>
+        <label title="Import JSON Backup" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer hidden sm:inline-flex items-center gap-1">
+          Import
+          <input id="importBackupInput" type="file" accept=".json" class="hidden" />
+        </label>
         <div class="flex items-center gap-1.5">
-          <select id="subjectSelect" class="text-xs sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
-            <option value="physics">Physics</option>
-          </select>
-          <button id="openAddSubjectBtn" title="Add Subject" class="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition text-xs font-semibold flex items-center gap-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            <span class="hidden md:inline">Subject</span>
-          </button>
+          <select id="subjectSelect" class="text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
+          <button id="openAddSubjectBtn" type="button" title="Add Subject" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">+</button>
         </div>
       </div>
     </div>
 
-    <!-- Sub-Navigation Tabs -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 border-t border-slate-100 bg-white overflow-x-auto">
-      <button data-tab="quiz" class="nav-tab px-4 py-2.5 text-sm font-medium border-b-2 border-blue-600 text-blue-600 whitespace-nowrap transition">
-        Practice Drill
-      </button>
-      <button data-tab="manage" class="nav-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
-        Manage & Upload
-      </button>
-      <button data-tab="progress" class="nav-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
-        Progress & Topics
-      </button>
+    <!-- Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-2 border-t border-slate-100 bg-white">
+      <button type="button" data-tab="quiz" class="tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition">Quiz Practice</button>
+      <button type="button" data-tab="manage" class="tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Manage &amp; Upload</button>
+      <button type="button" data-tab="stats" class="tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Progress &amp; Topics</button>
     </div>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
 
-    <!-- Compact Stats Bar (Always Visible) -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <!-- Quick Stats Bar -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Answered</p>
-        <div class="mt-1 flex items-baseline gap-2">
-          <span id="statAnswered" class="text-2xl font-bold text-slate-900">0</span>
-          <span id="statTotalInSubject" class="text-xs text-slate-400">/ 0</span>
-        </div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Questions</p>
+        <p id="statTotalQ" class="text-2xl font-bold text-slate-900 mt-1">0</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Accuracy</p>
-        <div class="mt-1 flex items-baseline gap-2">
-          <span id="statAccuracy" class="text-2xl font-bold text-blue-600">—</span>
-        </div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Mastered</p>
+        <p id="statMastered" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Current Streak</p>
-        <div class="mt-1 flex items-baseline gap-2">
-          <span id="statStreak" class="text-2xl font-bold text-emerald-600">0</span>
-          <span id="statBestStreak" class="text-xs text-slate-400">Best: 0</span>
-        </div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Accuracy</p>
+        <p id="statAccuracy" class="text-2xl font-bold text-blue-600 mt-1">0%</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Needs Review</p>
-        <div class="mt-1 flex items-baseline gap-2">
-          <span id="statReview" class="text-2xl font-bold text-rose-500">0</span>
-          <button id="quickReviewBtn" class="ml-auto text-xs font-medium text-rose-600 hover:underline hidden">Drill</button>
-        </div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Streak</p>
+        <p id="statStreak" class="text-2xl font-bold text-amber-600 mt-1">0</p>
       </div>
     </section>
 
-    <!-- TAB 1: QUIZ & INSTANT FEEDBACK -->
-    <section id="tab-quiz" class="space-y-5 fade-in">
-      <!-- Drill Controls -->
+    <!-- TAB 1: QUIZ PRACTICE -->
+    <section id="tab-quiz" class="space-y-4 fade-in">
+      <!-- Quiz Controls -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <button data-mode="all" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">All Questions</button>
-          <button data-mode="shuffle" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Shuffle Drill</button>
-          <button data-mode="wrong" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Review Wrong Only</button>
-        </div>
-        <div class="flex items-center gap-2">
-          <label for="quizTopicFilter" class="text-xs font-medium text-slate-500 shrink-0">Topic:</label>
-          <select id="quizTopicFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+          <select id="quizTopicFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
             <option value="ALL">All Topics</option>
           </select>
-          <button id="restartDrillBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
-            Restart
-          </button>
+          <select id="quizModeSelect" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+            <option value="all">All Questions</option>
+            <option value="shuffle">Shuffle Drill</option>
+            <option value="wrong">Review Wrong Only</option>
+          </select>
         </div>
+        <button id="restartRoundBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+          Start / Restart Round
+        </button>
       </div>
 
-      <!-- Active Quiz Card -->
-      <div id="quizCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <!-- Progress bar header -->
-        <div class="w-full h-1.5 bg-slate-100">
-          <div id="quizProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+      <!-- Active Question Card -->
+      <div id="quizCard" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="qTopicBadge" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold">Topic</span>
+            <span id="qPaperBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">Paper</span>
+          </div>
+          <span id="qProgressText" class="font-semibold text-slate-500">1 / 5</span>
         </div>
 
-        <div class="p-5 sm:p-7 space-y-6">
-          <!-- Question Meta -->
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="qCounterBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Q 1 / 5</span>
-              <span id="qTopicBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">Topic</span>
-              <span id="qPaperBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200 hidden">2023 P1 Q1</span>
-            </div>
-            <span id="qMasteryBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">Unseen</span>
+        <h2 id="qStemText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></h2>
+
+        <div id="optionsContainer" class="space-y-2.5"></div>
+
+        <!-- Instant Feedback Box -->
+        <div id="feedbackBox" class="hidden rounded-2xl border p-4 space-y-3 fade-in">
+          <div class="flex items-center justify-between">
+            <span id="feedbackTitle" class="text-sm font-bold"></span>
+            <span class="text-[11px] text-slate-500">Shortcut: Enter / Space for Next</span>
           </div>
-
-          <!-- Question Text -->
-          <div id="qText" class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed whitespace-pre-line"></div>
-
-          <!-- Options A-D -->
-          <div id="optionsContainer" class="grid grid-cols-1 gap-3"></div>
-
-          <!-- Instant Feedback & Answering Framework Box -->
-          <div id="feedbackBox" class="hidden space-y-3 pt-2 fade-in">
-            <div id="feedbackBanner" class="rounded-xl p-4 border">
-              <div class="flex items-start gap-3">
-                <div id="feedbackIcon" class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-white font-bold text-xs"></div>
-                <div class="space-y-1 flex-1">
-                  <p id="feedbackTitle" class="text-sm font-bold"></p>
-                  <p id="feedbackExplanation" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Collapsible Answering Framework -->
-            <div id="frameworkCard" class="rounded-xl border border-indigo-200 bg-indigo-50/60 overflow-hidden">
-              <button id="toggleFrameworkBtn" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-indigo-50 transition">
-                <span class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-indigo-900">
-                  <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                  </svg>
-                  Answering Framework & Key Concept
-                </span>
-                <svg id="frameworkChevron" class="w-4 h-4 text-indigo-600 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              <div id="frameworkContent" class="px-4 pb-4 text-sm text-indigo-950/90 leading-relaxed whitespace-pre-line border-t border-indigo-100 pt-3"></div>
-            </div>
+          <p id="feedbackExplanation" class="text-sm text-slate-700 leading-relaxed"></p>
+          <div id="feedbackFrameworkBox" class="bg-white/80 border border-slate-200/80 rounded-xl p-3">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-blue-700 mb-1">Answering Framework</p>
+            <p id="feedbackFramework" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed"></p>
           </div>
-
-          <!-- Footer Navigation -->
-          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <p class="text-[11px] text-slate-400 hidden sm:block">
-              Shortcuts: <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">A–D</kbd> or <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">1–4</kbd> to answer • <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">Enter</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600">Space</kbd> for next
-            </p>
-            <div class="flex items-center gap-2 ml-auto">
-              <button id="prevQuestionBtn" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 text-slate-700 hover:bg-slate-50 transition disabled:opacity-40">
-                Previous
-              </button>
-              <button id="nextQuestionBtn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
-                Next Question
-              </button>
-            </div>
+          <div class="flex justify-end">
+            <button id="nextQuestionBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+              Next Question →
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Empty Quiz State -->
-      <div id="quizEmptyState" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-3 shadow-sm">
-        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
+      <!-- End of Round Summary -->
+      <div id="quizSummaryCard" class="hidden bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center space-y-4 fade-in">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center text-2xl font-bold">
+          ✓
         </div>
-        <h3 class="text-base font-bold text-slate-800">No questions match this filter</h3>
-        <p id="quizEmptyDesc" class="text-sm text-slate-500 max-w-md mx-auto">Switch to "All Questions" or add your HKDSE past paper questions in the Manage & Upload tab.</p>
-        <div class="pt-2 flex justify-center gap-2">
-          <button id="emptySwitchAllBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Show All Questions</button>
-          <button id="emptyGoUploadBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Upload Questions</button>
+        <h2 class="text-xl font-bold text-slate-900">Round Complete!</h2>
+        <p id="summaryScoreText" class="text-sm text-slate-600"></p>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="retryWrongBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold transition">
+            Retry Wrong Only
+          </button>
+          <button id="newRoundBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+            Practice Again
+          </button>
         </div>
       </div>
 
-      <!-- End of Round Summary Card -->
-      <div id="roundSummaryCard" class="hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-sm fade-in">
-        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-        <div>
-          <h2 class="text-xl font-bold text-slate-900">Drill Complete!</h2>
-          <p class="text-sm text-slate-500 mt-1">Here is your performance summary for this round.</p>
-        </div>
-        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <p class="text-xs text-slate-500">Score</p>
-            <p id="summaryScore" class="text-lg font-bold text-slate-900">0/0</p>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <p class="text-xs text-slate-500">Accuracy</p>
-            <p id="summaryAccuracy" class="text-lg font-bold text-blue-600">0%</p>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <p class="text-xs text-slate-500">Best Streak</p>
-            <p id="summaryStreak" class="text-lg font-bold text-emerald-600">0</p>
-          </div>
-        </div>
-        <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <button id="summaryRetryWrongBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition hidden">
-            Retry Wrong Questions
-          </button>
-          <button id="summaryRestartBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
-            Start New Round
-          </button>
-        </div>
+      <!-- Empty State -->
+      <div id="quizEmptyCard" class="hidden bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center space-y-3">
+        <p class="text-base font-bold text-slate-800">No questions match this filter.</p>
+        <p class="text-xs sm:text-sm text-slate-500">Try switching to "All Topics" or add questions in the Manage &amp; Upload tab.</p>
       </div>
     </section>
 
     <!-- TAB 2: MANAGE & UPLOAD -->
     <section id="tab-manage" class="hidden space-y-6 fade-in">
-      <!-- Top Row: Add Single + Bulk Import -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Add / Edit Single Question Form -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h2 id="formHeading" class="text-base font-bold text-slate-900">Add Single Question</h2>
-            <button id="cancelEditBtn" class="hidden text-xs font-medium text-slate-500 hover:text-slate-800">Cancel Edit</button>
-          </div>
-          <form id="questionForm" class="space-y-3.5">
-            <input type="hidden" id="editQuestionId" />
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Topic *</label>
-                <div class="flex gap-1.5">
-                  <select id="qFormTopic" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
-                  <button type="button" id="inlineAddTopicBtn" title="New Topic" class="px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-bold">+</button>
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Year / Paper Tag</label>
-                <input id="qFormPaper" type="text" placeholder="e.g. 2023 P1 Q12" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-              </div>
-            </div>
 
+      <!-- Add Single Question -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-900">Add a New Question</h2>
+          <button id="openAddTopicBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">+ Add Topic</button>
+        </div>
+        <form id="addQuestionForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Question Stem *</label>
-              <textarea id="qFormText" rows="3" required placeholder="Type or paste the HKDSE MCQ question..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Topic</label>
+              <select id="qFormTopic" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Option A *</label>
-                <input id="qFormA" type="text" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Option B *</label>
-                <input id="qFormB" type="text" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Option C *</label>
-                <input id="qFormC" type="text" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Option D *</label>
-                <input id="qFormD" type="text" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-              </div>
-            </div>
-
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Correct Answer *</label>
-              <select id="qFormAnswer" required class="w-full sm:w-32 text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-                <option value="0">A</option>
-                <option value="1">B</option>
-                <option value="2">C</option>
-                <option value="3">D</option>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Paper / Year</label>
+              <input id="qFormPaper" type="text" placeholder="e.g., 2023 Q12" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Correct Answer</label>
+              <select id="qFormAnswer" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
               </select>
             </div>
-
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Explanation</label>
-              <textarea id="qFormExplanation" rows="2" placeholder="Concise explanation of why the answer is correct..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Answering Framework / Key Concept</label>
-              <textarea id="qFormFramework" rows="2" placeholder="Formulas, step-by-step method, common traps, or marking scheme notes..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
-            </div>
-
-            <button type="submit" id="saveQuestionBtn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Question Stem</label>
+            <textarea id="qFormStem" rows="2" required placeholder="Type the multiple choice question..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="qFormOptA" type="text" required placeholder="Option A" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            <input id="qFormOptB" type="text" required placeholder="Option B" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            <input id="qFormOptC" type="text" required placeholder="Option C" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            <input id="qFormOptD" type="text" required placeholder="Option D" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <textarea id="qFormExplanation" rows="2" placeholder="Concise explanation..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+            <textarea id="qFormFramework" rows="2" placeholder="Answering framework (formulas, steps, exam traps)..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
               Save Question
             </button>
-          </form>
+          </div>
+        </form>
+      </div>
+
+      <!-- PDF Extraction & Generate MCQs from Notes -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">PDF Extraction &amp; Generate MCQs from Notes</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Extract text from text-based PDFs (scanned PDFs, diagrams/graphs, and complex math equations may need manual cleanup) and turn notes into editable HKDSE-style MCQs.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 cursor-pointer transition">
+              Upload PDF (.pdf)
+              <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" class="hidden" />
+            </label>
+          </div>
         </div>
 
-        <!-- Bulk Import Panel -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">Bulk Import Past Papers</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Upload a <code>.json</code> or <code>.csv</code> file, or paste JSON directly.</p>
+        <!-- Optional Gemini API Key Bar -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="text-xs text-slate-600">
+            <span class="font-semibold text-slate-800">Optional AI Mode (Gemini API Key):</span>
+            Saved only in your browser&rsquo;s <code>localStorage</code>. Leave blank to use the built-in offline smart generator.
+          </div>
+          <div class="flex items-center gap-2 w-full md:w-auto">
+            <input id="geminiApiKeyInput" type="password" placeholder="Paste Gemini API key..." class="flex-1 md:w-60 text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+            <button id="saveGeminiKeyBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shrink-0">Save Key</button>
+            <button id="clearGeminiKeyBtn" type="button" class="px-2.5 py-2 rounded-lg text-xs font-medium border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 shrink-0">Clear</button>
+          </div>
+        </div>
+
+        <!-- Notes Input & Generator Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="notesSourceTextarea" class="text-xs font-semibold text-slate-700">Revision Notes / Extracted PDF Text (Editable)</label>
+              <span id="pdfStatusText" class="text-[11px] text-slate-400">No PDF loaded</span>
             </div>
-            <button id="downloadTemplateBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0">
-              Download Template
+            <textarea id="notesSourceTextarea" rows="7" placeholder="Paste HKDSE Physics notes, definitions, formulas (e.g., E = m c ΔT), or upload a text-based PDF above..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+          </div>
+
+          <div class="space-y-3 bg-slate-50/80 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div>
+                <label for="genTopicSelect" class="block text-xs font-medium text-slate-600 mb-1">Target Topic</label>
+                <select id="genTopicSelect" class="w-full text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
+              </div>
+              <div>
+                <label for="genModeSelect" class="block text-xs font-medium text-slate-600 mb-1">Generation Mode</label>
+                <select id="genModeSelect" class="w-full text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                  <option value="offline">Offline Smart Generator (No API key)</option>
+                  <option value="gemini">AI Generator (Gemini API Key)</option>
+                </select>
+              </div>
+              <div>
+                <label for="genCountInput" class="block text-xs font-medium text-slate-600 mb-1">Target Count (1–12)</label>
+                <input id="genCountInput" type="number" min="1" max="12" value="5" class="w-full text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+              </div>
+            </div>
+
+            <button id="generateDraftsBtn" type="button" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition mt-3">
+              Generate Draft MCQs
             </button>
           </div>
+        </div>
 
-          <label class="border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-xl p-5 text-center cursor-pointer bg-slate-50/70 transition block">
-            <input id="bulkFileInput" type="file" accept=".json,.csv" class="hidden" />
-            <svg class="w-7 h-7 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-            <p class="text-sm font-medium text-slate-700">Click to choose .json or .csv file</p>
-            <p class="text-xs text-slate-400 mt-1">New topics in the file are added automatically.</p>
-          </label>
-
-          <div class="flex-1 flex flex-col gap-2">
-            <label class="text-xs font-medium text-slate-600">Or paste JSON array directly:</label>
-            <textarea id="bulkPasteInput" rows="7" placeholder='[{"topic":"Force & Motion","paper":"2022 P1 Q5","question":"...","options":["A","B","C","D"],"answer":"B","explanation":"...","framework":"..."}]' class="flex-1 w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
-            <button id="importPasteBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
-              Import Pasted Questions
-            </button>
+        <!-- Draft Review Queue -->
+        <div id="draftQueueSection" class="hidden space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Draft Review Queue (<span id="draftCountBadge">0</span>)</h3>
+              <p class="text-xs text-slate-500">Edit stems, options, answers, or answering frameworks before saving to your Question Bank.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="selectAllDraftsBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-50">Toggle All</button>
+              <button id="clearDraftsBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-200 text-rose-600 hover:bg-rose-50">Discard</button>
+              <button id="saveSelectedDraftsBtn" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Save Selected to Bank</button>
+            </div>
           </div>
-
-          <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-900 leading-relaxed">
-            <strong>CSV columns:</strong> <code>topic, paper, question, optionA, optionB, optionC, optionD, answer, explanation, framework</code> (where <code>answer</code> is A, B, C, D or 0–3).
-          </div>
+          <div id="draftListContainer" class="space-y-3"></div>
         </div>
       </div>
 
       <!-- Existing Question Bank List -->
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 class="text-base font-bold text-slate-900">Question Bank (<span id="bankCount">0</span>)</h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="bankSearchInput" type="text" placeholder="Search question or paper..." class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 w-full sm:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-            <select id="bankTopicFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-              <option value="ALL">All Topics</option>
-            </select>
-          </div>
+          <h2 class="text-base font-bold text-slate-900">Question Bank</h2>
+          <input id="bankSearchInput" type="text" placeholder="Search questions or topics..." class="w-full sm:w-64 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
         </div>
-
-        <div id="bankListContainer" class="divide-y divide-slate-100"></div>
+        <div id="questionBankList" class="space-y-3"></div>
       </div>
     </section>
 
     <!-- TAB 3: PROGRESS & TOPICS -->
-    <section id="tab-progress" class="hidden space-y-6 fade-in">
+    <section id="tab-stats" class="hidden space-y-5 fade-in">
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">Topic Accuracy Breakdown</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Track mastery by topic to identify weak areas quickly.</p>
+            <p class="text-xs text-slate-500">Track mastery across every topic in your active subject.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="openAddTopicBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
-              + Add Topic
-            </button>
-            <button id="resetSubjectProgressBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 transition">
-              Reset Subject Progress
-            </button>
-          </div>
+          <button id="resetProgressBtn" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+            Reset Subject Progress
+          </button>
         </div>
-
-        <div id="topicBreakdownContainer" class="space-y-3"></div>
-      </div>
-
-      <!-- Recent Activity / Mastery Legend -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
-        <h3 class="text-sm font-bold text-slate-900 mb-3">Quick Subject Switcher</h3>
-        <div id="subjectChipsContainer" class="flex flex-wrap gap-2"></div>
+        <div id="topicBreakdownList" class="space-y-3"></div>
       </div>
     </section>
   </main>
 
-  <!-- Reusable Modal: Add Subject -->
-  <div id="addSubjectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 space-y-4 fade-in">
-      <h3 class="text-lg font-bold text-slate-900">Add New Subject</h3>
-      <p class="text-xs text-slate-500">Add subjects like Economics, Biology, Chemistry, English, or Chinese.</p>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Subject Name *</label>
-          <input id="newSubjectName" type="text" placeholder="e.g. Economics" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Initial Topics (comma separated)</label>
-          <input id="newSubjectTopics" type="text" placeholder="e.g. Demand & Supply, Market Structure" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="cancelSubjectModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
-        <button id="confirmAddSubject" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white">Create Subject</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Reusable Modal: Add Topic -->
-  <div id="addTopicModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-6 space-y-4 fade-in">
-      <h3 class="text-lg font-bold text-slate-900">Add Topic</h3>
-      <input id="newTopicName" type="text" placeholder="e.g. Atomic World" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+  <!-- Simple Modal for Add Subject / Add Topic -->
+  <div id="simpleModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-4 fade-in">
+      <h3 id="modalTitle" class="text-base font-bold text-slate-900">Add Item</h3>
+      <input id="modalInput" type="text" placeholder="Enter name..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
       <div class="flex justify-end gap-2">
-        <button id="cancelTopicModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
-        <button id="confirmAddTopic" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white">Add Topic</button>
+        <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">Add</button>
       </div>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg fade-in"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg transition"></div>
 
-  <!-- Confirmation Modal (replaces native confirm) -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-6 space-y-4 fade-in">
-      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Are you sure?</h3>
-      <p id="confirmMessage" class="text-sm text-slate-600"></p>
-      <div class="flex justify-end gap-2">
-        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
-        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Confirm</button>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // --- Default Seed Data (HKDSE Physics) ---
-    const DEFAULT_SUBJECTS = [
-      {
-        id: 'physics',
-        name: 'Physics',
-        topics: [
-          'Heat & Gases',
-          'Force & Motion',
-          'Wave Motion',
-          'Electricity & Magnetism',
-          'Radioactivity & Nuclear Energy'
-        ]
-      }
-    ];
-
-    const DEFAULT_QUESTIONS = [
-      {
-        id: 'phy_001',
-        subjectId: 'physics',
-        topic: 'Heat & Gases',
-        paper: 'Sample • Heat',
-        question: 'An electric heater of power 1000 W is used to heat 2 kg of water initially at 20 °C. If 20% of the energy supplied is lost to the surroundings, what is the temperature of the water after 3 minutes? (Specific heat capacity of water = 4200 J kg⁻¹ °C⁻¹)',
-        options: ['37.1 °C', '41.4 °C', '45.0 °C', '54.3 °C'],
-        answer: 0,
-        explanation: 'Useful energy = 0.8 × 1000 × (3 × 60) = 144,000 J. Using Q = mcΔT, ΔT = 144,000 / (2 × 4200) ≈ 17.14 °C. Final temperature = 20 + 17.14 = 37.1 °C.',
-        framework: '1. Convert time to seconds (t = 3 × 60 = 180 s).\n2. Apply efficiency: Q_useful = η × P × t.\n3. Equate to mcΔT and solve for ΔT.\n4. Trap: Remember to ADD initial temperature (20 °C) to ΔT!'
-      },
-      {
-        id: 'phy_002',
-        subjectId: 'physics',
-        topic: 'Force & Motion',
-        paper: 'Sample • Mechanics',
-        question: 'A block of mass 4 kg is pulled along a rough horizontal surface by a horizontal force of 20 N. If the block accelerates at 2 m s⁻², what is the magnitude of the friction acting on the block?',
-        options: ['8 N', '12 N', '20 N', '28 N'],
-        answer: 1,
-        explanation: 'By Newton\'s Second Law, F_net = ma → 20 - f = 4 × 2 = 8 N. Therefore, friction f = 20 - 8 = 12 N.',
-        framework: '1. Draw a free-body diagram along the horizontal axis.\n2. Identify driving force vs. opposing friction.\n3. Write F_net = F_pull - f = ma.\n4. Trap: 8 N is the net force, not the friction!'
-      },
-      {
-        id: 'phy_003',
-        subjectId: 'physics',
-        topic: 'Wave Motion',
-        paper: 'Sample • Optics',
-        question: 'A light ray travels from glass (refractive index 1.5) into air (refractive index 1.0). What is the critical angle for the glass-air boundary?',
-        options: ['33.7°', '41.8°', '48.2°', '60.0°'],
-        answer: 1,
-        explanation: 'sin c = n_air / n_glass = 1.0 / 1.5 = 2/3. Therefore, c = sin⁻¹(2/3) ≈ 41.8°.',
-        framework: '1. Check condition: total internal reflection only happens going from denser to less dense medium (n₁ > n₂).\n2. Formula: sin c = 1 / n (when second medium is air).\n3. Always ensure your calculator is in Degree (DEG) mode.'
-      },
-      {
-        id: 'phy_004',
-        subjectId: 'physics',
-        topic: 'Electricity & Magnetism',
-        paper: 'Sample • Circuits',
-        question: 'Two resistors of resistance 6 Ω and 12 Ω are connected in parallel across a 12 V battery of negligible internal resistance. What is the total current drawn from the battery?',
-        options: ['0.67 A', '1.0 A', '2.0 A', '3.0 A'],
-        answer: 3,
-        explanation: 'Equivalent resistance R_eq = (6 × 12) / (6 + 12) = 4 Ω. Total current I = V / R_eq = 12 / 4 = 3.0 A.',
-        framework: '1. For two resistors in parallel, use the product-over-sum shortcut: R = (R₁R₂)/(R₁+R₂).\n2. Alternative faster check: I = V/R₁ + V/R₂ = 12/6 + 12/12 = 2 + 1 = 3 A.\n3. Trap: Do not just add resistances like in series.'
-      },
-      {
-        id: 'phy_005',
-        subjectId: 'physics',
-        topic: 'Radioactivity & Nuclear Energy',
-        paper: 'Sample • Nuclear',
-        question: 'A radioactive sample has a half-life of 4 hours. If its initial activity is 800 Bq, what will its activity be after 12 hours?',
-        options: ['100 Bq', '200 Bq', '267 Bq', '400 Bq'],
-        answer: 0,
-        explanation: 'Number of half-lives n = 12 / 4 = 3. Remaining activity A = A₀ × (1/2)³ = 800 / 8 = 100 Bq.',
-        framework: '1. Find number of half-lives: n = total time / T½.\n2. Halve the initial activity n times: 800 → 400 → 200 → 100.\n3. Trap: Do not divide by 3 (linear decay).'
-      }
-    ];
-
-    // --- Application State ---
-    let db = null;
-    let auth = null;
-    let user = null;
-    let appId = typeof __app_id !== 'undefined' ? __app_id : 'hkdse-revision-default';
-    let saveTimer = null;
-
-    let state = {
-      subjects: [...DEFAULT_SUBJECTS],
-      questions: [...DEFAULT_QUESTIONS],
-      // mastery[questionId] = { status: 'unseen'|'correct'|'wrong', attempts: number, correctCount: number, lastAnswered: number }
-      mastery: {},
-      stats: {
-        currentStreak: 0,
-        bestStreak: 0
-      },
-      activeSubjectId: 'physics'
-    };
-
-    // Quiz session state (in-memory for current round)
-    let quizMode = 'all'; // 'all' | 'shuffle' | 'wrong'
-    let quizTopic = 'ALL';
-    let quizQueue = [];
-    let currentIndex = 0;
-    let currentAnswered = false;
-    let roundCorrect = 0;
-    let roundBestStreak = 0;
-    let roundStreak = 0;
-    let roundWrongIds = [];
-    let frameworkOpen = true;
-
-    // --- DOM Helpers ---
+  <script>
+    // --- Helpers ---
     const $ = (id) => document.getElementById(id);
-    let confirmCallback = null;
+    const LOCAL_STORAGE_KEY = 'hkdse_revision_studio_state_v1';
+    const GEMINI_KEY_STORAGE = 'hkdse_revision_gemini_api_key_v1';
 
-    function showToast(msg, isError = false) {
-      const toast = $('toast');
-      toast.textContent = msg;
-      toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-sm font-medium shadow-lg fade-in ${
-        isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'
-      }`;
-      toast.classList.remove('hidden');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function openConfirm(title, message, onConfirm) {
-      $('confirmTitle').textContent = title;
-      $('confirmMessage').textContent = message;
-      confirmCallback = onConfirm;
-      $('confirmModal').classList.remove('hidden');
-      $('confirmModal').classList.add('flex');
-    }
-
-    function closeConfirm() {
-      $('confirmModal').classList.add('hidden');
-      $('confirmModal').classList.remove('flex');
-      confirmCallback = null;
-    }
-
-    function setSyncStatus(mode) {
-      const el = $('syncStatusText');
-      if (mode === 'synced') {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Saved to cloud';
-      } else if (mode === 'saving') {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Saving...';
-      } else if (mode === 'local') {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Session mode';
-      } else {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500"></span> Sync error';
-      }
-    }
-
-    // --- Firebase Initialization & Persistence ---
-    async function initCloudStorage() {
-      try {
-        if (typeof __firebase_config === 'undefined') {
-          setSyncStatus('local');
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        user = auth.currentUser;
-        if (!user) {
-          setSyncStatus('local');
-          return;
-        }
-
-        const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'revisionData', 'main');
-        const snap = await getDoc(docRef);
-        if (snap.exists()) {
-          const data = snap.data();
-          if (Array.isArray(data.subjects) && data.subjects.length > 0) state.subjects = data.subjects;
-          if (Array.isArray(data.questions)) state.questions = data.questions;
-          if (data.mastery && typeof data.mastery === 'object') state.mastery = data.mastery;
-          if (data.stats && typeof data.stats === 'object') state.stats = data.stats;
-          if (data.activeSubjectId && state.subjects.some(s => s.id === data.activeSubjectId)) {
-            state.activeSubjectId = data.activeSubjectId;
-          }
-          renderAll();
-          startNewQuizRound();
-        } else {
-          // Save initial seed data
-          await saveToCloudNow();
-        }
-        setSyncStatus('synced');
-      } catch (err) {
-        console.error('Storage init error:', err);
-        setSyncStatus('local');
-      }
-    }
-
-    function scheduleSave() {
-      if (!user || !db) return;
-      setSyncStatus('saving');
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(saveToCloudNow, 450);
-    }
-
-    async function saveToCloudNow() {
-      if (!user || !db) return;
-      try {
-        const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'revisionData', 'main');
-        await setDoc(docRef, {
-          subjects: state.subjects,
-          questions: state.questions,
-          mastery: state.mastery,
-          stats: state.stats,
-          activeSubjectId: state.activeSubjectId,
-          updatedAt: Date.now()
-        });
-        setSyncStatus('synced');
-      } catch (err) {
-        console.error('Save error:', err);
-        setSyncStatus('error');
-      }
-    }
-
-    // --- Selectors ---
-    function getActiveSubject() {
-      return state.subjects.find(s => s.id === state.activeSubjectId) || state.subjects[0];
-    }
-
-    function getSubjectQuestions() {
-      return state.questions.filter(q => q.subjectId === state.activeSubjectId);
-    }
-
-    function getMastery(qId) {
-      return state.mastery[qId] || { status: 'unseen', attempts: 0, correctCount: 0 };
-    }
-
-    // --- Rendering ---
-    function renderAll() {
-      renderSubjectControls();
-      renderTopicDropdowns();
-      renderStatsBar();
-      renderBankList();
-      renderProgressBreakdown();
-    }
-
-    function renderSubjectControls() {
-      const select = $('subjectSelect');
-      select.innerHTML = state.subjects
-        .map(s => `<option value="${s.id}" ${s.id === state.activeSubjectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`)
-        .join('');
-
-      const chips = $('subjectChipsContainer');
-      chips.innerHTML = state.subjects.map(s => {
-        const count = state.questions.filter(q => q.subjectId === s.id).length;
-        const active = s.id === state.activeSubjectId;
-        return `<button data-subj="${s.id}" class="subj-chip px-3.5 py-2 rounded-xl text-sm font-medium border transition ${
-          active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-        }">${escapeHtml(s.name)} <span class="text-xs opacity-75 ml-1">(${count})</span></button>`;
-      }).join('');
-
-      chips.querySelectorAll('.subj-chip').forEach(btn => {
-        btn.addEventListener('click', () => switchSubject(btn.dataset.subj));
-      });
-    }
-
-    function renderTopicDropdowns() {
-      const subject = getActiveSubject();
-      const topics = subject?.topics || [];
-
-      const quizSelect = $('quizTopicFilter');
-      const prevQuizTopic = quizSelect.value;
-      quizSelect.innerHTML = `<option value="ALL">All Topics</option>` +
-        topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
-      if ([...quizSelect.options].some(o => o.value === prevQuizTopic)) quizSelect.value = prevQuizTopic;
-      else quizTopic = 'ALL';
-
-      const bankSelect = $('bankTopicFilter');
-      const prevBankTopic = bankSelect.value;
-      bankSelect.innerHTML = `<option value="ALL">All Topics</option>` +
-        topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
-      if ([...bankSelect.options].some(o => o.value === prevBankTopic)) bankSelect.value = prevBankTopic;
-
-      const formSelect = $('qFormTopic');
-      const prevFormTopic = formSelect.value;
-      formSelect.innerHTML = topics.length
-        ? topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('')
-        : `<option value="General">General</option>`;
-      if ([...formSelect.options].some(o => o.value === prevFormTopic)) formSelect.value = prevFormTopic;
-    }
-
-    function renderStatsBar() {
-      const qs = getSubjectQuestions();
-      let answeredCount = 0;
-      let totalAttempts = 0;
-      let totalCorrect = 0;
-      let reviewCount = 0;
-
-      qs.forEach(q => {
-        const m = getMastery(q.id);
-        if (m.status !== 'unseen') answeredCount++;
-        if (m.status === 'wrong') reviewCount++;
-        totalAttempts += m.attempts || 0;
-        totalCorrect += m.correctCount || 0;
-      });
-
-      $('statAnswered').textContent = answeredCount;
-      $('statTotalInSubject').textContent = `/ ${qs.length}`;
-      $('statAccuracy').textContent = totalAttempts > 0 ? `${Math.round((totalCorrect / totalAttempts) * 100)}%` : '—';
-      $('statStreak').textContent = state.stats.currentStreak || 0;
-      $('statBestStreak').textContent = `Best: ${state.stats.bestStreak || 0}`;
-      $('statReview').textContent = reviewCount;
-      $('quickReviewBtn').classList.toggle('hidden', reviewCount === 0);
-    }
-
-    // --- Quiz Engine ---
-    function startNewQuizRound() {
-      let pool = getSubjectQuestions();
-      if (quizTopic !== 'ALL') {
-        pool = pool.filter(q => q.topic === quizTopic);
-      }
-      if (quizMode === 'wrong') {
-        pool = pool.filter(q => getMastery(q.id).status === 'wrong');
-      }
-      if (quizMode === 'shuffle') {
-        pool = [...pool].sort(() => Math.random() - 0.5);
-      }
-
-      quizQueue = pool;
-      currentIndex = 0;
-      roundCorrect = 0;
-      roundStreak = 0;
-      roundBestStreak = 0;
-      roundWrongIds = [];
-      currentAnswered = false;
-
-      $('roundSummaryCard').classList.add('hidden');
-      renderCurrentQuestion();
-    }
-
-    function renderCurrentQuestion() {
-      if (quizQueue.length === 0) {
-        $('quizCard').classList.add('hidden');
-        $('quizEmptyState').classList.remove('hidden');
-        $('quizEmptyDesc').textContent = quizMode === 'wrong'
-          ? 'Awesome! You have no questions marked wrong for this filter.'
-          : 'Switch to "All Questions" or upload HKDSE past paper MCQs in the Manage & Upload tab.';
-        return;
-      }
-
-      $('quizEmptyState').classList.add('hidden');
-      $('quizCard').classList.remove('hidden');
-
-      const q = quizQueue[currentIndex];
-      const m = getMastery(q.id);
-      currentAnswered = false;
-
-      const pct = ((currentIndex + 1) / quizQueue.length) * 100;
-      $('quizProgressBar').style.width = `${pct}%`;
-
-      $('qCounterBadge').textContent = `Q ${currentIndex + 1} / ${quizQueue.length}`;
-      $('qTopicBadge').textContent = q.topic || 'General';
-      if (q.paper) {
-        $('qPaperBadge').textContent = q.paper;
-        $('qPaperBadge').classList.remove('hidden');
-      } else {
-        $('qPaperBadge').classList.add('hidden');
-      }
-
-      const mb = $('qMasteryBadge');
-      if (m.status === 'correct') {
-        mb.textContent = 'Mastered';
-        mb.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
-      } else if (m.status === 'wrong') {
-        mb.textContent = 'Needs Review';
-        mb.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
-      } else {
-        mb.textContent = 'Unseen';
-        mb.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500';
-      }
-
-      $('qText').textContent = q.question;
-
-      const letters = ['A', 'B', 'C', 'D'];
-      $('optionsContainer').innerHTML = q.options.map((opt, idx) => `
-        <button type="button" data-idx="${idx}" class="option-btn group w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 transition flex items-start gap-3">
-          <span class="opt-letter w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-blue-100 text-slate-700 group-hover:text-blue-700 text-xs font-bold flex items-center justify-center shrink-0 transition">${letters[idx]}</span>
-          <span class="text-sm sm:text-base text-slate-800 pt-0.5 leading-snug">${escapeHtml(opt)}</span>
-        </button>
-      `).join('');
-
-      document.querySelectorAll('.option-btn').forEach(btn => {
-        btn.addEventListener('click', () => handleAnswer(parseInt(btn.dataset.idx, 10)));
-      });
-
-      $('feedbackBox').classList.add('hidden');
-      $('prevQuestionBtn').disabled = currentIndex === 0;
-      $('nextQuestionBtn').textContent = currentIndex === quizQueue.length - 1 ? 'Finish Round' : 'Next Question';
-    }
-
-    function handleAnswer(selectedIdx) {
-      if (currentAnswered || !quizQueue[currentIndex]) return;
-      currentAnswered = true;
-
-      const q = quizQueue[currentIndex];
-      const isCorrect = selectedIdx === q.answer;
-      const letters = ['A', 'B', 'C', 'D'];
-
-      // Update option styles
-      document.querySelectorAll('.option-btn').forEach(btn => {
-        const idx = parseInt(btn.dataset.idx, 10);
-        btn.disabled = true;
-        btn.classList.remove('hover:border-blue-400', 'hover:bg-blue-50/40');
-        const letterEl = btn.querySelector('.opt-letter');
-
-        if (idx === q.answer) {
-          btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 transition flex items-start gap-3';
-          letterEl.className = 'opt-letter w-7 h-7 rounded-lg bg-emerald-500 text-white text-xs font-bold flex items-center justify-center shrink-0';
-        } else if (idx === selectedIdx && !isCorrect) {
-          btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-rose-500 bg-rose-50 transition flex items-start gap-3';
-          letterEl.className = 'opt-letter w-7 h-7 rounded-lg bg-rose-500 text-white text-xs font-bold flex items-center justify-center shrink-0';
-        } else {
-          btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50 opacity-60 flex items-start gap-3';
-        }
-      });
-
-      // Update mastery & streaks
-      const prev = getMastery(q.id);
-      state.mastery[q.id] = {
-        status: isCorrect ? 'correct' : 'wrong',
-        attempts: (prev.attempts || 0) + 1,
-        correctCount: (prev.correctCount || 0) + (isCorrect ? 1 : 0),
-        lastAnswered: Date.now()
-      };
-
-      if (isCorrect) {
-        roundCorrect++;
-        roundStreak++;
-        if (roundStreak > roundBestStreak) roundBestStreak = roundStreak;
-        state.stats.currentStreak = (state.stats.currentStreak || 0) + 1;
-        if (state.stats.currentStreak > (state.stats.bestStreak || 0)) {
-          state.stats.bestStreak = state.stats.currentStreak;
-        }
-      } else {
-        roundStreak = 0;
-        roundWrongIds.push(q.id);
-        state.stats.currentStreak = 0;
-      }
-
-      // Render feedback banner
-      const banner = $('feedbackBanner');
-      const icon = $('feedbackIcon');
-      const title = $('feedbackTitle');
-      if (isCorrect) {
-        banner.className = 'rounded-xl p-4 border border-emerald-200 bg-emerald-50/70';
-        icon.className = 'w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-emerald-500 text-white font-bold text-xs';
-        icon.textContent = '✓';
-        title.textContent = `Correct! Answer is ${letters[q.answer]}.`;
-        title.className = 'text-sm font-bold text-emerald-800';
-      } else {
-        banner.className = 'rounded-xl p-4 border border-rose-200 bg-rose-50/70';
-        icon.className = 'w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-rose-500 text-white font-bold text-xs';
-        icon.textContent = '✕';
-        title.textContent = `Incorrect — Correct answer is ${letters[q.answer]}.`;
-        title.className = 'text-sm font-bold text-rose-800';
-      }
-
-      $('feedbackExplanation').textContent = q.explanation || 'No explanation added for this question yet.';
-
-      if (q.framework && q.framework.trim()) {
-        $('frameworkCard').classList.remove('hidden');
-        $('frameworkContent').textContent = q.framework;
-        $('frameworkContent').classList.toggle('hidden', !frameworkOpen);
-        $('frameworkChevron').classList.toggle('rotate-180', frameworkOpen);
-      } else {
-        $('frameworkCard').classList.add('hidden');
-      }
-
-      $('feedbackBox').classList.remove('hidden');
-      renderStatsBar();
-      renderProgressBreakdown();
-      scheduleSave();
-    }
-
-    function goNextQuestion() {
-      if (quizQueue.length === 0) return;
-      if (currentIndex < quizQueue.length - 1) {
-        currentIndex++;
-        renderCurrentQuestion();
-      } else {
-        // Show round summary
-        $('quizCard').classList.add('hidden');
-        $('roundSummaryCard').classList.remove('hidden');
-        $('summaryScore').textContent = `${roundCorrect}/${quizQueue.length}`;
-        $('summaryAccuracy').textContent = `${Math.round((roundCorrect / quizQueue.length) * 100)}%`;
-        $('summaryStreak').textContent = roundBestStreak;
-        $('summaryRetryWrongBtn').classList.toggle('hidden', roundWrongIds.length === 0);
-      }
-    }
-
-    // --- Manage & Upload Logic ---
-    function renderBankList() {
-      const search = $('bankSearchInput').value.trim().toLowerCase();
-      const topicFilter = $('bankTopicFilter').value;
-      let items = getSubjectQuestions();
-
-      if (topicFilter !== 'ALL') items = items.filter(q => q.topic === topicFilter);
-      if (search) {
-        items = items.filter(q =>
-          q.question.toLowerCase().includes(search) ||
-          (q.paper || '').toLowerCase().includes(search) ||
-          (q.topic || '').toLowerCase().includes(search)
-        );
-      }
-
-      $('bankCount').textContent = items.length;
-      const container = $('bankListContainer');
-      if (items.length === 0) {
-        container.innerHTML = `<p class="py-8 text-center text-sm text-slate-400">No questions found.</p>`;
-        return;
-      }
-
-      const letters = ['A', 'B', 'C', 'D'];
-      container.innerHTML = items.map(q => {
-        const m = getMastery(q.id);
-        const badgeColor = m.status === 'correct'
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          : m.status === 'wrong'
-          ? 'bg-rose-50 text-rose-700 border-rose-200'
-          : 'bg-slate-100 text-slate-500 border-slate-200';
-        return `
-          <div class="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <div class="space-y-1.5 min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700">${escapeHtml(q.topic || 'General')}</span>
-                ${q.paper ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">${escapeHtml(q.paper)}</span>` : ''}
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${badgeColor}">${m.status}</span>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-white">Ans: ${letters[q.answer]}</span>
-              </div>
-              <p class="text-sm text-slate-800 line-clamp-2">${escapeHtml(q.question)}</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button data-edit="${q.id}" class="edit-q-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 hover:bg-slate-50 text-slate-700">Edit</button>
-              <button data-del="${q.id}" class="del-q-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-rose-200 hover:bg-rose-50 text-rose-600">Delete</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.edit-q-btn').forEach(btn => {
-        btn.addEventListener('click', () => loadQuestionIntoForm(btn.dataset.edit));
-      });
-      container.querySelectorAll('.del-q-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          openConfirm('Delete Question', 'This will permanently remove the question and its progress.', () => {
-            state.questions = state.questions.filter(x => x.id !== btn.dataset.del);
-            delete state.mastery[btn.dataset.del];
-            renderAll();
-            startNewQuizRound();
-            scheduleSave();
-            showToast('Question deleted');
-          });
-        });
-      });
-    }
-
-    function loadQuestionIntoForm(id) {
-      const q = state.questions.find(x => x.id === id);
-      if (!q) return;
-      ensureTopicExists(q.topic);
-      renderTopicDropdowns();
-      $('editQuestionId').value = q.id;
-      $('qFormTopic').value = q.topic || 'General';
-      $('qFormPaper').value = q.paper || '';
-      $('qFormText').value = q.question || '';
-      $('qFormA').value = q.options[0] || '';
-      $('qFormB').value = q.options[1] || '';
-      $('qFormC').value = q.options[2] || '';
-      $('qFormD').value = q.options[3] || '';
-      $('qFormAnswer').value = String(q.answer ?? 0);
-      $('qFormExplanation').value = q.explanation || '';
-      $('qFormFramework').value = q.framework || '';
-      $('formHeading').textContent = 'Edit Question';
-      $('saveQuestionBtn').textContent = 'Update Question';
-      $('cancelEditBtn').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function resetQuestionForm() {
-      $('questionForm').reset();
-      $('editQuestionId').value = '';
-      $('formHeading').textContent = 'Add Single Question';
-      $('saveQuestionBtn').textContent = 'Save Question';
-      $('cancelEditBtn').classList.add('hidden');
-    }
-
-    function ensureTopicExists(topicName) {
-      const name = (topicName || 'General').trim();
-      if (!name) return 'General';
-      const subj = getActiveSubject();
-      if (subj && !subj.topics.includes(name)) {
-        subj.topics.push(name);
-      }
-      return name;
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
     }
 
     function parseAnswerIndex(val) {
       if (typeof val === 'number' && val >= 0 && val <= 3) return val;
-      const s = String(val || '').trim().toUpperCase();
+      const s = String(val ?? '').trim().toUpperCase();
       if (s === 'A' || s === '0') return 0;
       if (s === 'B' || s === '1') return 1;
       if (s === 'C' || s === '2') return 2;
@@ -1091,428 +371,912 @@
       return 0;
     }
 
-    function importQuestionArray(arr) {
-      if (!Array.isArray(arr) || arr.length === 0) {
-        showToast('No valid questions found in import.', true);
-        return;
-      }
-      let added = 0;
-      arr.forEach(item => {
-        if (!item || !item.question) return;
-        const topic = ensureTopicExists(item.topic || 'General');
-        const options = Array.isArray(item.options) && item.options.length === 4
-          ? item.options.map(String)
-          : [String(item.optionA || ''), String(item.optionB || ''), String(item.optionC || ''), String(item.optionD || '')];
-        if (options.every(o => !o.trim())) return;
-
-        state.questions.push({
-          id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-          subjectId: state.activeSubjectId,
-          topic,
-          paper: String(item.paper || '').trim(),
-          question: String(item.question).trim(),
-          options,
-          answer: parseAnswerIndex(item.answer),
-          explanation: String(item.explanation || '').trim(),
-          framework: String(item.framework || '').trim()
-        });
-        added++;
-      });
-
-      if (added > 0) {
-        renderAll();
-        startNewQuizRound();
-        scheduleSave();
-        showToast(`Imported ${added} question${added > 1 ? 's' : ''}!`);
-      } else {
-        showToast('Could not import any questions. Check format.', true);
-      }
+    function showToast(msg, isError = false) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg transition ${
+        isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'
+      }`;
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function parseCSV(text) {
-      const lines = text.split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) return [];
-      const parseLine = (line) => {
-        const res = [];
-        let cur = '', inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-            else inQuotes = !inQuotes;
-          } else if (ch === ',' && !inQuotes) {
-            res.push(cur.trim()); cur = '';
-          } else cur += ch;
+    // --- Default Seed Data (HKDSE Physics) ---
+    const defaultState = {
+      activeSubjectId: 'physics',
+      subjects: [
+        {
+          id: 'physics',
+          name: 'Physics',
+          topics: [
+            'Heat & Gases',
+            'Force & Motion',
+            'Wave Motion',
+            'Electricity & Magnetism',
+            'Radioactivity & Nuclear Energy'
+          ]
         }
-        res.push(cur.trim());
-        return res;
-      };
-      const headers = parseLine(lines[0]).map(h => h.toLowerCase());
-      return lines.slice(1).map(line => {
-        const cols = parseLine(line);
-        const obj = {};
-        headers.forEach((h, i) => obj[h] = cols[i] || '');
-        return {
-          topic: obj.topic || 'General',
-          paper: obj.paper || '',
-          question: obj.question || '',
-          optionA: obj.optiona || obj.a || '',
-          optionB: obj.optionb || obj.b || '',
-          optionC: obj.optionc || obj.c || '',
-          optionD: obj.optiond || obj.d || '',
-          answer: obj.answer || 'A',
-          explanation: obj.explanation || '',
-          framework: obj.framework || ''
-        };
-      });
+      ],
+      questions: [
+        {
+          id: 'phy_1',
+          subjectId: 'physics',
+          topic: 'Heat & Gases',
+          paper: 'HKDSE Physics Sample',
+          question: 'Which statement about the internal energy of an ideal gas is correct?',
+          options: [
+            'It depends on both the temperature and pressure of the gas.',
+            'It depends only on the absolute temperature and the number of molecules.',
+            'It increases when the gas expands isothermally.',
+            'It is equal to the total potential energy of the gas molecules.'
+          ],
+          answer: 1,
+          explanation: 'For an ideal gas, intermolecular potential energy is negligible, so internal energy is purely total random kinetic energy, which depends only on N and absolute temperature T.',
+          framework: '1. Recall U = (3/2) N k T for a monatomic ideal gas.\n2. Ideal gas ⇒ zero intermolecular PE.\n3. Trap: Isothermal expansion keeps T constant, so ΔU = 0.'
+        },
+        {
+          id: 'phy_2',
+          subjectId: 'physics',
+          topic: 'Force & Motion',
+          paper: 'HKDSE Physics Sample',
+          question: 'A block of mass 2 kg moves on a smooth horizontal table. A net force of 6 N acts on it for 4 s from rest. What is its final momentum?',
+          options: [
+            '6 N s',
+            '12 N s',
+            '24 N s',
+            '48 N s'
+          ],
+          answer: 2,
+          explanation: 'By impulse-momentum theorem, change in momentum Δp = F t = 6 × 4 = 24 N s. Since it starts from rest, final momentum is 24 N s.',
+          framework: '1. List knowns: m = 2 kg, F = 6 N, t = 4 s, u = 0.\n2. Use Impulse = Δp = F t directly (no need to find a or v).\n3. Check units: N s = kg m s⁻¹.'
+        },
+        {
+          id: 'phy_3',
+          subjectId: 'physics',
+          topic: 'Wave Motion',
+          paper: 'HKDSE Physics Sample',
+          question: 'When a water wave travels from a deep region to a shallow region, which quantity remains unchanged?',
+          options: [
+            'Wave speed',
+            'Wavelength',
+            'Frequency',
+            'Direction of travel (for oblique incidence)'
+          ],
+          answer: 2,
+          explanation: 'Frequency is determined solely by the wave source and does not change during refraction.',
+          framework: '1. Source controls frequency f (always constant).\n2. Shallow water ⇒ speed v decreases.\n3. From v = f λ, wavelength λ decreases proportionally.'
+        },
+        {
+          id: 'phy_4',
+          subjectId: 'physics',
+          topic: 'Electricity & Magnetism',
+          paper: 'HKDSE Physics Sample',
+          question: 'Two identical resistors of resistance R are connected in parallel across a cell of negligible internal resistance. Compared with a single resistor, the total power dissipated is:',
+          options: [
+            'halved',
+            'the same',
+            'doubled',
+            'quadrupled'
+          ],
+          answer: 2,
+          explanation: 'Equivalent resistance becomes R/2. With constant voltage V, P = V² / R_eq doubles.',
+          framework: '1. Identify what is constant (V across the parallel network).\n2. Choose P = V² / R.\n3. R_eq = R/2 ⇒ P_new = 2 × (V²/R).'
+        },
+        {
+          id: 'phy_5',
+          subjectId: 'physics',
+          topic: 'Radioactivity & Nuclear Energy',
+          paper: 'HKDSE Physics Sample',
+          question: 'A radioactive source has a half-life of 6 hours. What fraction of the original undecayed nuclei remains after 18 hours?',
+          options: [
+            '1/3',
+            '1/6',
+            '1/8',
+            '1/9'
+          ],
+          answer: 2,
+          explanation: '18 hours is 18 / 6 = 3 half-lives. The remaining fraction is (1/2)³ = 1/8.',
+          framework: '1. Count number of half-lives: n = t / t½ = 18 / 6 = 3.\n2. Apply N / N₀ = (1/2)ⁿ = (1/2)³ = 1/8.'
+        }
+      ],
+      mastery: {}, // { [questionId]: 'mastered' | 'wrong' }
+      stats: { attempts: 0, correct: 0, streak: 0, bestStreak: 0 }
+    };
+
+    let state = structuredClone(defaultState);
+    let draftQuestions = [];
+    let quizQueue = [];
+    let quizIndex = 0;
+    let roundCorrect = 0;
+    let answeredCurrent = false;
+    let modalMode = null;
+
+    // --- Persistence ---
+    function setSyncStatus(mode) {
+      const el = $('syncStatusText');
+      if (mode === 'local-saved') {
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Saved to browser';
+      } else if (mode === 'saving') {
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Saving...';
+      } else {
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local storage ready';
+      }
     }
 
-    // --- Progress Breakdown ---
-    function renderProgressBreakdown() {
-      const subject = getActiveSubject();
-      const qs = getSubjectQuestions();
-      const container = $('topicBreakdownContainer');
-      const topics = subject?.topics || [];
+    function applyStatePayload(data) {
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data.subjects) && data.subjects.length > 0) state.subjects = data.subjects;
+      if (Array.isArray(data.questions)) state.questions = data.questions;
+      if (data.mastery && typeof data.mastery === 'object') state.mastery = data.mastery;
+      if (data.stats && typeof data.stats === 'object') state.stats = data.stats;
+      if (data.activeSubjectId && state.subjects.some(s => s.id === data.activeSubjectId)) {
+        state.activeSubjectId = data.activeSubjectId;
+      }
+    }
 
-      if (topics.length === 0) {
-        container.innerHTML = `<p class="text-sm text-slate-400 py-4">No topics yet. Click "+ Add Topic" to organize your questions.</p>`;
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return false;
+        applyStatePayload(JSON.parse(raw));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function saveToLocalStorage() {
+      try {
+        setSyncStatus('saving');
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+          subjects: state.subjects,
+          questions: state.questions,
+          mastery: state.mastery,
+          stats: state.stats,
+          activeSubjectId: state.activeSubjectId,
+          updatedAt: Date.now()
+        }));
+        setSyncStatus('local-saved');
+      } catch {
+        setSyncStatus('local');
+      }
+    }
+
+    function getActiveSubject() {
+      return state.subjects.find(s => s.id === state.activeSubjectId) || state.subjects[0];
+    }
+
+    function ensureTopicExists(topicName) {
+      const clean = (topicName || 'General').trim();
+      const subj = getActiveSubject();
+      if (!subj.topics.includes(clean)) {
+        subj.topics.push(clean);
+      }
+      return clean;
+    }
+
+    function getSubjectQuestions() {
+      return state.questions.filter(q => q.subjectId === state.activeSubjectId);
+    }
+
+    // --- Rendering ---
+    function renderSubjects() {
+      const sel = $('subjectSelect');
+      sel.innerHTML = state.subjects
+        .map(s => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)}</option>`)
+        .join('');
+      sel.value = state.activeSubjectId;
+    }
+
+    function renderTopicDropdowns() {
+      const topics = getActiveSubject().topics;
+      const filterEl = $('quizTopicFilter');
+      const prevFilter = filterEl.value;
+      filterEl.innerHTML = `<option value="ALL">All Topics</option>` +
+        topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
+      if ([...filterEl.options].some(o => o.value === prevFilter)) filterEl.value = prevFilter;
+
+      const formSelect = $('qFormTopic');
+      const prevForm = formSelect.value;
+      formSelect.innerHTML = topics.length
+        ? topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('')
+        : `<option value="General">General</option>`;
+      if ([...formSelect.options].some(o => o.value === prevForm)) formSelect.value = prevForm;
+
+      const genSelect = $('genTopicSelect');
+      const prevGen = genSelect.value;
+      genSelect.innerHTML = topics.length
+        ? topics.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('')
+        : `<option value="General">General</option>`;
+      if ([...genSelect.options].some(o => o.value === prevGen)) genSelect.value = prevGen;
+    }
+
+    function renderStatsBar() {
+      const qs = getSubjectQuestions();
+      const mastered = qs.filter(q => state.mastery[q.id] === 'mastered').length;
+      const acc = state.stats.attempts > 0 ? Math.round((state.stats.correct / state.stats.attempts) * 100) : 0;
+      $('statTotalQ').textContent = qs.length;
+      $('statMastered').textContent = mastered;
+      $('statAccuracy').textContent = `${acc}%`;
+      $('statStreak').textContent = state.stats.streak || 0;
+    }
+
+    function renderQuestionBank() {
+      const query = ($('bankSearchInput').value || '').toLowerCase().trim();
+      const list = getSubjectQuestions().filter(q => {
+        if (!query) return true;
+        return q.question.toLowerCase().includes(query) || q.topic.toLowerCase().includes(query) || (q.paper || '').toLowerCase().includes(query);
+      });
+
+      const container = $('questionBankList');
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">No questions found.</p>`;
         return;
       }
 
-      container.innerHTML = topics.map(topic => {
-        const tQs = qs.filter(q => q.topic === topic);
-        let attempts = 0, correct = 0, seen = 0;
-        tQs.forEach(q => {
-          const m = getMastery(q.id);
-          if (m.status !== 'unseen') seen++;
-          attempts += m.attempts || 0;
-          correct += m.correctCount || 0;
-        });
-        const acc = attempts > 0 ? Math.round((correct / attempts) * 100) : null;
-        const barColor = acc === null ? 'bg-slate-200' : acc >= 75 ? 'bg-emerald-500' : acc >= 50 ? 'bg-amber-400' : 'bg-rose-500';
+      container.innerHTML = list.map(q => {
+        const status = state.mastery[q.id];
+        const badge = status === 'mastered'
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Mastered</span>`
+          : status === 'wrong'
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700">Needs Review</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">New</span>`;
         return `
-          <div class="border border-slate-200 rounded-xl p-4 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p class="text-sm font-semibold text-slate-800">${escapeHtml(topic)}</p>
-                <p class="text-xs text-slate-500">${seen}/${tQs.length} answered • ${attempts} attempt${attempts === 1 ? '' : 's'}</p>
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/40 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">${escapeHtml(q.topic)}</span>
+                <span class="text-[11px] text-slate-500">${escapeHtml(q.paper || '')}</span>
+                ${badge}
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-bold ${acc === null ? 'text-slate-400' : 'text-slate-800'}">${acc === null ? '—' : acc + '%'}</span>
-                <button data-drill-topic="${escapeAttr(topic)}" class="drill-topic-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100">Drill</button>
-                <button data-reset-topic="${escapeAttr(topic)}" class="reset-topic-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50">Reset</button>
-              </div>
+              <p class="text-sm font-medium text-slate-900 leading-snug">${escapeHtml(q.question)}</p>
+              <p class="text-xs text-slate-500">Answer: <strong>${['A','B','C','D'][q.answer]}</strong> — ${escapeHtml(q.options[q.answer] || '')}</p>
             </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full ${barColor} transition-all duration-300" style="width: ${acc ?? 0}%"></div>
-            </div>
+            <button type="button" data-del-id="${escapeAttr(q.id)}" class="delete-q-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 shrink-0 self-start">
+              Delete
+            </button>
           </div>
         `;
       }).join('');
 
-      container.querySelectorAll('.drill-topic-btn').forEach(btn => {
+      container.querySelectorAll('.delete-q-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          quizTopic = btn.dataset.drillTopic;
-          $('quizTopicFilter').value = quizTopic;
-          switchTab('quiz');
+          const id = btn.dataset.delId;
+          state.questions = state.questions.filter(q => q.id !== id);
+          delete state.mastery[id];
+          saveToLocalStorage();
+          renderAll();
           startNewQuizRound();
-        });
-      });
-
-      container.querySelectorAll('.reset-topic-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const t = btn.dataset.resetTopic;
-          openConfirm(`Reset "${t}" Progress`, 'All mastery status for questions in this topic will be set back to unseen.', () => {
-            getSubjectQuestions().filter(q => q.topic === t).forEach(q => delete state.mastery[q.id]);
-            renderAll();
-            startNewQuizRound();
-            scheduleSave();
-            showToast(`Reset progress for ${t}`);
-          });
+          showToast('Question deleted');
         });
       });
     }
 
-    // --- Navigation Helpers ---
-    function switchTab(tabName) {
-      ['quiz', 'manage', 'progress'].forEach(t => {
-        $(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+    function renderTopicBreakdown() {
+      const qs = getSubjectQuestions();
+      const topics = getActiveSubject().topics;
+      const container = $('topicBreakdownList');
+      if (!topics.length) {
+        container.innerHTML = `<p class="text-sm text-slate-500">No topics yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = topics.map(t => {
+        const tQs = qs.filter(q => q.topic === t);
+        const mastered = tQs.filter(q => state.mastery[q.id] === 'mastered').length;
+        const pct = tQs.length ? Math.round((mastered / tQs.length) * 100) : 0;
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span class="font-semibold text-slate-800">${escapeHtml(t)}</span>
+              <span class="text-slate-500">${mastered} / ${tQs.length} mastered (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-600 rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderSubjects();
+      renderTopicDropdowns();
+      renderStatsBar();
+      renderQuestionBank();
+      renderTopicBreakdown();
+    }
+
+    // --- Quiz Logic ---
+    function startNewQuizRound() {
+      const topic = $('quizTopicFilter').value;
+      const mode = $('quizModeSelect').value;
+      let pool = getSubjectQuestions();
+
+      if (topic !== 'ALL') pool = pool.filter(q => q.topic === topic);
+      if (mode === 'wrong') pool = pool.filter(q => state.mastery[q.id] === 'wrong');
+      if (mode === 'shuffle') pool = [...pool].sort(() => Math.random() - 0.5);
+
+      quizQueue = pool;
+      quizIndex = 0;
+      roundCorrect = 0;
+      answeredCurrent = false;
+
+      $('quizSummaryCard').classList.add('hidden');
+      if (quizQueue.length === 0) {
+        $('quizCard').classList.add('hidden');
+        $('quizEmptyCard').classList.remove('hidden');
+        return;
+      }
+      $('quizEmptyCard').classList.add('hidden');
+      $('quizCard').classList.remove('hidden');
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const q = quizQueue[quizIndex];
+      if (!q) return;
+      answeredCurrent = false;
+      $('qTopicBadge').textContent = q.topic;
+      $('qPaperBadge').textContent = q.paper || 'Past Paper';
+      $('qProgressText').textContent = `${quizIndex + 1} / ${quizQueue.length}`;
+      $('qStemText').textContent = q.question;
+      $('feedbackBox').classList.add('hidden');
+
+      const labels = ['A', 'B', 'C', 'D'];
+      $('optionsContainer').innerHTML = q.options.map((opt, idx) => `
+        <button type="button" data-idx="${idx}" class="opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-blue-50/50 hover:border-blue-300 transition">
+          <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${labels[idx]}</span>
+          <span class="text-sm text-slate-800 leading-relaxed">${escapeHtml(opt)}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleAnswer(parseInt(btn.dataset.idx, 10)));
       });
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = `nav-tab px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition ${
-          active ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-600 hover:text-slate-900'
-        }`;
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const q = quizQueue[quizIndex];
+      const isCorrect = selectedIdx === q.answer;
+
+      state.stats.attempts = (state.stats.attempts || 0) + 1;
+      if (isCorrect) {
+        state.stats.correct = (state.stats.correct || 0) + 1;
+        state.stats.streak = (state.stats.streak || 0) + 1;
+        state.stats.bestStreak = Math.max(state.stats.bestStreak || 0, state.stats.streak);
+        state.mastery[q.id] = 'mastered';
+        roundCorrect++;
+      } else {
+        state.stats.streak = 0;
+        state.mastery[q.id] = 'wrong';
+      }
+      saveToLocalStorage();
+      renderStatsBar();
+      renderQuestionBank();
+      renderTopicBreakdown();
+
+      document.querySelectorAll('.opt-btn').forEach(btn => {
+        const idx = parseInt(btn.dataset.idx, 10);
+        btn.disabled = true;
+        if (idx === q.answer) {
+          btn.className = 'opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-900 transition';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-rose-400 bg-rose-50 text-rose-900 transition';
+        } else {
+          btn.className = 'opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 opacity-60 transition';
+        }
       });
+
+      const fb = $('feedbackBox');
+      fb.className = `rounded-2xl border p-4 space-y-3 fade-in ${
+        isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'
+      }`;
+      $('feedbackTitle').textContent = isCorrect ? 'Correct! Nice work.' : `Not quite — Correct answer is ${['A','B','C','D'][q.answer]}.`;
+      $('feedbackTitle').className = `text-sm font-bold ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}`;
+      $('feedbackExplanation').textContent = q.explanation || 'No explanation provided.';
+      if (q.framework && q.framework.trim()) {
+        $('feedbackFrameworkBox').classList.remove('hidden');
+        $('feedbackFramework').textContent = q.framework;
+      } else {
+        $('feedbackFrameworkBox').classList.add('hidden');
+      }
+      $('nextQuestionBtn').textContent = quizIndex + 1 >= quizQueue.length ? 'Finish Round →' : 'Next Question →';
+      fb.classList.remove('hidden');
     }
 
-    function switchSubject(subjId) {
-      state.activeSubjectId = subjId;
-      quizTopic = 'ALL';
-      resetQuestionForm();
-      renderAll();
-      startNewQuizRound();
-      scheduleSave();
-    }
-
-    function setQuizMode(mode) {
-      quizMode = mode;
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        const active = btn.dataset.mode === mode;
-        btn.className = `mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-          active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-        }`;
-      });
-      startNewQuizRound();
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-    function escapeAttr(str) { return escapeHtml(str); }
-
-    // --- Event Listeners ---
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    $('subjectSelect').addEventListener('change', (e) => switchSubject(e.target.value));
-
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => setQuizMode(btn.dataset.mode));
-    });
-
-    $('quizTopicFilter').addEventListener('change', (e) => {
-      quizTopic = e.target.value;
-      startNewQuizRound();
-    });
-
-    $('restartDrillBtn').addEventListener('click', startNewQuizRound);
-    $('summaryRestartBtn').addEventListener('click', startNewQuizRound);
-    $('summaryRetryWrongBtn').addEventListener('click', () => {
-      setQuizMode('wrong');
-    });
-    $('quickReviewBtn').addEventListener('click', () => {
-      switchTab('quiz');
-      setQuizMode('wrong');
-    });
-
-    $('prevQuestionBtn').addEventListener('click', () => {
-      if (currentIndex > 0) {
-        currentIndex--;
+    function nextQuestion() {
+      if (!answeredCurrent) return;
+      if (quizIndex + 1 >= quizQueue.length) {
+        $('quizCard').classList.add('hidden');
+        $('quizSummaryCard').classList.remove('hidden');
+        const pct = Math.round((roundCorrect / quizQueue.length) * 100);
+        $('summaryScoreText').textContent = `You scored ${roundCorrect} out of ${quizQueue.length} (${pct}%).`;
+      } else {
+        quizIndex++;
         renderCurrentQuestion();
       }
-    });
-    $('nextQuestionBtn').addEventListener('click', goNextQuestion);
+    }
 
-    $('toggleFrameworkBtn').addEventListener('click', () => {
-      frameworkOpen = !frameworkOpen;
-      $('frameworkContent').classList.toggle('hidden', !frameworkOpen);
-      $('frameworkChevron').classList.toggle('rotate-180', frameworkOpen);
+    // --- PDF Extraction (PDF.js) ---
+    async function extractTextFromPdfFile(file) {
+      if (!window.pdfjsLib) throw new Error('PDF.js library did not load.');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pages = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const text = content.items.map(item => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
+        if (text) pages.push(`[Page ${p}] ${text}`);
+      }
+      return pages.join('\n\n');
+    }
+
+    // --- Offline Smart Note-to-MCQ Generator ---
+    function generateOfflineMcqsFromNotes(notesText, topic, count) {
+      const cleaned = notesText.replace(/\[Page \d+\]/g, ' ').replace(/\s+/g, ' ').trim();
+      const sentences = cleaned
+        .split(/(?<=[.!?])\s+|;\s+|\n+/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 25 && s.length <= 260);
+
+      const drafts = [];
+      const formulaRegex = /([A-Za-z0-9\u0394\u03b1-\u03c9_]+)\s*=\s*([^.,;\n]{2,55})/;
+      const defRegex = /^([A-Z][A-Za-z0-9\s\-]{2,45}?)\s+(?:is|refers to|means|defined as)\s+(.+)$/i;
+      const allFragments = sentences.slice(0, 40);
+
+      for (let i = 0; i < sentences.length && drafts.length < count; i++) {
+        const s = sentences[i];
+        const formulaMatch = s.match(formulaRegex);
+        const defMatch = s.match(defRegex);
+
+        let stem = '';
+        let correctText = '';
+        let distractorPool = [];
+        let framework = '';
+        let explanation = '';
+
+        if (formulaMatch) {
+          const lhs = formulaMatch[1].trim();
+          const rhs = formulaMatch[2].trim();
+          stem = `In ${topic}, which expression correctly gives ${lhs} according to your notes?`;
+          correctText = `${lhs} = ${rhs}`;
+          distractorPool = [
+            `${lhs} = ${rhs.includes('/') ? rhs.replace('/', ' × ') : rhs + ' / 2'}`,
+            `${lhs} = 1 / (${rhs})`,
+            `Δ${lhs} = ${rhs} × t`
+          ];
+          explanation = `From your notes: ${s}`;
+          framework = `1. Identify target quantity (${lhs}).\n2. Recall formula: ${correctText}.\n3. Check units and reciprocal traps.`;
+        } else if (defMatch) {
+          const term = defMatch[1].trim();
+          const desc = defMatch[2].trim();
+          stem = `Which statement best describes "${term}" in ${topic}?`;
+          correctText = desc.slice(0, 120);
+          distractorPool = [
+            'The reciprocal of the quantity measured at constant temperature.',
+            'A scalar quantity independent of both mass and time.',
+            'The rate of energy transfer per unit cross-sectional area only.'
+          ];
+          explanation = `From your notes: ${s}`;
+          framework = `1. Recall the HKDSE definition of ${term}.\n2. Eliminate choices that swap units or directions.`;
+        } else {
+          const words = s.split(/\s+/);
+          if (words.length < 6) continue;
+          const cut = Math.min(words.length - 2, Math.max(3, Math.floor(words.length * 0.55)));
+          const keyPart = words.slice(cut).join(' ');
+          stem = `Complete the HKDSE revision statement for ${topic}: "${words.slice(0, cut).join(' ')} ___"`;
+          correctText = keyPart.slice(0, 120);
+          distractorPool = [
+            'remains constant regardless of boundary conditions',
+            'decreases linearly with increasing system mass',
+            'is zero for all non-conservative processes'
+          ];
+          explanation = `Directly derived from your note: ${s}`;
+          framework = `1. Read the stem carefully.\n2. Match the note's key conclusion (${correctText}).`;
+        }
+
+        const distractors = allFragments.filter((_, idx) => idx !== i).map(x => x.slice(0, 110));
+        while (distractorPool.length < 3 && distractors.length > 0) {
+          const cand = distractors.shift();
+          if (cand && cand !== correctText && !distractorPool.includes(cand)) distractorPool.push(cand);
+        }
+
+        const indexed = [correctText, ...distractorPool.slice(0, 3)].map((opt, idx) => ({ opt, isCorrect: idx === 0 }));
+        indexed.sort(() => Math.random() - 0.5);
+
+        drafts.push({
+          id: 'draft_' + Date.now() + '_' + drafts.length,
+          selected: true,
+          topic,
+          paper: 'Notes • Offline Draft',
+          question: stem,
+          options: indexed.map(x => x.opt),
+          answer: indexed.findIndex(x => x.isCorrect),
+          explanation,
+          framework
+        });
+      }
+      return drafts;
+    }
+
+    // --- Optional AI Generator (User-supplied Gemini API key) ---
+    async function generateGeminiMcqsFromNotes(apiKey, subjectName, topic, notesText, count) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const systemInstruction = 'You are an HKDSE exam tutor. Generate accurate HKDSE-style MCQs strictly from the provided notes. Return ONLY a JSON array of objects with keys: topic, paper, question, options (array of 4 strings), answer (0-3 integer), explanation, framework.';
+      const prompt = `Subject: ${subjectName}\nTopic: ${topic}\nCreate ${count} HKDSE-style MCQs from these notes:\n\n${notesText.slice(0, 12000)}`;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+
+      if (!res.ok) throw new Error(`Gemini API error (${res.status})`);
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const parsed = JSON.parse(rawText);
+      if (!Array.isArray(parsed)) return [];
+
+      return parsed.slice(0, count).map((item, idx) => ({
+        id: 'draft_' + Date.now() + '_' + idx,
+        selected: true,
+        topic: (item.topic || topic).trim(),
+        paper: (item.paper || 'Notes • AI Draft').trim(),
+        question: String(item.question || '').trim(),
+        options: Array.isArray(item.options) && item.options.length === 4 ? item.options.map(String) : ['Option A', 'Option B', 'Option C', 'Option D'],
+        answer: parseAnswerIndex(item.answer),
+        explanation: String(item.explanation || '').trim(),
+        framework: String(item.framework || '').trim()
+      }));
+    }
+
+    function renderDraftQueue() {
+      const section = $('draftQueueSection');
+      const container = $('draftListContainer');
+      $('draftCountBadge').textContent = draftQuestions.length;
+
+      if (draftQuestions.length === 0) {
+        section.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      section.classList.remove('hidden');
+
+      container.innerHTML = draftQuestions.map((d, i) => `
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3" data-draft-idx="${i}">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+              <input type="checkbox" class="draft-select rounded border-slate-300" ${d.selected ? 'checked' : ''} />
+              Draft #${i + 1}
+            </label>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Answer:</span>
+              <select class="draft-answer text-xs bg-white border border-slate-200 rounded-lg px-2 py-1">
+                <option value="0" ${d.answer === 0 ? 'selected' : ''}>A</option>
+                <option value="1" ${d.answer === 1 ? 'selected' : ''}>B</option>
+                <option value="2" ${d.answer === 2 ? 'selected' : ''}>C</option>
+                <option value="3" ${d.answer === 3 ? 'selected' : ''}>D</option>
+              </select>
+            </div>
+          </div>
+          <textarea class="draft-question w-full text-sm bg-white border border-slate-200 rounded-lg p-2.5" rows="2">${escapeHtml(d.question)}</textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${d.options.map((opt, oi) => `
+              <input type="text" data-opt="${oi}" class="draft-opt text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-2" value="${escapeAttr(opt)}" />
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" class="draft-explanation text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-2" placeholder="Explanation" value="${escapeAttr(d.explanation)}" />
+            <input type="text" class="draft-framework text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-2" placeholder="Answering framework" value="${escapeAttr(d.framework)}" />
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-draft-idx]').forEach(card => {
+        const idx = parseInt(card.dataset.draftIdx, 10);
+        const syncDraft = () => {
+          draftQuestions[idx].selected = card.querySelector('.draft-select').checked;
+          draftQuestions[idx].answer = parseInt(card.querySelector('.draft-answer').value, 10);
+          draftQuestions[idx].question = card.querySelector('.draft-question').value.trim();
+          draftQuestions[idx].options = [...card.querySelectorAll('.draft-opt')].map(el => el.value.trim());
+          draftQuestions[idx].explanation = card.querySelector('.draft-explanation').value.trim();
+          draftQuestions[idx].framework = card.querySelector('.draft-framework').value.trim();
+        };
+        card.querySelectorAll('input, select, textarea').forEach(el => {
+          el.addEventListener('input', syncDraft);
+          el.addEventListener('change', syncDraft);
+        });
+      });
+    }
+
+    // --- Event Listeners ---
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+        });
+        btn.className = 'tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition';
+        ['quiz', 'manage', 'stats'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== target));
+      });
     });
 
-    $('emptySwitchAllBtn').addEventListener('click', () => {
-      quizTopic = 'ALL';
-      $('quizTopicFilter').value = 'ALL';
-      setQuizMode('all');
+    $('subjectSelect').addEventListener('change', (e) => {
+      state.activeSubjectId = e.target.value;
+      saveToLocalStorage();
+      renderAll();
+      startNewQuizRound();
     });
-    $('emptyGoUploadBtn').addEventListener('click', () => switchTab('manage'));
 
-    // Single Question Form Submit
-    $('questionForm').addEventListener('submit', (e) => {
+    $('quizTopicFilter').addEventListener('change', startNewQuizRound);
+    $('quizModeSelect').addEventListener('change', startNewQuizRound);
+    $('restartRoundBtn').addEventListener('click', startNewQuizRound);
+    $('nextQuestionBtn').addEventListener('click', nextQuestion);
+    $('newRoundBtn').addEventListener('click', startNewQuizRound);
+    $('retryWrongBtn').addEventListener('click', () => {
+      $('quizModeSelect').value = 'wrong';
+      startNewQuizRound();
+    });
+    $('bankSearchInput').addEventListener('input', renderQuestionBank);
+
+    $('resetProgressBtn').addEventListener('click', () => {
+      getSubjectQuestions().forEach(q => delete state.mastery[q.id]);
+      state.stats = { attempts: 0, correct: 0, streak: 0, bestStreak: 0 };
+      saveToLocalStorage();
+      renderAll();
+      startNewQuizRound();
+      showToast('Subject progress reset');
+    });
+
+    // Keyboard shortcuts for quiz
+    document.addEventListener('keydown', (e) => {
+      const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (inInput || $('tab-quiz').classList.contains('hidden')) return;
+      const key = e.key.toUpperCase();
+      if (!answeredCurrent) {
+        if (['A', '1'].includes(key)) handleAnswer(0);
+        if (['B', '2'].includes(key)) handleAnswer(1);
+        if (['C', '3'].includes(key)) handleAnswer(2);
+        if (['D', '4'].includes(key)) handleAnswer(3);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    // Add single question
+    $('addQuestionForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const editId = $('editQuestionId').value;
-      const payload = {
+      const topic = ensureTopicExists($('qFormTopic').value || 'General');
+      state.questions.push({
+        id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         subjectId: state.activeSubjectId,
-        topic: $('qFormTopic').value || 'General',
-        paper: $('qFormPaper').value.trim(),
-        question: $('qFormText').value.trim(),
+        topic,
+        paper: $('qFormPaper').value.trim() || 'Custom',
+        question: $('qFormStem').value.trim(),
         options: [
-          $('qFormA').value.trim(),
-          $('qFormB').value.trim(),
-          $('qFormC').value.trim(),
-          $('qFormD').value.trim()
+          $('qFormOptA').value.trim(),
+          $('qFormOptB').value.trim(),
+          $('qFormOptC').value.trim(),
+          $('qFormOptD').value.trim()
         ],
         answer: parseInt($('qFormAnswer').value, 10),
         explanation: $('qFormExplanation').value.trim(),
         framework: $('qFormFramework').value.trim()
-      };
-
-      if (editId) {
-        const idx = state.questions.findIndex(q => q.id === editId);
-        if (idx !== -1) state.questions[idx] = { ...state.questions[idx], ...payload };
-        showToast('Question updated!');
-      } else {
-        state.questions.push({ id: 'q_' + Date.now(), ...payload });
-        showToast('Question added!');
-      }
-      resetQuestionForm();
+      });
+      e.target.reset();
+      saveToLocalStorage();
       renderAll();
       startNewQuizRound();
-      scheduleSave();
+      showToast('Question added!');
     });
 
-    $('cancelEditBtn').addEventListener('click', resetQuestionForm);
+    // Modal for Add Subject / Topic
+    function openModal(mode, title, placeholder) {
+      modalMode = mode;
+      $('modalTitle').textContent = title;
+      $('modalInput').value = '';
+      $('modalInput').placeholder = placeholder;
+      $('simpleModal').classList.remove('hidden');
+      $('modalInput').focus();
+    }
+    $('openAddSubjectBtn').addEventListener('click', () => openModal('subject', 'Add New Subject', 'e.g., Economics, Biology...'));
+    $('openAddTopicBtn').addEventListener('click', () => openModal('topic', 'Add New Topic', 'e.g., Optics, Electrostatics...'));
+    $('modalCancelBtn').addEventListener('click', () => $('simpleModal').classList.add('hidden'));
+    $('modalConfirmBtn').addEventListener('click', () => {
+      const val = $('modalInput').value.trim();
+      if (!val) return;
+      if (modalMode === 'subject') {
+        const id = val.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString(36);
+        state.subjects.push({ id, name: val, topics: ['General'] });
+        state.activeSubjectId = id;
+        showToast(`Added subject: ${val}`);
+      } else if (modalMode === 'topic') {
+        ensureTopicExists(val);
+        showToast(`Added topic: ${val}`);
+      }
+      $('simpleModal').classList.add('hidden');
+      saveToLocalStorage();
+      renderAll();
+      startNewQuizRound();
+    });
 
-    // Search & filter in Question Bank
-    $('bankSearchInput').addEventListener('input', renderBankList);
-    $('bankTopicFilter').addEventListener('change', renderBankList);
+    // Export / Import Backup
+    $('exportBackupBtn').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        subjects: state.subjects,
+        questions: state.questions,
+        mastery: state.mastery,
+        stats: state.stats,
+        activeSubjectId: state.activeSubjectId
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hkdse_revision_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    });
 
-    // Bulk File Upload
-    $('bulkFileInput').addEventListener('change', (e) => {
+    $('importBackupInput').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const text = String(reader.result || '');
-          if (file.name.toLowerCase().endsWith('.csv')) {
-            importQuestionArray(parseCSV(text));
-          } else {
-            const parsed = JSON.parse(text);
-            importQuestionArray(Array.isArray(parsed) ? parsed : [parsed]);
+          const data = JSON.parse(String(reader.result || ''));
+          if (!Array.isArray(data.questions) || !Array.isArray(data.subjects)) {
+            return showToast('Invalid backup file.', true);
           }
-        } catch (err) {
-          showToast('Invalid file format. Use valid JSON or CSV.', true);
+          applyStatePayload(data);
+          saveToLocalStorage();
+          renderAll();
+          startNewQuizRound();
+          showToast('Backup restored!');
+        } catch {
+          showToast('Could not parse backup JSON.', true);
         }
         e.target.value = '';
       };
       reader.readAsText(file);
     });
 
-    $('importPasteBtn').addEventListener('click', () => {
-      const raw = $('bulkPasteInput').value.trim();
-      if (!raw) return showToast('Please paste JSON data first.', true);
+    // Gemini API Key localStorage controls
+    const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+    if (savedKey) $('geminiApiKeyInput').value = savedKey;
+    $('saveGeminiKeyBtn').addEventListener('click', () => {
+      const k = $('geminiApiKeyInput').value.trim();
+      if (!k) return showToast('Enter a Gemini API key first.', true);
+      localStorage.setItem(GEMINI_KEY_STORAGE, k);
+      showToast('Gemini API key saved locally');
+    });
+    $('clearGeminiKeyBtn').addEventListener('click', () => {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      $('geminiApiKeyInput').value = '';
+      showToast('Gemini API key cleared');
+    });
+
+    // PDF Upload Handler
+    $('pdfFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      $('pdfStatusText').textContent = `Extracting ${file.name}...`;
       try {
-        const parsed = JSON.parse(raw);
-        importQuestionArray(Array.isArray(parsed) ? parsed : [parsed]);
-        $('bulkPasteInput').value = '';
-      } catch {
-        showToast('Invalid JSON format. Check brackets and quotes.', true);
-      }
-    });
-
-    $('downloadTemplateBtn').addEventListener('click', () => {
-      const template = [
-        {
-          topic: 'Force & Motion',
-          paper: '2023 P1 Q8',
-          question: 'Sample HKDSE Physics MCQ stem here...',
-          options: ['Option A text', 'Option B text', 'Option C text', 'Option D text'],
-          answer: 'B',
-          explanation: 'Short explanation of why B is correct.',
-          framework: '1. State formula\n2. Substitute values\n3. Highlight common trap'
+        const extracted = await extractTextFromPdfFile(file);
+        if (!extracted.trim()) {
+          $('pdfStatusText').textContent = 'No text layer found (likely scanned PDF)';
+          showToast('No extractable text found. Try pasting notes manually.', true);
+        } else {
+          const current = $('notesSourceTextarea').value.trim();
+          $('notesSourceTextarea').value = current ? `${current}\n\n${extracted}` : extracted;
+          $('pdfStatusText').textContent = `Extracted from ${file.name}`;
+          showToast('PDF text extracted into notes box');
         }
-      ];
-      const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'hkdse_mcq_template.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    // Modals: Add Subject
-    $('openAddSubjectBtn').addEventListener('click', () => {
-      $('addSubjectModal').classList.remove('hidden');
-      $('addSubjectModal').classList.add('flex');
-      $('newSubjectName').focus();
-    });
-    $('cancelSubjectModal').addEventListener('click', () => {
-      $('addSubjectModal').classList.add('hidden');
-      $('addSubjectModal').classList.remove('flex');
-    });
-    $('confirmAddSubject').addEventListener('click', () => {
-      const name = $('newSubjectName').value.trim();
-      if (!name) return showToast('Enter a subject name.', true);
-      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString(36).slice(-3);
-      const topicsRaw = $('newSubjectTopics').value.trim();
-      const topics = topicsRaw ? topicsRaw.split(',').map(t => t.trim()).filter(Boolean) : ['General'];
-      state.subjects.push({ id, name, topics });
-      $('newSubjectName').value = '';
-      $('newSubjectTopics').value = '';
-      $('addSubjectModal').classList.add('hidden');
-      $('addSubjectModal').classList.remove('flex');
-      switchSubject(id);
-      showToast(`Added subject: ${name}`);
-    });
-
-    // Modals: Add Topic
-    function openTopicModal() {
-      $('addTopicModal').classList.remove('hidden');
-      $('addTopicModal').classList.add('flex');
-      $('newTopicName').focus();
-    }
-    $('openAddTopicBtn').addEventListener('click', openTopicModal);
-    $('inlineAddTopicBtn').addEventListener('click', openTopicModal);
-    $('cancelTopicModal').addEventListener('click', () => {
-      $('addTopicModal').classList.add('hidden');
-      $('addTopicModal').classList.remove('flex');
-    });
-    $('confirmAddTopic').addEventListener('click', () => {
-      const name = $('newTopicName').value.trim();
-      if (!name) return showToast('Enter a topic name.', true);
-      ensureTopicExists(name);
-      $('newTopicName').value = '';
-      $('addTopicModal').classList.add('hidden');
-      $('addTopicModal').classList.remove('flex');
-      renderTopicDropdowns();
-      renderProgressBreakdown();
-      $('qFormTopic').value = name;
-      scheduleSave();
-      showToast(`Added topic: ${name}`);
-    });
-
-    // Reset Subject Progress
-    $('resetSubjectProgressBtn').addEventListener('click', () => {
-      const subj = getActiveSubject();
-      openConfirm(`Reset ${subj.name} Progress`, 'This clears all mastered/wrong history for this subject so you can re-do past papers fresh.', () => {
-        getSubjectQuestions().forEach(q => delete state.mastery[q.id]);
-        state.stats.currentStreak = 0;
-        renderAll();
-        startNewQuizRound();
-        scheduleSave();
-        showToast(`Progress reset for ${subj.name}`);
-      });
-    });
-
-    // Confirm Modal Buttons
-    $('confirmCancelBtn').addEventListener('click', closeConfirm);
-    $('confirmOkBtn').addEventListener('click', () => {
-      const cb = confirmCallback;
-      closeConfirm();
-      if (cb) cb();
-    });
-
-    // Keyboard Shortcuts (only when not typing in an input)
-    document.addEventListener('keydown', (e) => {
-      const tag = (e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if ($('tab-quiz').classList.contains('hidden')) return;
-      if ($('quizCard').classList.contains('hidden')) return;
-
-      const key = e.key.toLowerCase();
-      if (!currentAnswered) {
-        if (key === 'a' || key === '1') handleAnswer(0);
-        else if (key === 'b' || key === '2') handleAnswer(1);
-        else if (key === 'c' || key === '3') handleAnswer(2);
-        else if (key === 'd' || key === '4') handleAnswer(3);
-      } else if (key === 'enter' || key === ' ') {
-        e.preventDefault();
-        goNextQuestion();
+      } catch {
+        $('pdfStatusText').textContent = 'PDF extraction failed';
+        showToast('Could not read PDF file.', true);
       }
+      e.target.value = '';
+    });
+
+    // Generate MCQs from Notes
+    $('generateDraftsBtn').addEventListener('click', async () => {
+      const notes = $('notesSourceTextarea').value.trim();
+      if (!notes) return showToast('Paste notes or upload a PDF first.', true);
+      const topic = ensureTopicExists($('genTopicSelect').value || 'General');
+      const mode = $('genModeSelect').value;
+      const count = Math.min(12, Math.max(1, parseInt($('genCountInput').value, 10) || 5));
+
+      const btn = $('generateDraftsBtn');
+      btn.disabled = true;
+      btn.textContent = mode === 'gemini' ? 'Generating with Gemini...' : 'Generating Drafts...';
+
+      try {
+        let generated = [];
+        if (mode === 'gemini') {
+          const key = ($('geminiApiKeyInput').value || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+          if (!key) {
+            showToast('Enter a Gemini API key or switch to Offline Smart Generator.', true);
+          } else {
+            generated = await generateGeminiMcqsFromNotes(key, getActiveSubject().name, topic, notes, count);
+          }
+        } else {
+          generated = generateOfflineMcqsFromNotes(notes, topic, count);
+        }
+
+        if (!generated.length) {
+          showToast('Could not form MCQs from those notes. Add longer sentences or formulas.', true);
+        } else {
+          draftQuestions = generated;
+          renderTopicDropdowns();
+          renderDraftQueue();
+          showToast(`Generated ${generated.length} draft MCQ(s)`);
+        }
+      } catch (err) {
+        showToast(err.message || 'Generation failed.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate Draft MCQs';
+      }
+    });
+
+    $('selectAllDraftsBtn').addEventListener('click', () => {
+      const allSelected = draftQuestions.every(d => d.selected);
+      draftQuestions.forEach(d => d.selected = !allSelected);
+      renderDraftQueue();
+    });
+    $('clearDraftsBtn').addEventListener('click', () => {
+      draftQuestions = [];
+      renderDraftQueue();
+      showToast('Drafts discarded');
+    });
+    $('saveSelectedDraftsBtn').addEventListener('click', () => {
+      const selected = draftQuestions.filter(d => d.selected && d.question.trim());
+      if (!selected.length) return showToast('Select at least one draft to save.', true);
+      selected.forEach(d => {
+        const topic = ensureTopicExists(d.topic || $('genTopicSelect').value || 'General');
+        state.questions.push({
+          id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          subjectId: state.activeSubjectId,
+          topic,
+          paper: d.paper || 'Notes Draft',
+          question: d.question.trim(),
+          options: d.options.length === 4 ? d.options : ['A', 'B', 'C', 'D'],
+          answer: parseAnswerIndex(d.answer),
+          explanation: (d.explanation || '').trim(),
+          framework: (d.framework || '').trim()
+        });
+      });
+      draftQuestions = [];
+      renderDraftQueue();
+      saveToLocalStorage();
+      renderAll();
+      startNewQuizRound();
+      showToast(`Saved ${selected.length} MCQ(s) to ${getActiveSubject().name}`);
     });
 
     // --- Boot ---
+    if (loadFromLocalStorage()) {
+      setSyncStatus('local-saved');
+    } else {
+      setSyncStatus('local');
+    }
     renderAll();
     startNewQuizRound();
-    initCloudStorage();
   </script>
 </body>
 </html>
