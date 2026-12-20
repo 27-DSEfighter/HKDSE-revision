@@ -1160,19 +1160,21 @@
             .trim()
         : '';
       if (rawDiag && rawDiag.toLowerCase().includes('<svg')) {
-        diagEl.innerHTML = rawDiag;
-        const svg = diagEl.querySelector('svg');
-        if (svg && svg.children.length > 0) {
-          const vb = (svg.getAttribute('viewBox') || '').trim().split(/\s+/).map(Number);
-          if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
-            const targetW = Math.min(360, vb[2]);
-            const targetH = Math.round((targetW * vb[3]) / vb[2]);
-            svg.setAttribute('width', String(targetW));
-            svg.setAttribute('height', String(targetH));
-          }
-          svg.style.display = 'block';
-          svg.style.margin = '0 auto';
-          svg.style.maxWidth = '100%';
+        // Ensure xmlns is present for standalone SVG image rendering
+        let svgStr = rawDiag;
+        if (!/xmlns=/i.test(svgStr)) {
+          svgStr = svgStr.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+        // Check that it actually contains drawing elements
+        const parser = new DOMParser();
+        const docSvg = parser.parseFromString(svgStr, 'image/svg+xml');
+        const svgNode = docSvg.querySelector('svg');
+        if (svgNode && svgNode.children.length > 0 && !docSvg.querySelector('parsererror')) {
+          const vb = (svgNode.getAttribute('viewBox') || '').trim().split(/\s+/).map(Number);
+          const wAttr = (vb.length === 4 && vb[2] > 0) ? ` width="${Math.min(400, vb[2])}"` : '';
+          const hAttr = (vb.length === 4 && vb[2] > 0 && vb[3] > 0) ? ` height="${Math.round((Math.min(400, vb[2]) * vb[3]) / vb[2])}"` : '';
+          const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+          diagEl.innerHTML = `<img src="${dataUrl}" alt="Question diagram"${wAttr}${hAttr} style="display:block;margin:0 auto;max-width:100%;height:auto;" />`;
         } else {
           diagEl.innerHTML = `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Diagram data is empty or corrupted. Please re-import the latest JSON file.</p>`;
         }
