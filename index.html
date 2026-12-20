@@ -624,6 +624,15 @@
     let fbUserId = null;
     let fbReady = false;
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function showToast(msg, isError = false) {
       const el = $('toast');
       el.textContent = msg;
@@ -945,6 +954,313 @@
       return copy;
     }
 
+    // --- Question Bank & Progress Rendering ---
+    function renderQuestionBank() {
+      const container = $('questionBankList');
+      if (!container) return;
+      const query = ($('bankSearchInput')?.value || '').trim().toLowerCase();
+      let list = getSubjectQuestions();
+      if (query) {
+        list = list.filter(q =>
+          String(q.question || '').toLowerCase().includes(query) ||
+          String(q.topic || '').toLowerCase().includes(query) ||
+          String(q.paper || '').toLowerCase().includes(query)
+        );
+      }
+
+      if (!list.length) {
+        container.innerHTML = `<p class="text-xs sm:text-sm text-slate-400 text-center py-6">No questions found.</p>`;
+        return;
+      }
+
+      const labels = ['A', 'B', 'C', 'D'];
+      container.innerHTML = list.map(q => {
+        const m = state.mastery[q.id];
+        const statusBadge = m?.mastered
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Mastered</span>`
+          : (m?.wrong > 0
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Needs Review</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">New</span>`);
+        const hasDiagram = typeof q.diagram === 'string' && q.diagram.toLowerCase().includes('<svg');
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700">${escapeHtml(q.topic || 'General')}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white border border-slate-200 text-slate-600">${escapeHtml(q.paper || 'Practice')}</span>
+                ${hasDiagram ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Diagram</span>` : ''}
+                ${statusBadge}
+              </div>
+              <button type="button" data-del-id="${escapeHtml(q.id)}" class="del-q-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition">Delete</button>
+            </div>
+            <p class="text-xs sm:text-sm font-medium text-slate-800 whitespace-pre-line">${escapeHtml(String(q.question || '').replace(/\\n/g, '\n'))}</p>
+            <p class="text-[11px] text-slate-500">Answer: <strong class="text-slate-700">${labels[q.answer] || '?'}</strong> — ${escapeHtml(q.options?.[q.answer] || '')}</p>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.del-q-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-id');
+          state.questions = state.questions.filter(q => q.id !== id);
+          delete state.mastery[id];
+          saveToLocalStorage();
+          renderAll();
+          showToast('Question deleted.');
+        });
+      });
+    }
+
+    function renderProgressCharts() {
+      const subj = getActiveSubject();
+      if (!subj) return;
+      const qs = getSubjectQuestions();
+
+      // 1. Round Accuracy Trend SVG
+      const accContainer = $('accuracyChartContainer');
+      const rounds = (state.history || []).filter(h => h.subjectId === state.activeSubjectId).slice(-12);
+      if (accContainer) {
+        if (!rounds.length) {
+          accContainer.innerHTML = `<p class="text-xs text-slate-400">Complete a quiz round to see your trend chart.</p>`;
+        } else {
+          const w = 380, h = 150, pad = 24;
+          const stepX = rounds.length > 1 ? (w - pad * 2) / (rounds.length - 1) : 0;
+          const pts = rounds.map((r, i) => {
+            const x = rounds.length > 1 ? pad + i * stepX : w / 2;
+            const y = h - pad - ((r.accuracy || 0) / 100) * (h - pad * 2);
+            return { x, y, acc: r.accuracy || 0 };
+          });
+          const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+          accContainer.innerHTML = `
+            <svg viewBox="0 0 ${w} ${h}" class="w-full h-full">
+              <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#E2E8F0" stroke-dasharray="3 3" />
+              <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="#E2E8F0" stroke-dasharray="3 3" />
+              <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#CBD5E1" />
+              <text x="${pad - 4}" y="${pad + 3}" text-anchor="end" font-size="9" fill="#94A3B8">100%</text>
+              <text x="${pad - 4}" y="${h / 2 + 3}" text-anchor="end" font-size="9" fill="#94A3B8">50%</text>
+              <text x="${pad - 4}" y="${h - pad + 3}" text-anchor="end" font-size="9" fill="#94A3B8">0%</text>
+              ${pts.length > 1 ? `<polyline fill="none" stroke="#2563EB" stroke-width="2.5" points="${poly}" />` : ''}
+              ${pts.map((p, i) => `
+                <circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563EB" />
+                <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9" font-weight="600" fill="#1E293B">${p.acc}%</text>
+                <text x="${p.x}" y="${h - 8}" text-anchor="middle" font-size="8" fill="#64748B">R${i + 1}</text>
+              `).join('')}
+            </svg>
+          `;
+        }
+      }
+
+      // 2. Topic Bar Chart & Breakdown
+      const barContainer = $('topicBarChartContainer');
+      const breakdownEl = $('topicBreakdownList');
+      const topics = subj.topics || [];
+      const topicStats = topics.map(t => {
+        const tQs = qs.filter(q => q.topic === t);
+        const mastered = tQs.filter(q => state.mastery[q.id]?.mastered).length;
+        const pct = tQs.length ? Math.round((mastered / tQs.length) * 100) : 0;
+        return { topic: t, total: tQs.length, mastered, pct };
+      });
+
+      if (barContainer) {
+        if (!topicStats.length) {
+          barContainer.innerHTML = `<p class="text-xs text-slate-400">No topics yet.</p>`;
+        } else {
+          barContainer.innerHTML = topicStats.map(s => `
+            <div class="flex flex-col items-center gap-1 min-w-[52px] h-full justify-end">
+              <span class="text-[10px] font-bold text-slate-600">${s.pct}%</span>
+              <div class="w-8 bg-slate-200/80 rounded-t-lg h-28 flex items-end overflow-hidden">
+                <div class="w-full bg-blue-600 rounded-t-lg transition-all" style="height: ${s.pct}%"></div>
+              </div>
+              <span class="text-[9px] text-slate-500 text-center truncate w-16" title="${escapeHtml(s.topic)}">${escapeHtml(s.topic)}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      if (breakdownEl) {
+        breakdownEl.innerHTML = topicStats.map(s => `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">${escapeHtml(s.topic)}</span>
+              <span class="text-slate-500">${s.mastered} / ${s.total} mastered (${s.pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${s.pct}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 3. Recent Completed Rounds
+      const historyEl = $('roundHistoryList');
+      if (historyEl) {
+        const recent = [...rounds].reverse();
+        if (!recent.length) {
+          historyEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">No completed rounds yet.</p>`;
+        } else {
+          historyEl.innerHTML = recent.map(r => {
+            const dt = new Date(r.completedAt || Date.now()).toLocaleString();
+            const tNote = r.avgTimeSec != null ? ` • ${r.avgTimeSec.toFixed(1)}s/Q` : '';
+            return `
+              <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                <div>
+                  <span class="font-semibold text-slate-800">${escapeHtml(r.topic === 'ALL' ? 'All Topics' : r.topic)}</span>
+                  <span class="text-slate-400 ml-2">${dt}</span>
+                </div>
+                <div class="font-bold ${r.accuracy >= 70 ? 'text-emerald-600' : 'text-blue-600'}">
+                  ${r.correct}/${r.total} (${r.accuracy}%)${tNote}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    // --- Import / Export Logic (.json & .md) ---
+    function parseMarkdownQuestions(text) {
+      const blocks = text.split(/\n(?=###\s+|\*\*Q\d+|Q\d+[\.\):]\s+)/i).map(b => b.trim()).filter(Boolean);
+      const parsed = [];
+      blocks.forEach((block, i) => {
+        const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+        if (lines.length < 5) return;
+        const optLines = [];
+        let stem = [];
+        let answerIdx = 0;
+        let explanation = '';
+        let framework = '';
+        let topic = 'Imported';
+        let paper = 'Markdown Import';
+
+        lines.forEach(line => {
+          const optMatch = line.match(/^[-*]?\s*([A-D])[\.\)]\s+(.+)$/);
+          const ansMatch = line.match(/^(?:\*\*)?(?:Answer|Ans)(?:\*\*)?:\s*([A-D])/i);
+          const expMatch = line.match(/^(?:\*\*)?Explanation(?:\*\*)?:\s*(.+)$/i);
+          const fwMatch = line.match(/^(?:\*\*)?Framework(?:\*\*)?:\s*(.+)$/i);
+          const topicMatch = line.match(/^(?:\*\*)?Topic(?:\*\*)?:\s*(.+)$/i);
+          const paperMatch = line.match(/^(?:\*\*)?Paper(?:\*\*)?:\s*(.+)$/i);
+
+          if (optMatch) optLines.push(optMatch[2].trim());
+          else if (ansMatch) answerIdx = 'ABCD'.indexOf(ansMatch[1].toUpperCase());
+          else if (expMatch) explanation = expMatch[1].trim();
+          else if (fwMatch) framework = fwMatch[1].trim();
+          else if (topicMatch) topic = topicMatch[1].trim();
+          else if (paperMatch) paper = paperMatch[1].trim();
+          else stem.push(line.replace(/^#+\s*/, ''));
+        });
+
+        if (optLines.length === 4 && stem.length) {
+          parsed.push({
+            id: `md_${Date.now()}_${i}`,
+            subjectId: state.activeSubjectId,
+            topic: ensureTopicExists(topic),
+            paper,
+            question: stem.join('\n'),
+            options: optLines,
+            answer: answerIdx >= 0 ? answerIdx : 0,
+            explanation,
+            framework
+          });
+        }
+      });
+      return parsed;
+    }
+
+    function handleImportFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = String(e.target?.result || '').trim();
+        if (!content) return showToast('File is empty.', true);
+
+        try {
+          if (file.name.toLowerCase().endsWith('.md') && !content.startsWith('{')) {
+            const importedQs = parseMarkdownQuestions(content);
+            if (!importedQs.length) return showToast('No valid MCQs found in Markdown file.', true);
+            const existingIds = new Set(state.questions.map(q => q.id));
+            let added = 0;
+            importedQs.forEach(q => {
+              if (!existingIds.has(q.id)) {
+                state.questions.push(q);
+                added++;
+              }
+            });
+            saveToLocalStorage();
+            renderAll();
+            showToast(`Imported ${added} question(s) from Markdown!`);
+            return;
+          }
+
+          const data = JSON.parse(content);
+          let addedSubjects = 0;
+          let addedQ = 0;
+          let updatedQ = 0;
+
+          if (Array.isArray(data.subjects)) {
+            data.subjects.forEach(inSubj => {
+              if (!inSubj || !inSubj.id) return;
+              const existing = state.subjects.find(s => s.id === inSubj.id);
+              if (existing) {
+                if (Array.isArray(inSubj.topics)) {
+                  inSubj.topics.forEach(t => {
+                    if (!existing.topics.includes(t)) existing.topics.push(t);
+                  });
+                }
+              } else {
+                state.subjects.push({
+                  id: inSubj.id,
+                  name: inSubj.name || inSubj.id,
+                  topics: Array.isArray(inSubj.topics) ? [...inSubj.topics] : []
+                });
+                addedSubjects++;
+              }
+            });
+          }
+
+          const incomingQs = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+          if (!incomingQs.length) return showToast('No questions found in JSON file.', true);
+
+          incomingQs.forEach(q => {
+            if (!q || !q.question || !Array.isArray(q.options)) return;
+            const subjId = q.subjectId || state.activeSubjectId;
+            const subj = state.subjects.find(s => s.id === subjId);
+            const topic = (q.topic || 'General').trim();
+            if (subj && !subj.topics.includes(topic)) subj.topics.push(topic);
+
+            const qId = q.id || `imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            const idx = state.questions.findIndex(ex => ex.id === qId);
+            const cleanQ = {
+              id: qId,
+              subjectId: subjId,
+              topic,
+              paper: q.paper || 'Imported',
+              question: q.question,
+              diagram: q.diagram || '',
+              options: q.options,
+              answer: typeof q.answer === 'number' ? q.answer : 0,
+              explanation: q.explanation || '',
+              framework: q.framework || ''
+            };
+            if (idx >= 0) {
+              state.questions[idx] = cleanQ;
+              updatedQ++;
+            } else {
+              state.questions.push(cleanQ);
+              addedQ++;
+            }
+          });
+
+          saveToLocalStorage();
+          renderAll();
+          showToast(`Imported: ${addedQ} added, ${updatedQ} updated${addedSubjects ? `, ${addedSubjects} new subject(s)` : ''}.`);
+        } catch (err) {
+          console.error('Import error:', err);
+          showToast('Invalid JSON or Markdown file.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
     // --- Rendering ---
     function renderAll() {
       const subj = getActiveSubject();
@@ -952,15 +1268,15 @@
 
       // Subject switcher
       $('subjectSelect').innerHTML = state.subjects.map(s =>
-        `<option value="${s.id}" ${s.id === state.activeSubjectId ? 'selected' : ''}>${s.name}</option>`
+        `<option value="${s.id}" ${s.id === state.activeSubjectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
       ).join('');
 
       // Topic selects
       const currentTopic = $('quizTopicFilter').value || 'ALL';
       $('quizTopicFilter').innerHTML = `<option value="ALL">All Topics</option>` +
-        subj.topics.map(t => `<option value="${t}" ${t === currentTopic ? 'selected' : ''}>${t}</option>`).join('');
+        subj.topics.map(t => `<option value="${escapeHtml(t)}" ${t === currentTopic ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
 
-      $('qFormTopic').innerHTML = subj.topics.map(t => `<option value="${t}">${t}</option>`).join('');
+      $('qFormTopic').innerHTML = subj.topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
 
       // Quick stats
       const qs = getSubjectQuestions();
@@ -1085,12 +1401,10 @@
             .trim()
         : '';
       if (rawDiag && rawDiag.toLowerCase().includes('<svg')) {
-        // Ensure xmlns is present for standalone SVG image rendering
         let svgStr = rawDiag;
         if (!/xmlns=/i.test(svgStr)) {
           svgStr = svgStr.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
         }
-        // Check that it actually contains drawing elements
         const parser = new DOMParser();
         const docSvg = parser.parseFromString(svgStr, 'image/svg+xml');
         const svgNode = docSvg.querySelector('svg');
@@ -1111,7 +1425,6 @@
         diagImgWrap.innerHTML = '';
         diagEl.classList.add('hidden');
       }
-      // Reset draft space for each new question
       if ($('draftNotesInput')) $('draftNotesInput').value = '';
       requestAnimationFrame(() => {
         resizeCanvasToDisplay($('draftCanvas'), true);
@@ -1122,7 +1435,7 @@
       $('optionsContainer').innerHTML = q.options.map((opt, idx) => `
         <button type="button" data-opt="${idx}" class="opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50/50 hover:border-blue-300 transition">
           <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${labels[idx]}</span>
-          <span class="text-sm text-slate-800 leading-snug">${opt}</span>
+          <span class="text-sm text-slate-800 leading-snug">${escapeHtml(opt)}</span>
         </button>
       `).join('');
 
@@ -1190,7 +1503,6 @@
       const elapsedSec = stopwatchEnabled ? (Date.now() - roundStartTime) / 1000 : null;
       stopStopwatch();
 
-      // Commit mastery & stats only on completion
       Object.entries(roundResults).forEach(([qId, ok]) => {
         if (!state.mastery[qId]) state.mastery[qId] = { correct: 0, wrong: 0, mastered: false };
         state.stats.attempts = (state.stats.attempts || 0) + 1;
@@ -1245,18 +1557,15 @@
         .replace(/Ans/g, `(${calcLastAns})`)
         .replace(/²/g, '**2');
 
-      // Implicit multiplication e.g. 2sin(30), 2(3), )(
       s = s.replace(/(\d)(sin|cos|tan|√|\()/g, '$1*$2');
       s = s.replace(/(\))(\d|sin|cos|tan|√|\()/g, '$1*$2');
 
-      // Map functions (respects DEG / RAD toggle)
       const factor = calcDegMode ? '(Math.PI/180)*' : '';
       s = s.replace(/sin\(/g, `Math.sin(${factor}`);
       s = s.replace(/cos\(/g, `Math.cos(${factor}`);
       s = s.replace(/tan\(/g, `Math.tan(${factor}`);
       s = s.replace(/√\(/g, 'Math.sqrt(');
 
-      // Auto-close missing parentheses
       const openCount = (s.match(/\(/g) || []).length;
       const closeCount = (s.match(/\)/g) || []).length;
       if (openCount > closeCount) s += ')'.repeat(openCount - closeCount);
@@ -1276,6 +1585,7 @@
           $(`tab-${id}`).classList.toggle('hidden', id !== target);
         });
         if (target === 'stats') renderProgressCharts();
+        if (target === 'manage') renderQuestionBank();
       });
     });
 
@@ -1284,6 +1594,66 @@
       saveToLocalStorage();
       renderAll();
       showQuizLobby();
+    });
+
+    // Import & Export Listeners
+    $('importBackupInput').addEventListener('change', (e) => {
+      handleImportFile(e.target.files?.[0]);
+      e.target.value = '';
+    });
+    $('manageImportInput').addEventListener('change', (e) => {
+      handleImportFile(e.target.files?.[0]);
+      e.target.value = '';
+    });
+    $('exportBackupBtn').addEventListener('click', () => {
+      const payload = {
+        subjects: state.subjects,
+        questions: state.questions,
+        mastery: state.mastery,
+        stats: state.stats,
+        history: state.history,
+        activeSubjectId: state.activeSubjectId,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hkdse_revision_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported!');
+    });
+
+    $('googleAuthBtn').addEventListener('click', async () => {
+      if (!fbAuth || !window._firebaseModules) {
+        return showToast('Cloud auth is still initializing...', true);
+      }
+      const { GoogleAuthProvider, signInWithPopup, signOut } = window._firebaseModules;
+      try {
+        if (fbAuth.currentUser && !fbAuth.currentUser.isAnonymous) {
+          await signOut(fbAuth);
+          showToast('Signed out of Google.');
+        } else {
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(fbAuth, provider);
+          showToast('Signed in with Google!');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Google sign-in failed.', true);
+      }
+    });
+
+    $('bankSearchInput').addEventListener('input', renderQuestionBank);
+
+    $('resetProgressBtn').addEventListener('click', () => {
+      if (!confirm('Reset mastery progress for this subject? Questions will be kept.')) return;
+      getSubjectQuestions().forEach(q => { delete state.mastery[q.id]; });
+      state.history = (state.history || []).filter(h => h.subjectId !== state.activeSubjectId);
+      saveToLocalStorage();
+      renderAll();
+      showToast('Subject progress reset.');
     });
 
     $('quizTopicFilter').addEventListener('change', updateSetupQuestionCount);
@@ -1453,7 +1823,6 @@
       btn.addEventListener('click', () => handleCalcInput(btn.getAttribute('data-calc')));
     });
 
-    // Keyboard support for the calculator when open
     document.addEventListener('keydown', (e) => {
       if ($('calcWidget').classList.contains('hidden')) return;
       const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
@@ -1510,6 +1879,27 @@
     }
     $('openAddSubjectBtn').addEventListener('click', () => openModal('subject', 'Add New Subject', 'e.g., Economics, Biology...'));
     $('openAddTopicBtn').addEventListener('click', () => openModal('topic', 'Add New Topic', 'e.g., Optics, Electrostatics...'));
+    $('modalCancelBtn').addEventListener('click', () => $('simpleModal').classList.add('hidden'));
+    $('modalConfirmBtn').addEventListener('click', () => {
+      const val = $('modalInput').value.trim();
+      if (!val) return;
+      if (modalMode === 'subject') {
+        const id = val.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Math.random().toString(36).slice(2, 5);
+        state.subjects.push({ id, name: val, topics: ['General'] });
+        state.activeSubjectId = id;
+        showToast(`Added subject "${val}"`);
+      } else if (modalMode === 'topic') {
+        ensureTopicExists(val);
+        showToast(`Added topic "${val}"`);
+      }
+      $('simpleModal').classList.add('hidden');
+      saveToLocalStorage();
+      renderAll();
+    });
+    $('simpleModal').addEventListener('click', (e) => {
+      if (e.target === $('simpleModal')) $('simpleModal').classList.add('hidden');
+    });
+
     // --- Diagram Annotation & Draft Scratchpad Canvas Logic ---
     let diagramPenColor = '#0F172A';
     let diagramErasing = false;
@@ -1645,7 +2035,7 @@
       }
     });
 
-    // --- Missing Quiz & Modal Action Listeners ---
+    // --- Quiz & Modal Action Listeners ---
     $('nextQuestionBtn').addEventListener('click', nextQuestion);
     $('quitQuizBtn').addEventListener('click', () => $('quitModal').classList.remove('hidden'));
     $('quitCancelBtn').addEventListener('click', () => $('quitModal').classList.add('hidden'));
