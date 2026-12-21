@@ -538,56 +538,61 @@
   </div>
 
   <!-- Compact Floating Calculator Widget -->
-  <div id="calcWidget" class="hidden fixed bottom-5 right-5 z-50 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden fade-in">
-    <div id="calcDragHandle" class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 cursor-move select-none touch-none">
-      <span class="text-xs font-bold text-slate-700">Scientific Calculator</span>
-      <div class="flex items-center gap-1">
-        <button id="calcModeBtn" type="button" title="Toggle DEG/RAD" class="text-[10px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-1.5 py-0.5 rounded-md transition">DEG</button>
-        <button id="calcPinBtn" type="button" title="Pin / Lock position" class="text-[10px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md transition">Pin</button>
-        <button id="closeCalcBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-1.5 py-0.5 rounded-lg hover:bg-slate-200 transition">✕</button>
+  <div id="calcWidget" class="hidden fixed inset-x-2 bottom-2 sm:inset-x-auto sm:bottom-5 sm:right-5 z-50 w-auto max-w-sm mx-auto sm:mx-0 sm:w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden fade-in">
+    <div id="calcDragHandle" class="flex flex-col sm:flex-row sm:items-center sm:justify-between px-3.5 py-2 sm:py-2.5 bg-slate-50 border-b border-slate-200 cursor-pointer sm:cursor-move select-none touch-none">
+      <!-- Mobile grab bar indicator -->
+      <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-1.5 sm:hidden"></div>
+      <div class="flex items-center justify-between w-full">
+        <span class="text-xs font-bold text-slate-700">Scientific Calculator</span>
+        <div class="flex items-center gap-1">
+          <button id="calcModeBtn" type="button" title="Toggle DEG/RAD" class="text-[10px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-1.5 py-0.5 rounded-md transition">DEG</button>
+          <button id="calcCollapseBtn" type="button" title="Collapse / Expand" class="sm:hidden text-[10px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md transition">Hide</button>
+          <button id="calcPinBtn" type="button" title="Pin / Lock position" class="hidden sm:inline-block text-[10px] font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md transition">Pin</button>
+          <button id="closeCalcBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-1.5 py-0.5 rounded-lg hover:bg-slate-200 transition">✕</button>
+        </div>
       </div>
     </div>
-    <div class="p-3 space-y-2.5">
-      <div class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 space-y-0.5">
-        <div id="calcHistory" class="text-right text-[11px] font-medium text-slate-500 min-h-[16px] truncate tabular-nums"></div>
-        <input id="calcDisplay" type="text" readonly value="0" class="w-full text-right text-lg font-bold text-slate-900 bg-transparent focus:outline-none tabular-nums" />
+    <div id="calcBody" class="p-2.5 sm:p-3 space-y-2 sm:space-y-2.5">
+      <div class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 sm:py-2 space-y-0.5">
+        <div id="calcHistory" class="text-right text-[10px] sm:text-[11px] font-medium text-slate-500 min-h-[14px] sm:min-h-[16px] truncate tabular-nums"></div>
+        <input id="calcDisplay" type="text" readonly value="0" class="w-full text-right text-base sm:text-lg font-bold text-slate-900 bg-transparent focus:outline-none tabular-nums" />
       </div>
-      <div class="grid grid-cols-5 gap-1.5 text-[11px] font-semibold">
-        <button type="button" data-calc="sin" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">sin</button>
-        <button type="button" data-calc="cos" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">cos</button>
-        <button type="button" data-calc="tan" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">tan</button>
-        <button type="button" data-calc="sqrt" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">√</button>
-        <button type="button" data-calc="sq" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">x²</button>
+      <div class="grid grid-cols-5 gap-1 sm:gap-1.5 text-[11px] font-semibold">
+        <button type="button" data-calc="sin" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">sin</button>
+        <button type="button" data-calc="cos" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">cos</button>
+        <button type="button" data-calc="tan" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">tan</button>
+        <button type="button" data-calc="sqrt" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">√</button>
+        <button type="button" data-calc="sq" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">x²</button>
       </div>
-      <div class="grid grid-cols-4 gap-1.5 text-xs font-semibold">
-        <button type="button" data-calc="pi" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">π</button>
-        <button type="button" data-calc="EXP" class="calc-btn py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">EXP</button>
-        <button type="button" data-calc="(" class="calc-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200">(</button>
-        <button type="button" data-calc=")" class="calc-btn py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200">)</button>
+      <div class="grid grid-cols-4 gap-1 sm:gap-1.5 text-xs font-semibold">
+        <button type="button" data-calc="pi" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">π</button>
+        <button type="button" data-calc="EXP" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">EXP</button>
+        <button type="button" data-calc="(" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200">(</button>
+        <button type="button" data-calc=")" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200">)</button>
 
-        <button type="button" data-calc="7" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">7</button>
-        <button type="button" data-calc="8" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">8</button>
-        <button type="button" data-calc="9" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">9</button>
-        <button type="button" data-calc="BS" class="calc-btn py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">⌫</button>
+        <button type="button" data-calc="7" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">7</button>
+        <button type="button" data-calc="8" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">8</button>
+        <button type="button" data-calc="9" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">9</button>
+        <button type="button" data-calc="BS" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">⌫</button>
 
-        <button type="button" data-calc="4" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">4</button>
-        <button type="button" data-calc="5" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">5</button>
-        <button type="button" data-calc="6" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">6</button>
-        <button type="button" data-calc="C" class="calc-btn py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">AC</button>
+        <button type="button" data-calc="4" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">4</button>
+        <button type="button" data-calc="5" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">5</button>
+        <button type="button" data-calc="6" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">6</button>
+        <button type="button" data-calc="C" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">AC</button>
 
-        <button type="button" data-calc="1" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">1</button>
-        <button type="button" data-calc="2" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">2</button>
-        <button type="button" data-calc="3" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">3</button>
-        <button type="button" data-calc="/" class="calc-btn py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">÷</button>
+        <button type="button" data-calc="1" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">1</button>
+        <button type="button" data-calc="2" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">2</button>
+        <button type="button" data-calc="3" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">3</button>
+        <button type="button" data-calc="/" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">÷</button>
 
-        <button type="button" data-calc="0" class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">0</button>
-        <button type="button" data-calc="." class="calc-btn py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">.</button>
-        <button type="button" data-calc="Ans" class="calc-btn py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">Ans</button>
-        <button type="button" data-calc="*" class="calc-btn py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">×</button>
+        <button type="button" data-calc="0" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">0</button>
+        <button type="button" data-calc="." class="calc-btn py-1.5 sm:py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200">.</button>
+        <button type="button" data-calc="Ans" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">Ans</button>
+        <button type="button" data-calc="*" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">×</button>
 
-        <button type="button" data-calc="=" class="calc-btn col-span-2 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">EXE</button>
-        <button type="button" data-calc="+" class="calc-btn py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">+</button>
-        <button type="button" data-calc="-" class="calc-btn py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">−</button>
+        <button type="button" data-calc="=" class="calc-btn col-span-2 py-1.5 sm:py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">EXE</button>
+        <button type="button" data-calc="+" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">+</button>
+        <button type="button" data-calc="-" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100">−</button>
       </div>
     </div>
   </div>
@@ -1694,22 +1699,21 @@
       $('calcModeBtn').textContent = calcDegMode ? 'DEG' : 'RAD';
     });
 
-    $('calcPinBtn').addEventListener('click', () => {
-      calcPinned = !calcPinned;
-      const btn = $('calcPinBtn');
-      const handle = $('calcDragHandle');
-      if (calcPinned) {
-        btn.textContent = 'Pinned';
-        btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
-        btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
-        handle.classList.remove('cursor-move');
-        handle.classList.add('cursor-default');
-      } else {
-        btn.textContent = 'Pin';
-        btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
-        btn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
-        handle.classList.add('cursor-move');
-        handle.classList.remove('cursor-default');
+    // Mobile bottom-sheet collapse / expand toggle
+    let calcCollapsed = false;
+    function setCalcCollapsed(collapsed) {
+      calcCollapsed = collapsed;
+      const body = $('calcBody');
+      const btn = $('calcCollapseBtn');
+      if (body) body.classList.toggle('hidden', calcCollapsed);
+      if (btn) btn.textContent = calcCollapsed ? 'Expand' : 'Hide';
+    }
+    $('calcCollapseBtn').addEventListener('click', () => {
+      setCalcCollapsed(!calcCollapsed);
+    });
+    $('calcDragHandle').addEventListener('click', (e) => {
+      if (window.innerWidth < 640 && !e.target.closest('button')) {
+        setCalcCollapsed(!calcCollapsed);
       }
     });
 
@@ -1721,7 +1725,7 @@
       let startX = 0, startY = 0, initLeft = 0, initTop = 0;
 
       const onStart = (e) => {
-        if (calcPinned || e.target.closest('button')) return;
+        if (window.innerWidth < 640 || calcPinned || e.target.closest('button')) return;
         const rect = widget.getBoundingClientRect();
         widget.style.left = `${rect.left}px`;
         widget.style.top = `${rect.top}px`;
