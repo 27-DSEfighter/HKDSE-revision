@@ -835,11 +835,47 @@
       }
     }
 
-    function applyStatePayload(data) {
+    function normalizeMasteryEntry(entry) {
+      const m = (entry && typeof entry === 'object') ? entry : {};
+      const correct = Math.max(0, Number(m.correct) || 0);
+      const wrong = Math.max(0, Number(m.wrong) || 0);
+      const mastered = Boolean(m.mastered);
+      const attempted = Boolean(m.attempted) || mastered || correct > 0 || wrong > 0;
+      const lastAnsweredAt = Math.max(0, Number(m.lastAnsweredAt) || 0);
+      return { correct, wrong, mastered, attempted, lastAnsweredAt };
+    }
+
+    function mergeMasteryMaps(baseMap, incomingMap) {
+      const merged = {};
+      const base = (baseMap && typeof baseMap === 'object') ? baseMap : {};
+      const inc = (incomingMap && typeof incomingMap === 'object') ? incomingMap : {};
+      const keys = new Set([...Object.keys(base), ...Object.keys(inc)]);
+      keys.forEach((qId) => {
+        const b = normalizeMasteryEntry(base[qId]);
+        const i = normalizeMasteryEntry(inc[qId]);
+        const latestIsIncoming = i.lastAnsweredAt >= b.lastAnsweredAt;
+        merged[qId] = {
+          correct: Math.max(b.correct, i.correct),
+          wrong: Math.max(b.wrong, i.wrong),
+          mastered: (b.mastered || i.mastered) && (latestIsIncoming ? (i.mastered || b.mastered) : b.mastered),
+          attempted: b.attempted || i.attempted,
+          lastAnsweredAt: Math.max(b.lastAnsweredAt, i.lastAnsweredAt)
+        };
+      });
+      return merged;
+    }
+
+    function applyStatePayload(data, { mergeMastery = true } = {}) {
       if (!data || typeof data !== 'object') return false;
       if (Array.isArray(data.subjects) && data.subjects.length) state.subjects = data.subjects;
       if (Array.isArray(data.questions)) state.questions = data.questions;
-      if (data.mastery && typeof data.mastery === 'object') state.mastery = data.mastery;
+      if (data.mastery && typeof data.mastery === 'object') {
+        state.mastery = mergeMastery
+          ? mergeMasteryMaps(state.mastery, data.mastery)
+          : Object.fromEntries(
+              Object.entries(data.mastery).map(([k, v]) => [k, normalizeMasteryEntry(v)])
+            );
+      }
       if (data.stats && typeof data.stats === 'object') state.stats = data.stats;
       if (Array.isArray(data.history)) state.history = data.history;
       if (data.activeSubjectId) state.activeSubjectId = data.activeSubjectId;
@@ -867,6 +903,7 @@
       } catch (err) {
         console.error('Cloud save error:', err);
         setSyncStatus('local-saved');
+        showToast('Saved locally; cloud sync failed.', true);
       }
     }
 
@@ -918,8 +955,18 @@
           const ref = doc(fbDb, 'artifacts', appId, 'users', fbUserId, 'appState', 'main');
           const snap = await getDoc(ref);
           if (snap.exists()) {
-            applyStatePayload(snap.data());
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(snap.data()));
+            applyStatePayload(snap.data(), { mergeMastery: true });
+            const mergedPayload = {
+              subjects: state.subjects,
+              questions: state.questions,
+              mastery: state.mastery,
+              stats: state.stats,
+              history: state.history,
+              activeSubjectId: state.activeSubjectId,
+              updatedAt: Date.now()
+            };
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mergedPayload));
+            await saveToCloud(mergedPayload);
             renderAll();
             showQuizLobby();
           } else {
@@ -1373,12 +1420,14 @@
 
     function updateSetupQuestionCount() {
       const total = getFilteredQuestions().length;
+      const newRemaining = getFilteredQuestions('new').length;
       const limitVal = $('quizCountSelect')?.value || 'ALL';
+      const newSuffix = ` (${newRemaining} new left)`;
       if (limitVal !== 'ALL' && total > 0) {
         const limit = Math.min(total, parseInt(limitVal, 10));
-        $('setupQuestionCount').textContent = `${limit} of ${total} question${total === 1 ? '' : 's'} selected`;
+        $('setupQuestionCount').textContent = `${limit} of ${total} question${total === 1 ? '' : 's'} selected${newSuffix}`;
       } else {
-        $('setupQuestionCount').textContent = `${total} question${total === 1 ? '' : 's'} available`;
+        $('setupQuestionCount').textContent = `${total} question${total === 1 ? '' : 's'} available${newSuffix}`;
       }
     }
 
@@ -1668,14 +1717,12 @@
       const elapsedSec = stopwatchEnabled ? (Date.now() - roundStartTime) / 1000 : null;
       stopStopwatch();
 
+      const finishedAt = Date.now();
       Object.entries(roundResults).forEach(([qId, ok]) => {
-        if (!state.mastery[qId]) {
-          state.mastery[qId] = { correct: 0, wrong: 0, mastered: false, attempted: false };
-        }
+        state.mastery[qId] = normalizeMasteryEntry(state.mastery[qId]);
         const m = state.mastery[qId];
-        m.correct = Number(m.correct) || 0;
-        m.wrong = Number(m.wrong) || 0;
         m.attempted = true;
+        m.lastAnsweredAt = finishedAt;
         state.stats.attempts = (state.stats.attempts || 0) + 1;
         if (ok) {
           m.correct++;
