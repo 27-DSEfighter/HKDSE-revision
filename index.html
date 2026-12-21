@@ -976,12 +976,13 @@
       if (mode === 'wrong') {
         list = list.filter(q => {
           const m = state.mastery[q.id];
-          return m && m.wrong > 0 && !m.mastered;
+          return m && (Number(m.wrong) || 0) > 0 && !m.mastered;
         });
       } else if (mode === 'new') {
         list = list.filter(q => {
           const m = state.mastery[q.id];
-          return !m || ((m.correct || 0) === 0 && (m.wrong || 0) === 0);
+          if (!m) return true;
+          return !m.attempted && !m.mastered && (Number(m.correct) || 0) === 0 && (Number(m.wrong) || 0) === 0;
         });
       }
       return [...list];
@@ -1020,9 +1021,11 @@
         const m = state.mastery[q.id];
         const statusBadge = m?.mastered
           ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Mastered</span>`
-          : (m?.wrong > 0
+          : ((Number(m?.wrong) || 0) > 0
               ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Needs Review</span>`
-              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">New</span>`);
+              : (m?.attempted || (Number(m?.correct) || 0) > 0
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Attempted</span>`
+                  : `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">New</span>`));
         const hasDiagram = typeof q.diagram === 'string' && q.diagram.toLowerCase().includes('<svg');
         const isNumeric = q.type === 'numeric';
         const answerSummary = isNumeric
@@ -1666,17 +1669,23 @@
       stopStopwatch();
 
       Object.entries(roundResults).forEach(([qId, ok]) => {
-        if (!state.mastery[qId]) state.mastery[qId] = { correct: 0, wrong: 0, mastered: false };
+        if (!state.mastery[qId]) {
+          state.mastery[qId] = { correct: 0, wrong: 0, mastered: false, attempted: false };
+        }
+        const m = state.mastery[qId];
+        m.correct = Number(m.correct) || 0;
+        m.wrong = Number(m.wrong) || 0;
+        m.attempted = true;
         state.stats.attempts = (state.stats.attempts || 0) + 1;
         if (ok) {
-          state.mastery[qId].correct++;
-          state.mastery[qId].mastered = true;
+          m.correct++;
+          m.mastered = true;
           state.stats.correct = (state.stats.correct || 0) + 1;
           state.stats.streak = (state.stats.streak || 0) + 1;
           state.stats.bestStreak = Math.max(state.stats.bestStreak || 0, state.stats.streak);
         } else {
-          state.mastery[qId].wrong++;
-          state.mastery[qId].mastered = false;
+          m.wrong++;
+          m.mastered = false;
           state.stats.streak = 0;
         }
       });
