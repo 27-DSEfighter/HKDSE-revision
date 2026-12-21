@@ -303,7 +303,10 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <h2 class="text-base font-bold text-slate-900">Add a New Question</h2>
-          <button id="openAddTopicBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">+ Add Topic</button>
+          <div class="flex items-center gap-2">
+            <button id="openAddTopicBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">+ Add Topic</button>
+            <button id="deleteTopicBtn" type="button" title="Delete Selected Topic" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition">Delete Topic</button>
+          </div>
         </div>
         <form id="addQuestionForm" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -559,10 +562,11 @@
         <div id="calcHistory" class="text-right text-[10px] sm:text-[11px] font-medium text-slate-500 min-h-[14px] sm:min-h-[16px] truncate tabular-nums"></div>
         <input id="calcDisplay" type="text" readonly value="0" class="w-full text-right text-base sm:text-lg font-bold text-slate-900 bg-transparent focus:outline-none tabular-nums" />
       </div>
-      <div class="grid grid-cols-5 gap-1 sm:gap-1.5 text-[11px] font-semibold">
-        <button type="button" data-calc="sin" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">sin</button>
-        <button type="button" data-calc="cos" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">cos</button>
-        <button type="button" data-calc="tan" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">tan</button>
+      <div class="grid grid-cols-6 gap-1 sm:gap-1.5 text-[11px] font-semibold">
+        <button id="calcInvBtn" type="button" title="Inverse trig functions" class="py-1.5 sm:py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">Inv</button>
+        <button id="calcSinBtn" type="button" data-calc="sin" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">sin</button>
+        <button id="calcCosBtn" type="button" data-calc="cos" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">cos</button>
+        <button id="calcTanBtn" type="button" data-calc="tan" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">tan</button>
         <button type="button" data-calc="sqrt" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">√</button>
         <button type="button" data-calc="sq" class="calc-btn py-1.5 sm:py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100">x²</button>
       </div>
@@ -791,6 +795,7 @@
     let calcLastAns = 0;
     let calcJustEvaluated = false;
     let calcDegMode = true;
+    let calcInvMode = false;
     let calcPinned = false;
 
     function formatElapsed(sec) {
@@ -1187,15 +1192,43 @@
       if (breakdownEl) {
         breakdownEl.innerHTML = topicStats.map(s => `
           <div class="space-y-1">
-            <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center justify-between text-xs gap-2">
               <span class="font-semibold text-slate-700">${escapeHtml(s.topic)}</span>
-              <span class="text-slate-500">${s.mastered} / ${s.total} mastered (${s.pct}%)</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-slate-500">${s.mastered} / ${s.total} mastered (${s.pct}%)</span>
+                <button type="button" data-del-topic="${escapeHtml(s.topic)}" title="Delete topic" class="del-topic-btn px-2 py-0.5 rounded-md text-[10px] font-semibold text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition">Delete</button>
+              </div>
             </div>
             <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
               <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${s.pct}%"></div>
             </div>
           </div>
         `).join('');
+
+        breakdownEl.querySelectorAll('.del-topic-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!subj || !subj.topics || subj.topics.length <= 1) {
+              return showToast('You must keep at least one topic.', true);
+            }
+            const topicName = btn.getAttribute('data-del-topic');
+            const tQs = state.questions.filter(q => q.subjectId === subj.id && q.topic === topicName);
+            const confirmed = confirm(`Are you sure you want to delete the topic "${topicName}" and its ${tQs.length} question(s)? This cannot be undone.`);
+            if (!confirmed) return;
+
+            const removedIds = new Set(tQs.map(q => q.id));
+            subj.topics = subj.topics.filter(t => t !== topicName);
+            state.questions = state.questions.filter(q => !removedIds.has(q.id));
+            removedIds.forEach(id => delete state.mastery[id]);
+            state.history = (state.history || []).filter(h => !(h.subjectId === subj.id && h.topic === topicName));
+            if ($('quizTopicFilter').value === topicName) {
+              $('quizTopicFilter').value = 'ALL';
+            }
+
+            saveToLocalStorage();
+            renderAll();
+            showToast(`Deleted topic "${topicName}".`);
+          });
+        });
       }
 
       // 3. Recent Completed Rounds
@@ -1780,13 +1813,21 @@
       s = s.replace(/(\d|\))E([+\-]?\d+)/g, '$1*(10**($2))');
       s = s.replace(/E([+\-]?\d+)/g, '(10**($1))');
 
-      s = s.replace(/(\d)(sin|cos|tan|√|\()/g, '$1*$2');
-      s = s.replace(/(\))(\d|sin|cos|tan|√|\()/g, '$1*$2');
+      s = s.replace(/(\d)(asin|acos|atan|sin|cos|tan|√|\()/g, '$1*$2');
+      s = s.replace(/(\))(\d|asin|acos|atan|sin|cos|tan|√|\()/g, '$1*$2');
 
       const factor = calcDegMode ? '(Math.PI/180)*' : '';
+      const invFactor = calcDegMode ? '(180/Math.PI)*' : '';
+      // Use temporary placeholders so sin/cos/tan replacements do not match inside asin/acos/atan
+      s = s.replace(/asin\(/g, '__ASIN__(');
+      s = s.replace(/acos\(/g, '__ACOS__(');
+      s = s.replace(/atan\(/g, '__ATAN__(');
       s = s.replace(/sin\(/g, `Math.sin(${factor}`);
       s = s.replace(/cos\(/g, `Math.cos(${factor}`);
       s = s.replace(/tan\(/g, `Math.tan(${factor}`);
+      s = s.replace(/__ASIN__\(/g, `${invFactor}Math.asin(`);
+      s = s.replace(/__ACOS__\(/g, `${invFactor}Math.acos(`);
+      s = s.replace(/__ATAN__\(/g, `${invFactor}Math.atan(`);
       s = s.replace(/√\(/g, 'Math.sqrt(');
 
       const openCount = (s.match(/\(/g) || []).length;
@@ -1910,6 +1951,32 @@
       $('calcModeBtn').textContent = calcDegMode ? 'DEG' : 'RAD';
     });
 
+    function setCalcInvMode(enabled) {
+      calcInvMode = enabled;
+      const invBtn = $('calcInvBtn');
+      if (invBtn) {
+        invBtn.className = calcInvMode
+          ? 'py-1.5 sm:py-2 rounded-lg bg-indigo-600 text-white border border-indigo-600 shadow-xs transition'
+          : 'py-1.5 sm:py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+      }
+      if ($('calcSinBtn')) {
+        $('calcSinBtn').innerHTML = calcInvMode ? 'sin<sup>-1</sup>' : 'sin';
+        $('calcSinBtn').setAttribute('data-calc', calcInvMode ? 'asin' : 'sin');
+      }
+      if ($('calcCosBtn')) {
+        $('calcCosBtn').innerHTML = calcInvMode ? 'cos<sup>-1</sup>' : 'cos';
+        $('calcCosBtn').setAttribute('data-calc', calcInvMode ? 'acos' : 'cos');
+      }
+      if ($('calcTanBtn')) {
+        $('calcTanBtn').innerHTML = calcInvMode ? 'tan<sup>-1</sup>' : 'tan';
+        $('calcTanBtn').setAttribute('data-calc', calcInvMode ? 'atan' : 'tan');
+      }
+    }
+
+    $('calcInvBtn').addEventListener('click', () => {
+      setCalcInvMode(!calcInvMode);
+    });
+
     // Mobile bottom-sheet collapse / expand toggle
     let calcCollapsed = false;
     function setCalcCollapsed(collapsed) {
@@ -1976,7 +2043,7 @@
       const display = $('calcDisplay');
       const history = $('calcHistory');
       const isOperator = ['+', '-', '*', '/', 'sq'].includes(val);
-      const isFreshStart = /^[0-9.(]$/.test(val) || ['sin', 'cos', 'tan', 'sqrt', 'Ans', 'pi', 'EXP'].includes(val);
+      const isFreshStart = /^[0-9.(]$/.test(val) || ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sqrt', 'Ans', 'pi', 'EXP'].includes(val);
 
       if (val === 'C') {
         calcExpression = '';
@@ -2026,7 +2093,7 @@
         calcJustEvaluated = false;
       }
 
-      if (val === 'sin' || val === 'cos' || val === 'tan') {
+      if (val === 'sin' || val === 'cos' || val === 'tan' || val === 'asin' || val === 'acos' || val === 'atan') {
         calcExpression += `${val}(`;
       } else if (val === 'sqrt') {
         calcExpression += '√(';
@@ -2207,6 +2274,30 @@
 
     $('openAddSubjectBtn').addEventListener('click', () => openModal('subject', 'Add New Subject', 'e.g., Economics, Biology...'));
     $('openAddTopicBtn').addEventListener('click', () => openModal('topic', 'Add New Topic', 'e.g., Optics, Electrostatics...'));
+    $('deleteTopicBtn').addEventListener('click', () => {
+      const subj = getActiveSubject();
+      if (!subj || !subj.topics || subj.topics.length <= 1) {
+        return showToast('You must keep at least one topic.', true);
+      }
+      const topicName = $('qFormTopic').value;
+      if (!topicName) return;
+      const tQs = state.questions.filter(q => q.subjectId === subj.id && q.topic === topicName);
+      const confirmed = confirm(`Are you sure you want to delete the topic "${topicName}" and its ${tQs.length} question(s)? This cannot be undone.`);
+      if (!confirmed) return;
+
+      const removedIds = new Set(tQs.map(q => q.id));
+      subj.topics = subj.topics.filter(t => t !== topicName);
+      state.questions = state.questions.filter(q => !removedIds.has(q.id));
+      removedIds.forEach(id => delete state.mastery[id]);
+      state.history = (state.history || []).filter(h => !(h.subjectId === subj.id && h.topic === topicName));
+      if ($('quizTopicFilter').value === topicName) {
+        $('quizTopicFilter').value = 'ALL';
+      }
+
+      saveToLocalStorage();
+      renderAll();
+      showToast(`Deleted topic "${topicName}".`);
+    });
     $('modalCancelBtn').addEventListener('click', () => $('simpleModal').classList.add('hidden'));
     $('modalConfirmBtn').addEventListener('click', () => {
       const val = $('modalInput').value.trim();
