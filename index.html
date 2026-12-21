@@ -58,6 +58,7 @@
         <div class="flex items-center gap-1.5">
           <select id="subjectSelect" class="text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
           <button id="openAddSubjectBtn" type="button" title="Add Subject" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">+</button>
+          <button id="deleteSubjectBtn" type="button" title="Delete Current Subject" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">🗑</button>
         </div>
       </div>
     </div>
@@ -598,6 +599,21 @@
     </div>
   </div>
 
+  <!-- Question Bank Preview Modal -->
+  <div id="questionPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="previewTopicBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">Topic</span>
+          <span id="previewPaperBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white border border-slate-200 text-slate-600">Paper</span>
+          <span id="previewTypeBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Calc</span>
+        </div>
+        <button id="closePreviewModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">Close ✕</button>
+      </div>
+      <div id="questionPreviewBody" class="p-5 overflow-y-auto space-y-4 text-sm text-slate-800"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg transition"></div>
 
@@ -1013,7 +1029,7 @@
           ? `Answer: <strong class="text-slate-700">${escapeHtml(q.answerValue)}${q.unit ? ' ' + escapeHtml(q.unit) : ''}</strong>`
           : `Answer: <strong class="text-slate-700">${labels[q.answer] || '?'}</strong> — ${escapeHtml(q.options?.[q.answer] || '')}`;
         return `
-          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-2">
+          <div data-preview-id="${escapeHtml(q.id)}" class="bank-q-row border border-slate-200 rounded-xl p-4 bg-slate-50/50 hover:bg-blue-50/40 hover:border-blue-300 transition cursor-pointer space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700">${escapeHtml(q.topic || 'General')}</span>
@@ -1030,8 +1046,18 @@
         `;
       }).join('');
 
+      container.querySelectorAll('.bank-q-row').forEach(row => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.del-q-btn')) return;
+          const id = row.getAttribute('data-preview-id');
+          const q = state.questions.find(item => item.id === id);
+          if (q) openQuestionPreview(q);
+        });
+      });
+
       container.querySelectorAll('.del-q-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           const id = btn.getAttribute('data-del-id');
           state.questions = state.questions.filter(q => q.id !== id);
           delete state.mastery[id];
@@ -2021,6 +2047,108 @@
       $('simpleModal').classList.remove('hidden');
       $('modalInput').focus();
     }
+    // Delete Subject with confirmation
+    $('deleteSubjectBtn').addEventListener('click', () => {
+      if (state.subjects.length <= 1) {
+        return showToast('You must keep at least one subject.', true);
+      }
+      const subj = getActiveSubject();
+      const qCount = getSubjectQuestions().length;
+      const confirmed = confirm(`Are you sure you want to delete "${subj.name}" and its ${qCount} question(s)? This cannot be undone.`);
+      if (!confirmed) return;
+
+      const delId = subj.id;
+      const removedIds = new Set(state.questions.filter(q => q.subjectId === delId).map(q => q.id));
+      state.subjects = state.subjects.filter(s => s.id !== delId);
+      state.questions = state.questions.filter(q => q.subjectId !== delId);
+      removedIds.forEach(id => delete state.mastery[id]);
+      state.history = (state.history || []).filter(h => h.subjectId !== delId);
+      state.activeSubjectId = state.subjects[0].id;
+
+      saveToLocalStorage();
+      renderAll();
+      showQuizLobby();
+      showToast(`Deleted subject "${subj.name}".`);
+    });
+
+    // Question Bank Preview Modal
+    function openQuestionPreview(q) {
+      $('previewTopicBadge').textContent = q.topic || 'General';
+      $('previewPaperBadge').textContent = q.paper || 'Practice';
+      const isNumeric = q.type === 'numeric';
+      $('previewTypeBadge').classList.toggle('hidden', !isNumeric);
+
+      const rawDiag = typeof q.diagram === 'string'
+        ? q.diagram
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+            .replace(/\\"/g, '"')
+            .replace(/\\'/g, "'")
+            .trim()
+        : '';
+
+      let diagHtml = '';
+      if (rawDiag && rawDiag.toLowerCase().includes('<svg')) {
+        let svgStr = rawDiag;
+        if (!/xmlns=/i.test(svgStr)) {
+          svgStr = svgStr.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+        const parser = new DOMParser();
+        const docSvg = parser.parseFromString(svgStr, 'image/svg+xml');
+        const svgNode = docSvg.querySelector('svg');
+        if (svgNode && svgNode.children.length > 0 && !docSvg.querySelector('parsererror')) {
+          const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+          diagHtml = `<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex justify-center overflow-x-auto"><img src="${dataUrl}" alt="Question diagram" class="max-w-full h-auto block rounded-lg bg-white" /></div>`;
+        }
+      }
+
+      let answerHtml = '';
+      if (isNumeric) {
+        const tolStr = typeof q.tolerance === 'number' ? ` (±${escapeHtml(q.tolerance)})` : '';
+        answerHtml = `<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold">Answer: ${escapeHtml(q.answerValue)}${q.unit ? ' ' + escapeHtml(q.unit) : ''}${tolStr}</div>`;
+      } else if (Array.isArray(q.options)) {
+        const labels = ['A', 'B', 'C', 'D'];
+        answerHtml = `<div class="space-y-2">` + q.options.map((opt, idx) => {
+          const isCorrect = idx === q.answer;
+          return `<div class="flex items-start gap-2.5 p-3 rounded-xl border ${isCorrect ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-medium' : 'bg-white border-slate-200 text-slate-700'}">
+            <span class="w-6 h-6 rounded-lg ${isCorrect ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-100 text-slate-600'} font-bold text-xs flex items-center justify-center shrink-0">${labels[idx] || ''}</span>
+            <span class="leading-snug flex-1">${escapeHtml(opt)}</span>
+            ${isCorrect ? '<span class="text-xs font-bold text-emerald-700 shrink-0">✓</span>' : ''}
+          </div>`;
+        }).join('') + `</div>`;
+      }
+
+      const expHtml = q.explanation
+        ? `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+             <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Explanation</p>
+             <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(String(q.explanation).replace(/\\n/g, '\n'))}</p>
+           </div>`
+        : '';
+
+      const fwHtml = q.framework
+        ? `<div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1">
+             <p class="text-[11px] font-bold uppercase tracking-wide text-blue-700">Answering Framework</p>
+             <p class="text-xs sm:text-sm text-blue-900 whitespace-pre-line leading-relaxed">${escapeHtml(String(q.framework).replace(/\\n/g, '\n'))}</p>
+           </div>`
+        : '';
+
+      $('questionPreviewBody').innerHTML = `
+        <p class="text-sm sm:text-base font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(String(q.question || '').replace(/\\n/g, '\n'))}</p>
+        ${diagHtml}
+        ${answerHtml}
+        ${expHtml}
+        ${fwHtml}
+      `;
+      $('questionPreviewModal').classList.remove('hidden');
+    }
+
+    $('closePreviewModalBtn').addEventListener('click', () => $('questionPreviewModal').classList.add('hidden'));
+    $('questionPreviewModal').addEventListener('click', (e) => {
+      if (e.target === $('questionPreviewModal')) $('questionPreviewModal').classList.add('hidden');
+    });
+
     $('openAddSubjectBtn').addEventListener('click', () => openModal('subject', 'Add New Subject', 'e.g., Economics, Biology...'));
     $('openAddTopicBtn').addEventListener('click', () => openModal('topic', 'Add New Topic', 'e.g., Optics, Electrostatics...'));
     $('modalCancelBtn').addEventListener('click', () => $('simpleModal').classList.add('hidden'));
