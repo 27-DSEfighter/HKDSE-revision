@@ -113,6 +113,7 @@
             <label for="quizModeSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Mode</label>
             <select id="quizModeSelect" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
               <option value="all">All Questions</option>
+              <option value="new">New Questions Only</option>
               <option value="shuffle">Shuffle Drill</option>
               <option value="wrong">Review Wrong Only</option>
             </select>
@@ -738,6 +739,19 @@
           answer: 1,
           explanation: 'Real images can be magnified, same-size, or diminished depending on object distance, and they can be viewed directly by the eye when rays enter it—so only (2) is correct.',
           framework: '1. Check magnification: real images can be <, =, or > object (reject 1).\n2. Real rays converge ⇒ can be captured on film/sensor (accept 2).\n3. Eye sees diverging rays from the image even without a screen (reject 3).'
+        },
+        {
+          id: 'calc_em_test_1',
+          subjectId: 'physics',
+          topic: 'Wave Motion',
+          paper: 'Ch. 17 • Calc Test',
+          type: 'numeric',
+          question: 'A radio station broadcasts at a frequency of 94 MHz. Calculate the wavelength of the radio waves in metres (give your answer to 3 significant figures).',
+          answerValue: 3.19,
+          tolerance: 0.05,
+          unit: 'm',
+          explanation: 'Using c = fλ, λ = (3.0 × 10⁸) / (94 × 10⁶) ≈ 3.19 m.',
+          framework: '1. Convert 94 MHz = 94 × 10⁶ Hz.\n2. Apply λ = c / f = 3.0×10⁸ / 94×10⁶ = 3.19 m.'
         }
       ],
       mastery: {},
@@ -948,6 +962,11 @@
           const m = state.mastery[q.id];
           return m && m.wrong > 0 && !m.mastered;
         });
+      } else if (mode === 'new') {
+        list = list.filter(q => {
+          const m = state.mastery[q.id];
+          return !m || ((m.correct || 0) === 0 && (m.wrong || 0) === 0);
+        });
       }
       return [...list];
     }
@@ -989,19 +1008,24 @@
               ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Needs Review</span>`
               : `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">New</span>`);
         const hasDiagram = typeof q.diagram === 'string' && q.diagram.toLowerCase().includes('<svg');
+        const isNumeric = q.type === 'numeric';
+        const answerSummary = isNumeric
+          ? `Answer: <strong class="text-slate-700">${escapeHtml(q.answerValue)}${q.unit ? ' ' + escapeHtml(q.unit) : ''}</strong>`
+          : `Answer: <strong class="text-slate-700">${labels[q.answer] || '?'}</strong> — ${escapeHtml(q.options?.[q.answer] || '')}`;
         return `
           <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700">${escapeHtml(q.topic || 'General')}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white border border-slate-200 text-slate-600">${escapeHtml(q.paper || 'Practice')}</span>
+                ${isNumeric ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Calc</span>` : ''}
                 ${hasDiagram ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Diagram</span>` : ''}
                 ${statusBadge}
               </div>
               <button type="button" data-del-id="${escapeHtml(q.id)}" class="del-q-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition">Delete</button>
             </div>
             <p class="text-xs sm:text-sm font-medium text-slate-800 whitespace-pre-line">${escapeHtml(String(q.question || '').replace(/\\n/g, '\n'))}</p>
-            <p class="text-[11px] text-slate-500">Answer: <strong class="text-slate-700">${labels[q.answer] || '?'}</strong> — ${escapeHtml(q.options?.[q.answer] || '')}</p>
+            <p class="text-[11px] text-slate-500">${answerSummary}</p>
           </div>
         `;
       }).join('');
@@ -1228,7 +1252,8 @@
           if (!incomingQs.length) return showToast('No questions found in JSON file.', true);
 
           incomingQs.forEach(q => {
-            if (!q || !q.question || !Array.isArray(q.options)) return;
+            const isNumeric = q && q.type === 'numeric' && typeof q.answerValue !== 'undefined';
+            if (!q || !q.question || (!isNumeric && !Array.isArray(q.options))) return;
             const subjId = q.subjectId || state.activeSubjectId;
             const subj = state.subjects.find(s => s.id === subjId);
             const topic = (q.topic || 'General').trim();
@@ -1236,18 +1261,33 @@
 
             const qId = q.id || `imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
             const idx = state.questions.findIndex(ex => ex.id === qId);
-            const cleanQ = {
-              id: qId,
-              subjectId: subjId,
-              topic,
-              paper: q.paper || 'Imported',
-              question: q.question,
-              diagram: q.diagram || '',
-              options: q.options,
-              answer: typeof q.answer === 'number' ? q.answer : 0,
-              explanation: q.explanation || '',
-              framework: q.framework || ''
-            };
+            const cleanQ = isNumeric
+              ? {
+                  id: qId,
+                  subjectId: subjId,
+                  topic,
+                  paper: q.paper || 'Imported',
+                  type: 'numeric',
+                  question: q.question,
+                  diagram: q.diagram || '',
+                  answerValue: Number(q.answerValue),
+                  tolerance: typeof q.tolerance === 'number' ? q.tolerance : undefined,
+                  unit: q.unit || '',
+                  explanation: q.explanation || '',
+                  framework: q.framework || ''
+                }
+              : {
+                  id: qId,
+                  subjectId: subjId,
+                  topic,
+                  paper: q.paper || 'Imported',
+                  question: q.question,
+                  diagram: q.diagram || '',
+                  options: q.options,
+                  answer: typeof q.answer === 'number' ? q.answer : 0,
+                  explanation: q.explanation || '',
+                  framework: q.framework || ''
+                };
             if (idx >= 0) {
               state.questions[idx] = cleanQ;
               updatedQ++;
@@ -1438,6 +1478,35 @@
       });
       $('feedbackBox').classList.add('hidden');
 
+      if (q.type === 'numeric') {
+        const unitLabel = q.unit ? `<span class="text-sm font-semibold text-slate-600 shrink-0">${escapeHtml(q.unit)}</span>` : '';
+        $('optionsContainer').innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div class="flex-1 flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-500">
+                <input id="numericAnswerInput" type="text" inputmode="decimal" placeholder="Enter exact value (e.g., 3.19 or 5e-7)" class="w-full text-sm sm:text-base font-medium text-slate-900 bg-transparent focus:outline-none" />
+                ${unitLabel}
+              </div>
+              <button id="checkNumericBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition shrink-0">
+                Check Answer
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">Tip: Accepts decimals, fractions (e.g. 3/4), or scientific notation (e.g. 3e8, 5EXP-7).</p>
+          </div>
+        `;
+        const inputEl = $('numericAnswerInput');
+        const btnEl = $('checkNumericBtn');
+        btnEl.addEventListener('click', () => handleNumericAnswer(inputEl.value));
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleNumericAnswer(inputEl.value);
+          }
+        });
+        inputEl.focus();
+        return;
+      }
+
       const labels = ['A', 'B', 'C', 'D'];
       $('optionsContainer').innerHTML = q.options.map((opt, idx) => `
         <button type="button" data-opt="${idx}" class="opt-btn w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50/50 hover:border-blue-300 transition">
@@ -1484,6 +1553,66 @@
       } else {
         fb.classList.add('bg-rose-50/70', 'border-rose-200');
         $('feedbackTitle').textContent = `Incorrect — Correct Answer: ${['A', 'B', 'C', 'D'][q.answer]}`;
+        $('feedbackTitle').className = 'text-sm font-bold text-rose-700';
+      }
+      $('feedbackExplanation').textContent = String(q.explanation || '').replace(/\\n/g, '\n');
+      if (q.framework) {
+        $('feedbackFramework').textContent = String(q.framework).replace(/\\n/g, '\n');
+        $('feedbackFrameworkBox').classList.remove('hidden');
+      } else {
+        $('feedbackFrameworkBox').classList.add('hidden');
+      }
+      $('nextQuestionBtn').textContent = quizIndex + 1 >= quizQueue.length ? 'Finish Round ✓' : 'Next Question →';
+    }
+
+    function parseNumericInput(raw) {
+      let s = String(raw || '').trim()
+        .replace(/,/g, '')
+        .replace(/\s+/g, '')
+        .replace(/×10\^/gi, 'e')
+        .replace(/x10\^/gi, 'e')
+        .replace(/EXP/gi, 'e');
+      if (!s) return NaN;
+      if (/^[+-]?\d+(\.\d+)?\/[+-]?\d+(\.\d+)?$/.test(s)) {
+        const [num, den] = s.split('/').map(Number);
+        return den !== 0 ? num / den : NaN;
+      }
+      return Number(s);
+    }
+
+    function handleNumericAnswer(rawInput) {
+      if (answeredCurrent) return;
+      const userVal = parseNumericInput(rawInput);
+      if (!Number.isFinite(userVal)) {
+        return showToast('Please enter a valid number.', true);
+      }
+      answeredCurrent = true;
+      const q = quizQueue[quizIndex];
+      const target = Number(q.answerValue);
+      const tol = typeof q.tolerance === 'number' ? q.tolerance : Math.abs(target) * 0.02;
+      const isCorrect = Math.abs(userVal - target) <= tol;
+      roundAnswered++;
+      if (isCorrect) roundCorrect++;
+      roundResults[q.id] = isCorrect;
+
+      const liveAcc = Math.round((roundCorrect / roundAnswered) * 100);
+      $('liveAccuracyText').textContent = `Accuracy: ${liveAcc}%`;
+
+      const inputEl = $('numericAnswerInput');
+      const btnEl = $('checkNumericBtn');
+      if (inputEl) inputEl.disabled = true;
+      if (btnEl) btnEl.disabled = true;
+
+      const fb = $('feedbackBox');
+      fb.classList.remove('hidden', 'bg-emerald-50/70', 'border-emerald-200', 'bg-rose-50/70', 'border-rose-200');
+      const unitStr = q.unit ? ` ${q.unit}` : '';
+      if (isCorrect) {
+        fb.classList.add('bg-emerald-50/70', 'border-emerald-200');
+        $('feedbackTitle').textContent = `Correct! (${target}${unitStr})`;
+        $('feedbackTitle').className = 'text-sm font-bold text-emerald-700';
+      } else {
+        fb.classList.add('bg-rose-50/70', 'border-rose-200');
+        $('feedbackTitle').textContent = `Incorrect — Correct Answer: ${target}${unitStr} (±${tol})`;
         $('feedbackTitle').className = 'text-sm font-bold text-rose-700';
       }
       $('feedbackExplanation').textContent = String(q.explanation || '').replace(/\\n/g, '\n');
