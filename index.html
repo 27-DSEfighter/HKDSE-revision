@@ -38,7 +38,7 @@
         <div class="truncate">
           <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">HKDSE Revision Studio</h1>
           <p id="syncStatusText" class="text-[11px] text-slate-500 flex items-center gap-1.5">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local storage ready
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sign in with Google to sync
           </p>
         </div>
       </div>
@@ -163,6 +163,7 @@
 
       <!-- Focused Active Quiz View (Shown after Start) -->
       <div id="quizCard" class="hidden space-y-4">
+        <!-- Minimal Formal In-Quiz Header -->
         <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6 py-3.5 shadow-sm flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <span id="qProgressText" class="text-xs sm:text-sm font-bold text-slate-900">1 / 10</span>
@@ -184,6 +185,7 @@
           </div>
         </div>
 
+        <!-- Question Card Body -->
         <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
           <div class="flex flex-wrap items-center gap-2">
             <span id="qTopicBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">Topic</span>
@@ -193,6 +195,7 @@
           <p id="qStemText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line"></p>
 
           <div id="qDiagramContainer" class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4 space-y-2.5">
+            <!-- Pen toolbar for annotating diagram -->
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
               <div class="flex items-center gap-1.5">
                 <span class="text-[11px] font-semibold text-slate-500 mr-1">Pen:</span>
@@ -205,6 +208,7 @@
                 Clear Drawing
               </button>
             </div>
+            <!-- Image + transparent drawing canvas overlay -->
             <div id="qDiagramStage" class="relative mx-auto w-full flex justify-center items-center overflow-hidden rounded-lg bg-white border border-slate-100 touch-none select-none">
               <div id="qDiagramImgWrap" class="w-full flex justify-center"></div>
               <canvas id="qDiagramCanvas" class="absolute inset-0 w-full h-full cursor-crosshair touch-none"></canvas>
@@ -213,6 +217,7 @@
 
           <div id="optionsContainer" class="space-y-2.5"></div>
 
+          <!-- Instant Feedback Box -->
           <div id="feedbackBox" class="hidden rounded-2xl border p-4 space-y-3 fade-in">
             <p id="feedbackTitle" class="text-sm font-bold"></p>
             <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
@@ -227,6 +232,7 @@
             </div>
           </div>
 
+          <!-- Scratchpad / Draft Space at the bottom of the question -->
           <div id="draftSpaceContainer" class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -279,39 +285,12 @@
     <!-- TAB 2: MANAGE & UPLOAD -->
     <section id="tab-manage" class="hidden space-y-6 fade-in">
 
-      <!-- Available Public Question Banks (GitHub Pages /banks/) -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Available Question Banks</h2>
-            <p class="text-xs text-slate-500">Import directly into your app or download JSON from GitHub Pages (zero Firestore quota cost).</p>
-          </div>
-          <button id="adminUploadBankBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-            Upload Active Subject to Firebase
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
-                <th class="py-2.5 pr-3">Subject</th>
-                <th class="py-2.5 px-3">Topic</th>
-                <th class="py-2.5 pl-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="publicBanksTableBody">
-              <tr><td colspan="3" class="py-3 text-slate-400">Checking /banks/index.json...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
       <!-- Prominent Import Card (.json / .md) -->
       <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
           <h2 class="text-base font-bold text-blue-950">Import Question Bank (.json or .md)</h2>
           <p class="text-xs sm:text-sm text-blue-800/80">
-            Upload your exported <code>.json</code> or Markdown (<code>.md</code>) file locally to load or update topics and questions.
+            Upload your exported <code>.json</code> or Markdown (<code>.md</code>) file directly to load or update topics and questions.
           </p>
         </div>
         <label class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2 shrink-0">
@@ -383,6 +362,7 @@
 
     <!-- TAB 3: PROGRESS & TOPICS -->
     <section id="tab-stats" class="hidden space-y-5 fade-in">
+      <!-- Progress Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
           <div>
@@ -417,6 +397,7 @@
         <div id="topicBreakdownList" class="space-y-3"></div>
       </div>
 
+      <!-- Recent Rounds & Time per Question -->
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="border-b border-slate-100 pb-3">
           <h2 class="text-base font-bold text-slate-900">Recent Completed Rounds</h2>
@@ -564,6 +545,7 @@
   <!-- Compact Floating Calculator Widget -->
   <div id="calcWidget" class="hidden fixed inset-x-2 bottom-2 sm:inset-x-auto sm:bottom-5 sm:right-5 z-50 w-auto max-w-sm mx-auto sm:mx-0 sm:w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden fade-in">
     <div id="calcDragHandle" class="flex flex-col sm:flex-row sm:items-center sm:justify-between px-3.5 py-2 sm:py-2.5 bg-slate-50 border-b border-slate-200 cursor-pointer sm:cursor-move select-none touch-none">
+      <!-- Mobile grab bar indicator -->
       <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-1.5 sm:hidden"></div>
       <div class="flex items-center justify-between w-full">
         <span class="text-xs font-bold text-slate-700">Scientific Calculator</span>
@@ -641,14 +623,15 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    window._firebaseModules = { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, doc, getDoc, setDoc };
+    window._firebaseModules = { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, doc, getDoc, setDoc };
     if (typeof window._initCloudSync === 'function') window._initCloudSync();
   </script>
 
   <script>
+    // Your Firebase project configuration
     const __firebase_config = JSON.stringify({
       apiKey: "AIzaSyBSbSe2GmZSczGHEEJgcLxZh2IAdl4oTjQ",
       authDomain: "hkdse-revision-studio.firebaseapp.com",
@@ -658,10 +641,15 @@
       appId: "1:71846373200:web:171576f582a36742ba2e55",
       measurementId: "G-G0RS2PVQCR"
     });
-    const ADMIN_UID = "QJEF4LqoyVU514p256mgZQ9MUFG3";
+    const __app_id = "hkdse-revision-studio";
+    // Owner UID: only this UID can read/write the shared question bank in Firestore.
+    // All other signed-in users can still use the app and sync ONLY their own progress.
+    const OWNER_UID = "QJEF4LqoyVU514p256mgZQ9MUFG3";
 
+    // --- Helpers ---
     const $ = (id) => document.getElementById(id);
     const LOCAL_STORAGE_KEY = 'hkdse_revision_studio_state_v1';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     let fbAuth = null;
     let fbDb = null;
     let fbUserId = null;
@@ -686,6 +674,7 @@
       showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
+    // --- Default Seed Data (HKDSE Physics) ---
     const defaultState = {
       activeSubjectId: 'physics',
       subjects: [
@@ -718,6 +707,74 @@
           answer: 1,
           explanation: 'For an ideal gas, intermolecular potential energy is negligible, so internal energy is purely total random kinetic energy, which depends only on N and absolute temperature T.',
           framework: '1. Recall U = (3/2) N k T for a monatomic ideal gas.\n2. Ideal gas ⇒ zero intermolecular PE.\n3. Trap: Isothermal expansion keeps T constant, so ΔU = 0.'
+        },
+        {
+          id: 'phy_2',
+          subjectId: 'physics',
+          topic: 'Force & Motion',
+          paper: 'HKDSE Physics Sample',
+          question: 'A block of mass 2 kg moves on a smooth horizontal table. A net force of 6 N acts on it for 4 s from rest. What is its final momentum?',
+          options: ['6 N s', '12 N s', '24 N s', '48 N s'],
+          answer: 2,
+          explanation: 'By impulse-momentum theorem, change in momentum Δp = F t = 6 × 4 = 24 N s. Since it starts from rest, final momentum is 24 N s.',
+          framework: '1. List knowns: m = 2 kg, F = 6 N, t = 4 s, u = 0.\n2. Use Impulse = Δp = F t directly (no need to find a or v).\n3. Check units: N s = kg m s⁻¹.'
+        },
+        {
+          id: 'phy_3',
+          subjectId: 'physics',
+          topic: 'Wave Motion',
+          paper: 'HKDSE Physics Sample',
+          question: 'When a water wave travels from a deep region to a shallow region, which quantity remains unchanged?',
+          options: ['Wave speed', 'Wavelength', 'Frequency', 'Direction of travel (for oblique incidence)'],
+          answer: 2,
+          explanation: 'Frequency is determined solely by the wave source and does not change during refraction.',
+          framework: '1. Source controls frequency f (always constant).\n2. Shallow water ⇒ speed v decreases.\n3. From v = f λ, wavelength λ decreases proportionally.'
+        },
+        {
+          id: 'phy_4',
+          subjectId: 'physics',
+          topic: 'Electricity & Magnetism',
+          paper: 'HKDSE Physics Sample',
+          question: 'Two identical resistors of resistance R are connected in parallel across a cell of negligible internal resistance. Compared with a single resistor, the total power dissipated is:',
+          options: ['halved', 'the same', 'doubled', 'quadrupled'],
+          answer: 2,
+          explanation: 'Equivalent resistance becomes R/2. With constant voltage V, P = V² / R_eq doubles.',
+          framework: '1. Identify what is constant (V across the parallel network).\n2. Choose P = V² / R.\n3. R_eq = R/2 ⇒ P_new = 2 × (V²/R).'
+        },
+        {
+          id: 'phy_5',
+          subjectId: 'physics',
+          topic: 'Radioactivity & Nuclear Energy',
+          paper: 'HKDSE Physics Sample',
+          question: 'A radioactive source has a half-life of 6 hours. What fraction of the original undecayed nuclei remains after 18 hours?',
+          options: ['1/3', '1/6', '1/8', '1/9'],
+          answer: 2,
+          explanation: '18 hours is 18 / 6 = 3 half-lives. The remaining fraction is (1/2)³ = 1/8.',
+          framework: '1. Count number of half-lives: n = t / t½ = 18 / 6 = 3.\n2. Apply N / N₀ = (1/2)ⁿ = (1/2)³ = 1/8.'
+        },
+        {
+          id: 'opt_15_1',
+          subjectId: 'physics',
+          topic: 'Optics (Ch. 15)',
+          paper: 'Ch. 15 Notes & MC',
+          question: 'Which of the following statements concerning real images is/are correct?\n\n(1) Real images are always diminished.\n(2) Real images can be photographed with a camera.\n(3) Without a screen, real images cannot be seen by the eye.',
+          options: ['(1) only', '(2) only', '(1) and (3) only', '(2) and (3) only'],
+          answer: 1,
+          explanation: 'Real images can be magnified, same-size, or diminished depending on object distance, and they can be viewed directly by the eye when rays enter it—so only (2) is correct.',
+          framework: '1. Check magnification: real images can be <, =, or > object (reject 1).\n2. Real rays converge ⇒ can be captured on film/sensor (accept 2).\n3. Eye sees diverging rays from the image even without a screen (reject 3).'
+        },
+        {
+          id: 'calc_em_test_1',
+          subjectId: 'physics',
+          topic: 'Wave Motion',
+          paper: 'Ch. 17 • Calc Test',
+          type: 'numeric',
+          question: 'A radio station broadcasts at a frequency of 94 MHz. Calculate the wavelength of the radio waves in metres (give your answer to 3 significant figures).',
+          answerValue: 3.19,
+          tolerance: 0.05,
+          unit: 'm',
+          explanation: 'Using c = fλ, λ = (3.0 × 10⁸) / (94 × 10⁶) ≈ 3.19 m.',
+          framework: '1. Convert 94 MHz = 94 × 10⁶ Hz.\n2. Apply λ = c / f = 3.0×10⁸ / 94×10⁶ = 3.19 m.'
         }
       ],
       mastery: {},
@@ -770,6 +827,7 @@
       }, 1000);
     }
 
+    // --- Persistence ---
     function setSyncStatus(mode) {
       const el = $('syncStatusText');
       if (mode === 'cloud-synced') {
@@ -777,11 +835,11 @@
       } else if (mode === 'cloud-saving') {
         el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Syncing to cloud...`;
       } else if (mode === 'local-saved') {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Saved to browser';
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sign in required to save';
       } else if (mode === 'saving') {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Saving...';
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Syncing to Firebase...';
       } else {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local storage ready';
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sign in with Google to sync';
       }
     }
 
@@ -815,25 +873,15 @@
       return merged;
     }
 
-    function buildProgressPayload(updatedAt = Date.now()) {
-      return {
-        answeringStatus: state.mastery,
-        history: state.history,
-        stats: state.stats,
-        updatedAt
-      };
-    }
-
     function applyStatePayload(data, { mergeMastery = true } = {}) {
       if (!data || typeof data !== 'object') return false;
       if (Array.isArray(data.subjects) && data.subjects.length) state.subjects = data.subjects;
       if (Array.isArray(data.questions)) state.questions = data.questions;
-      const incomingMastery = data.answeringStatus || data.mastery;
-      if (incomingMastery && typeof incomingMastery === 'object') {
+      if (data.mastery && typeof data.mastery === 'object') {
         state.mastery = mergeMastery
-          ? mergeMasteryMaps(state.mastery, incomingMastery)
+          ? mergeMasteryMaps(state.mastery, data.mastery)
           : Object.fromEntries(
-              Object.entries(incomingMastery).map(([k, v]) => [k, normalizeMasteryEntry(v)])
+              Object.entries(data.mastery).map(([k, v]) => [k, normalizeMasteryEntry(v)])
             );
       }
       if (data.stats && typeof data.stats === 'object') state.stats = data.stats;
@@ -846,59 +894,74 @@
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (!raw) return false;
-        return applyStatePayload(JSON.parse(raw));
+        return applyStatePayload(JSON.parse(raw), { mergeMastery: false });
       } catch {
         return false;
       }
     }
 
-    async function saveProgressToCloud(progressPayload) {
+    function isOwnerUser() {
+      return Boolean(OWNER_UID && fbUserId && fbUserId === OWNER_UID);
+    }
+
+    async function saveToCloud(payload) {
       if (!fbReady || !fbDb || !fbUserId || !window._firebaseModules) return;
       try {
         setSyncStatus('cloud-saving');
         const { doc, setDoc } = window._firebaseModules;
-        const ref = doc(fbDb, 'users', fbUserId, 'progress', 'state');
-        await setDoc(ref, progressPayload, { merge: true });
+
+        // 1. Every signed-in user saves ONLY their own answering status/progress
+        const progressRef = doc(fbDb, 'artifacts', appId, 'progress', fbUserId);
+        await setDoc(progressRef, {
+          mastery: payload.mastery || {},
+          stats: payload.stats || { attempts: 0, correct: 0, streak: 0, bestStreak: 0 },
+          history: payload.history || [],
+          updatedAt: Date.now()
+        }, { merge: true });
+
+        // 2. Only the owner UID can write the question bank
+        if (isOwnerUser()) {
+          const bankRef = doc(fbDb, 'artifacts', appId, 'bank', 'main');
+          await setDoc(bankRef, {
+            subjects: payload.subjects || [],
+            questions: payload.questions || [],
+            activeSubjectId: payload.activeSubjectId || 'physics',
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+
         setSyncStatus('cloud-synced');
       } catch (err) {
         console.error('Cloud save error:', err);
         setSyncStatus('local-saved');
-        showToast('Saved locally; cloud progress sync failed.', true);
+        showToast('Progress/bank sync failed. Check Firestore rules.', true);
       }
     }
 
     function saveToLocalStorage() {
-      const updatedAt = Date.now();
-      const localPayload = {
+      const payload = {
         subjects: state.subjects,
         questions: state.questions,
         mastery: state.mastery,
         stats: state.stats,
         history: state.history,
         activeSubjectId: state.activeSubjectId,
-        updatedAt
+        updatedAt: Date.now()
       };
       try {
-        setSyncStatus('saving');
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localPayload));
-        setSyncStatus(fbReady ? 'cloud-synced' : 'local-saved');
-      } catch {
-        setSyncStatus('local');
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+      } catch {}
+      if (fbReady && fbDb && fbUserId) {
+        saveToCloud(payload);
+      } else {
+        setSyncStatus('local-saved');
       }
-      if (fbReady) saveProgressToCloud(buildProgressPayload(updatedAt));
-    }
-
-    function updateAdminUi() {
-      const btn = $('adminUploadBankBtn');
-      if (!btn) return;
-      const isAdmin = Boolean(fbUserId && fbUserId === ADMIN_UID);
-      btn.classList.toggle('hidden', !isAdmin);
     }
 
     window._initCloudSync = async function () {
       if (typeof __firebase_config === 'undefined' || !window._firebaseModules) return;
       try {
-        const { initializeApp, getAuth, onAuthStateChanged, getFirestore, doc, getDoc, setDoc } = window._firebaseModules;
+        const { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, getFirestore, doc, getDoc } = window._firebaseModules;
         const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         fbAuth = getAuth(app);
@@ -909,123 +972,61 @@
           if (!user) {
             fbUserId = null;
             fbReady = false;
-            updateAdminUi();
             if (authBtnLabel) authBtnLabel.textContent = 'Sign in with Google';
-            setSyncStatus('local-saved');
+            setSyncStatus('local');
             return;
           }
 
           fbUserId = user.uid;
           fbReady = true;
-          updateAdminUi();
           if (authBtnLabel) {
-            authBtnLabel.textContent = `Sign out (${user.displayName?.split(' ')[0] || 'Google'})`;
+            authBtnLabel.textContent = user.isAnonymous
+              ? 'Sign in with Google'
+              : `Sign out (${user.displayName?.split(' ')[0] || 'Google'})`;
           }
 
-          const ref = doc(fbDb, 'users', fbUserId, 'progress', 'state');
-          const snap = await getDoc(ref);
-          const now = Date.now();
-          if (snap.exists()) {
-            applyStatePayload(snap.data(), { mergeMastery: true });
-            const mergedProgress = buildProgressPayload(now);
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
-              subjects: state.subjects,
-              questions: state.questions,
-              mastery: state.mastery,
-              stats: state.stats,
-              history: state.history,
-              activeSubjectId: state.activeSubjectId,
-              updatedAt: now
-            }));
-            await setDoc(ref, mergedProgress, { merge: true });
-            renderAll();
-            showQuizLobby();
-          } else {
-            await setDoc(ref, buildProgressPayload(now), { merge: true });
+          // Load the current user's own progress/answering status
+          const progressRef = doc(fbDb, 'artifacts', appId, 'progress', fbUserId);
+          const progressSnap = await getDoc(progressRef);
+          if (progressSnap.exists()) {
+            applyStatePayload(progressSnap.data(), { mergeMastery: false });
           }
+
+          // Only OWNER_UID reads/writes the shared question bank from Firestore
+          if (isOwnerUser()) {
+            const bankRef = doc(fbDb, 'artifacts', appId, 'bank', 'main');
+            const bankSnap = await getDoc(bankRef);
+            if (bankSnap.exists()) {
+              applyStatePayload(bankSnap.data(), { mergeMastery: true });
+            } else {
+              await saveToCloud({
+                subjects: state.subjects,
+                questions: state.questions,
+                mastery: state.mastery,
+                stats: state.stats,
+                history: state.history,
+                activeSubjectId: state.activeSubjectId,
+                updatedAt: Date.now()
+              });
+            }
+          }
+
+          renderAll();
+          showQuizLobby();
           setSyncStatus('cloud-synced');
         });
+
+        if (!fbAuth.currentUser) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(fbAuth, __initial_auth_token);
+          } else {
+            await signInAnonymously(fbAuth);
+          }
+        }
       } catch (err) {
         console.error('Firebase init error:', err);
       }
     };
-
-    // --- GitHub Pages /banks/ Catalog & Admin Upload ---
-    async function loadPublicBanksCatalog() {
-      const tbody = $('publicBanksTableBody');
-      if (!tbody) return;
-      try {
-        const res = await fetch('./banks/index.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('Catalog missing');
-        const banks = await res.json();
-        if (!Array.isArray(banks) || !banks.length) {
-          tbody.innerHTML = `<tr><td colspan="3" class="py-3 text-slate-400">No question banks published yet.</td></tr>`;
-          return;
-        }
-        tbody.innerHTML = banks.map((bank, i) => `
-          <tr class="border-b border-slate-100 last:border-0">
-            <td class="py-2.5 pr-3 font-semibold text-slate-800">${escapeHtml(bank.subject || 'Subject')}</td>
-            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(bank.title || bank.id || 'Bank')}</td>
-            <td class="py-2.5 pl-3 text-right space-x-2 whitespace-nowrap">
-              <button type="button" data-bank-idx="${i}" class="direct-import-btn px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
-                Import Directly
-              </button>
-              <a href="${escapeHtml(bank.file)}" download class="inline-block px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-                Download JSON
-              </a>
-            </td>
-          </tr>
-        `).join('');
-
-        tbody.querySelectorAll('.direct-import-btn').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const idx = Number(btn.getAttribute('data-bank-idx'));
-            const bank = banks[idx];
-            if (!bank?.file) return;
-            btn.disabled = true;
-            btn.textContent = 'Importing...';
-            try {
-              const r = await fetch(bank.file);
-              if (!r.ok) throw new Error('Fetch failed');
-              const data = await r.json();
-              importJsonPayload(data);
-            } catch (err) {
-              console.error(err);
-              showToast('Could not import bank directly.', true);
-            } finally {
-              btn.disabled = false;
-              btn.textContent = 'Import Directly';
-            }
-          });
-        });
-      } catch {
-        tbody.innerHTML = `<tr><td colspan="3" class="py-3 text-slate-400">Add <code>banks/index.json</code> to your GitHub Pages repo to enable one-click imports.</td></tr>`;
-      }
-    }
-
-    $('adminUploadBankBtn').addEventListener('click', async () => {
-      if (!fbDb || !fbUserId || fbUserId !== ADMIN_UID || !window._firebaseModules) {
-        return showToast('Only admin can upload question banks.', true);
-      }
-      const subj = getActiveSubject();
-      const qs = getSubjectQuestions();
-      if (!subj || !qs.length) return showToast('No questions in active subject to upload.', true);
-
-      try {
-        const { doc, setDoc } = window._firebaseModules;
-        await setDoc(doc(fbDb, 'publicBanks', subj.id), {
-          subjectId: subj.id,
-          subjectName: subj.name,
-          topics: subj.topics,
-          questions: qs,
-          updatedAt: Date.now()
-        });
-        showToast(`Uploaded ${qs.length} questions (${subj.name}) to publicBanks/${subj.id}.`);
-      } catch (err) {
-        console.error(err);
-        showToast('Firebase upload failed.', true);
-      }
-    });
 
     // --- State Helpers ---
     function getActiveSubject() {
@@ -1076,6 +1077,7 @@
       return copy;
     }
 
+    // --- Question Bank & Progress Rendering ---
     function renderQuestionBank() {
       const container = $('questionBankList');
       if (!container) return;
@@ -1154,6 +1156,7 @@
       if (!subj) return;
       const qs = getSubjectQuestions();
 
+      // 1. Round Accuracy Trend SVG
       const accContainer = $('accuracyChartContainer');
       const rounds = (state.history || []).filter(h => h.subjectId === state.activeSubjectId).slice(-12);
       if (accContainer) {
@@ -1187,6 +1190,7 @@
         }
       }
 
+      // 2. Topic Bar Chart & Breakdown
       const barContainer = $('topicBarChartContainer');
       const breakdownEl = $('topicBreakdownList');
       const topics = subj.topics || [];
@@ -1255,6 +1259,7 @@
         });
       }
 
+      // 3. Recent Completed Rounds
       const historyEl = $('roundHistoryList');
       if (historyEl) {
         const recent = [...rounds].reverse();
@@ -1280,6 +1285,7 @@
       }
     }
 
+    // --- Import / Export Logic (.json & .md) ---
     function parseMarkdownQuestions(text) {
       const blocks = text.split(/\n(?=###\s+|\*\*Q\d+|Q\d+[\.\):]\s+)/i).map(b => b.trim()).filter(Boolean);
       const parsed = [];
@@ -1328,89 +1334,6 @@
       return parsed;
     }
 
-    function importJsonPayload(data) {
-      let addedSubjects = 0;
-      let addedQ = 0;
-      let updatedQ = 0;
-
-      if (Array.isArray(data.subjects)) {
-        data.subjects.forEach(inSubj => {
-          if (!inSubj || !inSubj.id) return;
-          const existing = state.subjects.find(s => s.id === inSubj.id);
-          if (existing) {
-            if (Array.isArray(inSubj.topics)) {
-              inSubj.topics.forEach(t => {
-                if (!existing.topics.includes(t)) existing.topics.push(t);
-              });
-            }
-          } else {
-            state.subjects.push({
-              id: inSubj.id,
-              name: inSubj.name || inSubj.id,
-              topics: Array.isArray(inSubj.topics) ? [...inSubj.topics] : []
-            });
-            addedSubjects++;
-          }
-        });
-      }
-
-      const incomingQs = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
-      if (!incomingQs.length) {
-        showToast('No questions found in JSON file.', true);
-        return;
-      }
-
-      incomingQs.forEach(q => {
-        const isNumeric = q && q.type === 'numeric' && typeof q.answerValue !== 'undefined';
-        if (!q || !q.question || (!isNumeric && !Array.isArray(q.options))) return;
-        const subjId = q.subjectId || state.activeSubjectId;
-        const subj = state.subjects.find(s => s.id === subjId);
-        const topic = (q.topic || 'General').trim();
-        if (subj && !subj.topics.includes(topic)) subj.topics.push(topic);
-
-        const qId = q.id || `imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const idx = state.questions.findIndex(ex => ex.id === qId);
-        const cleanQ = isNumeric
-          ? {
-              id: qId,
-              subjectId: subjId,
-              topic,
-              paper: q.paper || 'Imported',
-              type: 'numeric',
-              question: q.question,
-              diagram: q.diagram || '',
-              answerValue: Number(q.answerValue),
-              tolerance: typeof q.tolerance === 'number' ? q.tolerance : undefined,
-              unit: q.unit || '',
-              explanation: q.explanation || '',
-              framework: q.framework || ''
-            }
-          : {
-              id: qId,
-              subjectId: subjId,
-              topic,
-              paper: q.paper || 'Imported',
-              question: q.question,
-              diagram: q.diagram || '',
-              options: q.options,
-              answer: typeof q.answer === 'number' ? q.answer : 0,
-              explanation: q.explanation || '',
-              framework: q.framework || ''
-            };
-        if (idx >= 0) {
-          state.questions[idx] = cleanQ;
-          updatedQ++;
-        } else {
-          state.questions.push(cleanQ);
-          addedQ++;
-        }
-      });
-
-      saveToLocalStorage();
-      renderAll();
-      showToast(`Imported: ${addedQ} added, ${updatedQ} updated${addedSubjects ? `, ${addedSubjects} new subject(s)` : ''}.`);
-    }
-
     function handleImportFile(file) {
       if (!file) return;
       const reader = new FileReader();
@@ -1436,7 +1359,84 @@
             return;
           }
 
-          importJsonPayload(JSON.parse(content));
+          const data = JSON.parse(content);
+          let addedSubjects = 0;
+          let addedQ = 0;
+          let updatedQ = 0;
+
+          if (Array.isArray(data.subjects)) {
+            data.subjects.forEach(inSubj => {
+              if (!inSubj || !inSubj.id) return;
+              const existing = state.subjects.find(s => s.id === inSubj.id);
+              if (existing) {
+                if (Array.isArray(inSubj.topics)) {
+                  inSubj.topics.forEach(t => {
+                    if (!existing.topics.includes(t)) existing.topics.push(t);
+                  });
+                }
+              } else {
+                state.subjects.push({
+                  id: inSubj.id,
+                  name: inSubj.name || inSubj.id,
+                  topics: Array.isArray(inSubj.topics) ? [...inSubj.topics] : []
+                });
+                addedSubjects++;
+              }
+            });
+          }
+
+          const incomingQs = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+          if (!incomingQs.length) return showToast('No questions found in JSON file.', true);
+
+          incomingQs.forEach(q => {
+            const isNumeric = q && q.type === 'numeric' && typeof q.answerValue !== 'undefined';
+            if (!q || !q.question || (!isNumeric && !Array.isArray(q.options))) return;
+            const subjId = q.subjectId || state.activeSubjectId;
+            const subj = state.subjects.find(s => s.id === subjId);
+            const topic = (q.topic || 'General').trim();
+            if (subj && !subj.topics.includes(topic)) subj.topics.push(topic);
+
+            const qId = q.id || `imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            const idx = state.questions.findIndex(ex => ex.id === qId);
+            const cleanQ = isNumeric
+              ? {
+                  id: qId,
+                  subjectId: subjId,
+                  topic,
+                  paper: q.paper || 'Imported',
+                  type: 'numeric',
+                  question: q.question,
+                  diagram: q.diagram || '',
+                  answerValue: Number(q.answerValue),
+                  tolerance: typeof q.tolerance === 'number' ? q.tolerance : undefined,
+                  unit: q.unit || '',
+                  explanation: q.explanation || '',
+                  framework: q.framework || ''
+                }
+              : {
+                  id: qId,
+                  subjectId: subjId,
+                  topic,
+                  paper: q.paper || 'Imported',
+                  question: q.question,
+                  diagram: q.diagram || '',
+                  options: q.options,
+                  answer: typeof q.answer === 'number' ? q.answer : 0,
+                  explanation: q.explanation || '',
+                  framework: q.framework || ''
+                };
+            if (idx >= 0) {
+              state.questions[idx] = cleanQ;
+              updatedQ++;
+            } else {
+              state.questions.push(cleanQ);
+              addedQ++;
+            }
+          });
+
+          saveToLocalStorage();
+          renderAll();
+          showToast(`Imported: ${addedQ} added, ${updatedQ} updated${addedSubjects ? `, ${addedSubjects} new subject(s)` : ''}.`);
         } catch (err) {
           console.error('Import error:', err);
           showToast('Invalid JSON or Markdown file.', true);
@@ -1445,20 +1445,24 @@
       reader.readAsText(file);
     }
 
+    // --- Rendering ---
     function renderAll() {
       const subj = getActiveSubject();
       if (!subj) return;
 
+      // Subject switcher
       $('subjectSelect').innerHTML = state.subjects.map(s =>
         `<option value="${s.id}" ${s.id === state.activeSubjectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
       ).join('');
 
+      // Topic selects
       const currentTopic = $('quizTopicFilter').value || 'ALL';
       $('quizTopicFilter').innerHTML = `<option value="ALL">All Topics</option>` +
         subj.topics.map(t => `<option value="${escapeHtml(t)}" ${t === currentTopic ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
 
       $('qFormTopic').innerHTML = subj.topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
 
+      // Quick stats
       const qs = getSubjectQuestions();
       const masteredCount = qs.filter(q => state.mastery[q.id]?.mastered).length;
       const attempts = state.stats?.attempts || 0;
@@ -1473,7 +1477,6 @@
       updateSetupQuestionCount();
       renderQuestionBank();
       renderProgressCharts();
-      updateAdminUi();
     }
 
     function updateSetupQuestionCount() {
@@ -1489,6 +1492,7 @@
       }
     }
 
+    // --- Quiz Flow ---
     function showQuizLobby() {
       isQuizActive = false;
       stopStopwatch();
@@ -1573,28 +1577,44 @@
       const diagEl = $('qDiagramContainer');
       const diagImgWrap = $('qDiagramImgWrap');
       const rawDiag = typeof q.diagram === 'string'
-        ? q.diagram.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\\"/g, '"').replace(/\\'/g, "'").trim()
+        ? q.diagram
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+            .replace(/\\"/g, '"')
+            .replace(/\\'/g, "'")
+            .trim()
         : '';
       if (rawDiag && rawDiag.toLowerCase().includes('<svg')) {
         let svgStr = rawDiag;
-        if (!/xmlns=/i.test(svgStr)) svgStr = svgStr.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+        if (!/xmlns=/i.test(svgStr)) {
+          svgStr = svgStr.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
         const parser = new DOMParser();
         const docSvg = parser.parseFromString(svgStr, 'image/svg+xml');
         const svgNode = docSvg.querySelector('svg');
         if (svgNode && svgNode.children.length > 0 && !docSvg.querySelector('parsererror')) {
+          const vb = (svgNode.getAttribute('viewBox') || '').trim().split(/\s+/).map(Number);
+          const wAttr = (vb.length === 4 && vb[2] > 0) ? ` width="${Math.min(480, vb[2])}"` : '';
+          const hAttr = (vb.length === 4 && vb[2] > 0 && vb[3] > 0) ? ` height="${Math.round((Math.min(480, vb[2]) * vb[3]) / vb[2])}"` : '';
           const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-          diagImgWrap.innerHTML = `<img id="qDiagramImg" src="${dataUrl}" alt="Question diagram" style="display:block;margin:0 auto;max-width:100%;height:auto;pointer-events:none;user-select:none;" />`;
+          diagImgWrap.innerHTML = `<img id="qDiagramImg" src="${dataUrl}" alt="Question diagram"${wAttr}${hAttr} style="display:block;margin:0 auto;max-width:100%;height:auto;pointer-events:none;user-select:none;" />`;
         } else {
-          diagImgWrap.innerHTML = `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Diagram data is empty or corrupted.</p>`;
+          diagImgWrap.innerHTML = `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Diagram data is empty or corrupted. Please re-import the latest JSON file.</p>`;
         }
         diagEl.classList.remove('hidden');
-        requestAnimationFrame(() => resizeCanvasToDisplay($('qDiagramCanvas'), true));
+        requestAnimationFrame(() => {
+          resizeCanvasToDisplay($('qDiagramCanvas'), true);
+        });
       } else {
         diagImgWrap.innerHTML = '';
         diagEl.classList.add('hidden');
       }
       if ($('draftNotesInput')) $('draftNotesInput').value = '';
-      requestAnimationFrame(() => resizeCanvasToDisplay($('draftCanvas'), true));
+      requestAnimationFrame(() => {
+        resizeCanvasToDisplay($('draftCanvas'), true);
+      });
       $('feedbackBox').classList.add('hidden');
 
       if (q.type === 'numeric') {
@@ -1610,6 +1630,7 @@
                 Check Answer
               </button>
             </div>
+            <p class="text-[11px] text-slate-500">Tip: Accepts decimals, fractions (e.g. 3/4), or scientific notation (e.g. 3e8, 5EXP-7).</p>
           </div>
         `;
         const inputEl = $('numericAnswerInput');
@@ -1647,14 +1668,19 @@
       if (isCorrect) roundCorrect++;
       roundResults[q.id] = isCorrect;
 
-      $('liveAccuracyText').textContent = `Accuracy: ${Math.round((roundCorrect / roundAnswered) * 100)}%`;
+      const liveAcc = Math.round((roundCorrect / roundAnswered) * 100);
+      $('liveAccuracyText').textContent = `Accuracy: ${liveAcc}%`;
 
       $('optionsContainer').querySelectorAll('.opt-btn').forEach((btn, idx) => {
         btn.disabled = true;
         btn.classList.remove('hover:bg-blue-50/50', 'hover:border-blue-300');
-        if (idx === q.answer) btn.classList.add('bg-emerald-50', 'border-emerald-400');
-        else if (idx === selectedIdx && !isCorrect) btn.classList.add('bg-rose-50', 'border-rose-400');
-        else btn.classList.add('opacity-60');
+        if (idx === q.answer) {
+          btn.classList.add('bg-emerald-50', 'border-emerald-400');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add('bg-rose-50', 'border-rose-400');
+        } else {
+          btn.classList.add('opacity-60');
+        }
       });
 
       const fb = $('feedbackBox');
@@ -1679,7 +1705,12 @@
     }
 
     function parseNumericInput(raw) {
-      const s = String(raw || '').trim().replace(/,/g, '').replace(/\s+/g, '').replace(/×10\^/gi, 'e').replace(/x10\^/gi, 'e').replace(/EXP/gi, 'e');
+      let s = String(raw || '').trim()
+        .replace(/,/g, '')
+        .replace(/\s+/g, '')
+        .replace(/×10\^/gi, 'e')
+        .replace(/x10\^/gi, 'e')
+        .replace(/EXP/gi, 'e');
       if (!s) return NaN;
       if (/^[+-]?\d+(\.\d+)?\/[+-]?\d+(\.\d+)?$/.test(s)) {
         const [num, den] = s.split('/').map(Number);
@@ -1691,7 +1722,9 @@
     function handleNumericAnswer(rawInput) {
       if (answeredCurrent) return;
       const userVal = parseNumericInput(rawInput);
-      if (!Number.isFinite(userVal)) return showToast('Please enter a valid number.', true);
+      if (!Number.isFinite(userVal)) {
+        return showToast('Please enter a valid number.', true);
+      }
       answeredCurrent = true;
       const q = quizQueue[quizIndex];
       const target = Number(q.answerValue);
@@ -1701,9 +1734,13 @@
       if (isCorrect) roundCorrect++;
       roundResults[q.id] = isCorrect;
 
-      $('liveAccuracyText').textContent = `Accuracy: ${Math.round((roundCorrect / roundAnswered) * 100)}%`;
-      if ($('numericAnswerInput')) $('numericAnswerInput').disabled = true;
-      if ($('checkNumericBtn')) $('checkNumericBtn').disabled = true;
+      const liveAcc = Math.round((roundCorrect / roundAnswered) * 100);
+      $('liveAccuracyText').textContent = `Accuracy: ${liveAcc}%`;
+
+      const inputEl = $('numericAnswerInput');
+      const btnEl = $('checkNumericBtn');
+      if (inputEl) inputEl.disabled = true;
+      if (btnEl) btnEl.disabled = true;
 
       const fb = $('feedbackBox');
       fb.classList.remove('hidden', 'bg-emerald-50/70', 'border-emerald-200', 'bg-rose-50/70', 'border-rose-200');
@@ -1728,8 +1765,9 @@
     }
 
     function nextQuestion() {
-      if (quizIndex + 1 >= quizQueue.length) finishQuizRound();
-      else {
+      if (quizIndex + 1 >= quizQueue.length) {
+        finishQuizRound();
+      } else {
         quizIndex++;
         renderCurrentQuestion();
       }
@@ -1789,25 +1827,45 @@
       $('summaryScoreText').textContent = `You scored ${roundCorrect} / ${total} (${accuracy}%)${timeNote}`;
     }
 
+    // --- Casio-style Calculator Evaluator ---
     function evalCasio(expr) {
       let s = String(expr)
-        .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
-        .replace(/π/g, `(${Math.PI})`).replace(/Ans/g, `(${calcLastAns})`).replace(/²/g, '**2');
-      s = s.replace(/(\d|\))E([+\-]?\d+)/g, '$1*(10**($2))').replace(/E([+\-]?\d+)/g, '(10**($1))');
-      s = s.replace(/(\d)(asin|acos|atan|sin|cos|tan|√|\()/g, '$1*$2').replace(/(\))(\d|asin|acos|atan|sin|cos|tan|√|\()/g, '$1*$2');
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/−/g, '-')
+        .replace(/π/g, `(${Math.PI})`)
+        .replace(/Ans/g, `(${calcLastAns})`)
+        .replace(/²/g, '**2');
+
+      // Handle scientific notation: e.g. 3E8, 1.5E-3, or standalone E8 -> 10**8
+      s = s.replace(/(\d|\))E([+\-]?\d+)/g, '$1*(10**($2))');
+      s = s.replace(/E([+\-]?\d+)/g, '(10**($1))');
+
+      s = s.replace(/(\d)(asin|acos|atan|sin|cos|tan|√|\()/g, '$1*$2');
+      s = s.replace(/(\))(\d|asin|acos|atan|sin|cos|tan|√|\()/g, '$1*$2');
+
       const factor = calcDegMode ? '(Math.PI/180)*' : '';
       const invFactor = calcDegMode ? '(180/Math.PI)*' : '';
-      s = s.replace(/asin\(/g, '__ASIN__(').replace(/acos\(/g, '__ACOS__(').replace(/atan\(/g, '__ATAN__(');
-      s = s.replace(/sin\(/g, `Math.sin(${factor}`).replace(/cos\(/g, `Math.cos(${factor}`).replace(/tan\(/g, `Math.tan(${factor}`);
-      s = s.replace(/__ASIN__\(/g, `${invFactor}Math.asin(`).replace(/__ACOS__\(/g, `${invFactor}Math.acos(`).replace(/__ATAN__\(/g, `${invFactor}Math.atan(`);
+      // Use temporary placeholders so sin/cos/tan replacements do not match inside asin/acos/atan
+      s = s.replace(/asin\(/g, '__ASIN__(');
+      s = s.replace(/acos\(/g, '__ACOS__(');
+      s = s.replace(/atan\(/g, '__ATAN__(');
+      s = s.replace(/sin\(/g, `Math.sin(${factor}`);
+      s = s.replace(/cos\(/g, `Math.cos(${factor}`);
+      s = s.replace(/tan\(/g, `Math.tan(${factor}`);
+      s = s.replace(/__ASIN__\(/g, `${invFactor}Math.asin(`);
+      s = s.replace(/__ACOS__\(/g, `${invFactor}Math.acos(`);
+      s = s.replace(/__ATAN__\(/g, `${invFactor}Math.atan(`);
       s = s.replace(/√\(/g, 'Math.sqrt(');
+
       const openCount = (s.match(/\(/g) || []).length;
       const closeCount = (s.match(/\)/g) || []).length;
       if (openCount > closeCount) s += ')'.repeat(openCount - closeCount);
+
       return Function(`"use strict"; return (${s});`)();
     }
 
-    // Event listeners
+    // --- Navigation & Event Listeners ---
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-tab');
@@ -1815,12 +1873,11 @@
           b.className = 'tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
         });
         btn.className = 'tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition';
-        ['quiz', 'manage', 'stats'].forEach(id => $(`tab-${id}`).classList.toggle('hidden', id !== target));
+        ['quiz', 'manage', 'stats'].forEach(id => {
+          $(`tab-${id}`).classList.toggle('hidden', id !== target);
+        });
         if (target === 'stats') renderProgressCharts();
-        if (target === 'manage') {
-          renderQuestionBank();
-          loadPublicBanksCatalog();
-        }
+        if (target === 'manage') renderQuestionBank();
       });
     });
 
@@ -1831,11 +1888,25 @@
       showQuizLobby();
     });
 
-    $('importBackupInput').addEventListener('change', (e) => { handleImportFile(e.target.files?.[0]); e.target.value = ''; });
-    $('manageImportInput').addEventListener('change', (e) => { handleImportFile(e.target.files?.[0]); e.target.value = ''; });
-
+    // Import & Export Listeners
+    $('importBackupInput').addEventListener('change', (e) => {
+      handleImportFile(e.target.files?.[0]);
+      e.target.value = '';
+    });
+    $('manageImportInput').addEventListener('change', (e) => {
+      handleImportFile(e.target.files?.[0]);
+      e.target.value = '';
+    });
     $('exportBackupBtn').addEventListener('click', () => {
-      const payload = { subjects: state.subjects, questions: state.questions, mastery: state.mastery, stats: state.stats, history: state.history, activeSubjectId: state.activeSubjectId, exportedAt: new Date().toISOString() };
+      const payload = {
+        subjects: state.subjects,
+        questions: state.questions,
+        mastery: state.mastery,
+        stats: state.stats,
+        history: state.history,
+        activeSubjectId: state.activeSubjectId,
+        exportedAt: new Date().toISOString()
+      };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1847,14 +1918,17 @@
     });
 
     $('googleAuthBtn').addEventListener('click', async () => {
-      if (!fbAuth || !window._firebaseModules) return showToast('Cloud auth is still initializing...', true);
+      if (!fbAuth || !window._firebaseModules) {
+        return showToast('Cloud auth is still initializing...', true);
+      }
       const { GoogleAuthProvider, signInWithPopup, signOut } = window._firebaseModules;
       try {
-        if (fbAuth.currentUser) {
+        if (fbAuth.currentUser && !fbAuth.currentUser.isAnonymous) {
           await signOut(fbAuth);
           showToast('Signed out of Google.');
         } else {
-          await signInWithPopup(fbAuth, new GoogleAuthProvider());
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(fbAuth, provider);
           showToast('Signed in with Google!');
         }
       } catch (err) {
@@ -1864,6 +1938,7 @@
     });
 
     $('bankSearchInput').addEventListener('input', renderQuestionBank);
+
     $('resetProgressBtn').addEventListener('click', () => {
       if (!confirm('Reset mastery progress for this subject? Questions will be kept.')) return;
       getSubjectQuestions().forEach(q => { delete state.mastery[q.id]; });
@@ -1880,93 +1955,214 @@
     $('shuffleRoundBtn').addEventListener('click', () => startNewQuizRound(true));
     $('backToLobbyBtn').addEventListener('click', showQuizLobby);
 
-    $('toggleFormulaBtn').addEventListener('click', () => $('formulaSheetModal').classList.toggle('hidden'));
-    $('closeFormulaBtn').addEventListener('click', () => $('formulaSheetModal').classList.add('hidden'));
-    $('formulaSheetModal').addEventListener('click', (e) => { if (e.target === $('formulaSheetModal')) $('formulaSheetModal').classList.add('hidden'); });
+    $('toggleFormulaBtn').addEventListener('click', () => {
+      $('formulaSheetModal').classList.toggle('hidden');
+    });
+    $('closeFormulaBtn').addEventListener('click', () => {
+      $('formulaSheetModal').classList.add('hidden');
+    });
+    $('formulaSheetModal').addEventListener('click', (e) => {
+      if (e.target === $('formulaSheetModal')) {
+        $('formulaSheetModal').classList.add('hidden');
+      }
+    });
 
-    $('toggleCalcBtn').addEventListener('click', () => $('calcWidget').classList.toggle('hidden'));
-    $('closeCalcBtn').addEventListener('click', () => $('calcWidget').classList.add('hidden'));
-    $('calcModeBtn').addEventListener('click', () => { calcDegMode = !calcDegMode; $('calcModeBtn').textContent = calcDegMode ? 'DEG' : 'RAD'; });
+    $('toggleCalcBtn').addEventListener('click', () => {
+      $('calcWidget').classList.toggle('hidden');
+    });
+    $('closeCalcBtn').addEventListener('click', () => {
+      $('calcWidget').classList.add('hidden');
+    });
+
+    $('calcModeBtn').addEventListener('click', () => {
+      calcDegMode = !calcDegMode;
+      $('calcModeBtn').textContent = calcDegMode ? 'DEG' : 'RAD';
+    });
 
     function setCalcInvMode(enabled) {
       calcInvMode = enabled;
-      $('calcInvBtn').className = calcInvMode
-        ? 'py-1.5 sm:py-2 rounded-lg bg-indigo-600 text-white border border-indigo-600 shadow-xs transition'
-        : 'py-1.5 sm:py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
-      $('calcSinBtn').innerHTML = calcInvMode ? 'sin<sup>-1</sup>' : 'sin';
-      $('calcSinBtn').setAttribute('data-calc', calcInvMode ? 'asin' : 'sin');
-      $('calcCosBtn').innerHTML = calcInvMode ? 'cos<sup>-1</sup>' : 'cos';
-      $('calcCosBtn').setAttribute('data-calc', calcInvMode ? 'acos' : 'cos');
-      $('calcTanBtn').innerHTML = calcInvMode ? 'tan<sup>-1</sup>' : 'tan';
-      $('calcTanBtn').setAttribute('data-calc', calcInvMode ? 'atan' : 'tan');
+      const invBtn = $('calcInvBtn');
+      if (invBtn) {
+        invBtn.className = calcInvMode
+          ? 'py-1.5 sm:py-2 rounded-lg bg-indigo-600 text-white border border-indigo-600 shadow-xs transition'
+          : 'py-1.5 sm:py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+      }
+      if ($('calcSinBtn')) {
+        $('calcSinBtn').innerHTML = calcInvMode ? 'sin<sup>-1</sup>' : 'sin';
+        $('calcSinBtn').setAttribute('data-calc', calcInvMode ? 'asin' : 'sin');
+      }
+      if ($('calcCosBtn')) {
+        $('calcCosBtn').innerHTML = calcInvMode ? 'cos<sup>-1</sup>' : 'cos';
+        $('calcCosBtn').setAttribute('data-calc', calcInvMode ? 'acos' : 'cos');
+      }
+      if ($('calcTanBtn')) {
+        $('calcTanBtn').innerHTML = calcInvMode ? 'tan<sup>-1</sup>' : 'tan';
+        $('calcTanBtn').setAttribute('data-calc', calcInvMode ? 'atan' : 'tan');
+      }
     }
-    $('calcInvBtn').addEventListener('click', () => setCalcInvMode(!calcInvMode));
 
+    $('calcInvBtn').addEventListener('click', () => {
+      setCalcInvMode(!calcInvMode);
+    });
+
+    // Mobile bottom-sheet collapse / expand toggle
     let calcCollapsed = false;
     function setCalcCollapsed(collapsed) {
       calcCollapsed = collapsed;
-      $('calcBody').classList.toggle('hidden', calcCollapsed);
-      $('calcCollapseBtn').textContent = calcCollapsed ? 'Expand' : 'Hide';
+      const body = $('calcBody');
+      const btn = $('calcCollapseBtn');
+      if (body) body.classList.toggle('hidden', calcCollapsed);
+      if (btn) btn.textContent = calcCollapsed ? 'Expand' : 'Hide';
     }
-    $('calcCollapseBtn').addEventListener('click', () => setCalcCollapsed(!calcCollapsed));
+    $('calcCollapseBtn').addEventListener('click', () => {
+      setCalcCollapsed(!calcCollapsed);
+    });
     $('calcDragHandle').addEventListener('click', (e) => {
-      if (window.innerWidth < 640 && !e.target.closest('button')) setCalcCollapsed(!calcCollapsed);
+      if (window.innerWidth < 640 && !e.target.closest('button')) {
+        setCalcCollapsed(!calcCollapsed);
+      }
     });
 
+    // Draggable calculator (mouse & touch)
     (() => {
       const widget = $('calcWidget');
       const handle = $('calcDragHandle');
-      let dragging = false, startX = 0, startY = 0, initLeft = 0, initTop = 0;
+      let dragging = false;
+      let startX = 0, startY = 0, initLeft = 0, initTop = 0;
+
       const onStart = (e) => {
         if (window.innerWidth < 640 || calcPinned || e.target.closest('button')) return;
         const rect = widget.getBoundingClientRect();
-        widget.style.left = `${rect.left}px`; widget.style.top = `${rect.top}px`; widget.style.right = 'auto'; widget.style.bottom = 'auto';
+        widget.style.left = `${rect.left}px`;
+        widget.style.top = `${rect.top}px`;
+        widget.style.right = 'auto';
+        widget.style.bottom = 'auto';
         const pt = e.touches ? e.touches[0] : e;
-        startX = pt.clientX; startY = pt.clientY; initLeft = rect.left; initTop = rect.top; dragging = true;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        initLeft = rect.left;
+        initTop = rect.top;
+        dragging = true;
       };
+
       const onMove = (e) => {
         if (!dragging) return;
         if (e.cancelable) e.preventDefault();
         const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startX;
+        const dy = pt.clientY - startY;
         const maxLeft = Math.max(0, window.innerWidth - widget.offsetWidth);
         const maxTop = Math.max(0, window.innerHeight - widget.offsetHeight);
-        widget.style.left = `${Math.min(Math.max(0, initLeft + pt.clientX - startX), maxLeft)}px`;
-        widget.style.top = `${Math.min(Math.max(0, initTop + pt.clientY - startY), maxTop)}px`;
+        widget.style.left = `${Math.min(Math.max(0, initLeft + dx), maxLeft)}px`;
+        widget.style.top = `${Math.min(Math.max(0, initTop + dy), maxTop)}px`;
       };
+
       const onEnd = () => { dragging = false; };
-      handle.addEventListener('mousedown', onStart); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onEnd);
-      handle.addEventListener('touchstart', onStart, { passive: true }); window.addEventListener('touchmove', onMove, { passive: false }); window.addEventListener('touchend', onEnd);
+
+      handle.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      handle.addEventListener('touchstart', onStart, { passive: true });
+      handle.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
     })();
 
     function handleCalcInput(val) {
-      const display = $('calcDisplay'), history = $('calcHistory');
+      const display = $('calcDisplay');
+      const history = $('calcHistory');
       const isOperator = ['+', '-', '*', '/', 'sq'].includes(val);
       const isFreshStart = /^[0-9.(]$/.test(val) || ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sqrt', 'Ans', 'pi', 'EXP'].includes(val);
-      if (val === 'C') { calcExpression = ''; calcJustEvaluated = false; display.value = '0'; if (history) history.textContent = ''; return; }
-      if (val === 'BS') { calcExpression = calcJustEvaluated ? '' : calcExpression.slice(0, -1); calcJustEvaluated = false; display.value = calcExpression || '0'; return; }
+
+      if (val === 'C') {
+        calcExpression = '';
+        calcJustEvaluated = false;
+        display.value = '0';
+        if (history) history.textContent = '';
+        return;
+      }
+      if (val === 'BS') {
+        if (calcJustEvaluated) {
+          calcExpression = '';
+          calcJustEvaluated = false;
+        } else {
+          calcExpression = calcExpression.slice(0, -1);
+        }
+        display.value = calcExpression || '0';
+        return;
+      }
       if (val === '=') {
         if (!calcExpression) return;
         try {
           if (history) history.textContent = `${calcExpression} =`;
           const result = evalCasio(calcExpression);
-          if (Number.isFinite(result)) { calcLastAns = Number(result.toPrecision(10)); calcExpression = String(calcLastAns); display.value = calcExpression; }
-          else { calcExpression = ''; display.value = 'Error'; }
-        } catch { if (history) history.textContent = ''; calcExpression = ''; display.value = 'Error'; }
-        calcJustEvaluated = true; return;
+          if (Number.isFinite(result)) {
+            calcLastAns = Number(result.toPrecision(10));
+            calcExpression = String(calcLastAns);
+            display.value = calcExpression;
+          } else {
+            calcExpression = '';
+            display.value = 'Error';
+          }
+        } catch {
+          if (history) history.textContent = '';
+          calcExpression = '';
+          display.value = 'Error';
+        }
+        calcJustEvaluated = true;
+        return;
       }
-      if (calcJustEvaluated) { calcExpression = isFreshStart ? '' : (isOperator ? 'Ans' : calcExpression); calcJustEvaluated = false; }
-      if (['sin', 'cos', 'tan', 'asin', 'acos', 'atan'].includes(val)) calcExpression += `${val}(`;
-      else if (val === 'sqrt') calcExpression += '√(';
-      else if (val === 'sq') calcExpression += '²';
-      else if (val === 'pi') calcExpression += 'π';
-      else if (val === 'EXP') calcExpression += 'E';
-      else if (val === 'Ans') calcExpression += 'Ans';
-      else calcExpression += ({ '*': '×', '/': '÷', '-': '−' }[val] || val);
+
+      if (calcJustEvaluated) {
+        if (isFreshStart) {
+          calcExpression = '';
+        } else if (isOperator) {
+          calcExpression = 'Ans';
+        }
+        calcJustEvaluated = false;
+      }
+
+      if (val === 'sin' || val === 'cos' || val === 'tan' || val === 'asin' || val === 'acos' || val === 'atan') {
+        calcExpression += `${val}(`;
+      } else if (val === 'sqrt') {
+        calcExpression += '√(';
+      } else if (val === 'sq') {
+        calcExpression += '²';
+      } else if (val === 'pi') {
+        calcExpression += 'π';
+      } else if (val === 'EXP') {
+        calcExpression += 'E';
+      } else if (val === 'Ans') {
+        calcExpression += 'Ans';
+      } else {
+        const symbolMap = { '*': '×', '/': '÷', '-': '−' };
+        calcExpression += symbolMap[val] || val;
+      }
       display.value = calcExpression;
     }
 
-    document.querySelectorAll('.calc-btn').forEach(btn => btn.addEventListener('click', () => handleCalcInput(btn.getAttribute('data-calc'))));
+    document.querySelectorAll('.calc-btn').forEach(btn => {
+      btn.addEventListener('click', () => handleCalcInput(btn.getAttribute('data-calc')));
+    });
 
+    document.addEventListener('keydown', (e) => {
+      if ($('calcWidget').classList.contains('hidden')) return;
+      const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (inInput) return;
+      if (/^[0-9.+\-*/()]$/.test(e.key)) {
+        e.preventDefault();
+        handleCalcInput(e.key);
+      } else if (e.key === 'Enter' || e.key === '=') {
+        e.preventDefault();
+        handleCalcInput('=');
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleCalcInput('BS');
+      } else if (e.key === 'Escape') {
+        handleCalcInput('C');
+      }
+    });
+
+    // Add single question
     $('addQuestionForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const topic = ensureTopicExists($('qFormTopic').value || 'General');
@@ -1976,7 +2172,12 @@
         topic,
         paper: $('qFormPaper').value.trim() || 'Custom',
         question: $('qFormStem').value.trim(),
-        options: [$('qFormOptA').value.trim(), $('qFormOptB').value.trim(), $('qFormOptC').value.trim(), $('qFormOptD').value.trim()],
+        options: [
+          $('qFormOptA').value.trim(),
+          $('qFormOptB').value.trim(),
+          $('qFormOptC').value.trim(),
+          $('qFormOptD').value.trim()
+        ],
         answer: parseInt($('qFormAnswer').value, 10),
         explanation: $('qFormExplanation').value.trim(),
         framework: $('qFormFramework').value.trim()
@@ -1988,42 +2189,142 @@
       showToast('Question added!');
     });
 
+    // Modal for Add Subject / Topic
     function openModal(mode, title, placeholder) {
-      modalMode = mode; $('modalTitle').textContent = title; $('modalInput').value = ''; $('modalInput').placeholder = placeholder;
-      $('simpleModal').classList.remove('hidden'); $('modalInput').focus();
+      modalMode = mode;
+      $('modalTitle').textContent = title;
+      $('modalInput').value = '';
+      $('modalInput').placeholder = placeholder;
+      $('simpleModal').classList.remove('hidden');
+      $('modalInput').focus();
     }
-
+    // Delete Subject with confirmation
     $('deleteSubjectBtn').addEventListener('click', () => {
-      if (state.subjects.length <= 1) return showToast('You must keep at least one subject.', true);
+      if (state.subjects.length <= 1) {
+        return showToast('You must keep at least one subject.', true);
+      }
       const subj = getActiveSubject();
-      if (!confirm(`Delete "${subj.name}" and its questions?`)) return;
+      const qCount = getSubjectQuestions().length;
+      const confirmed = confirm(`Are you sure you want to delete "${subj.name}" and its ${qCount} question(s)? This cannot be undone.`);
+      if (!confirmed) return;
+
       const delId = subj.id;
+      const removedIds = new Set(state.questions.filter(q => q.subjectId === delId).map(q => q.id));
       state.subjects = state.subjects.filter(s => s.id !== delId);
       state.questions = state.questions.filter(q => q.subjectId !== delId);
+      removedIds.forEach(id => delete state.mastery[id]);
       state.history = (state.history || []).filter(h => h.subjectId !== delId);
       state.activeSubjectId = state.subjects[0].id;
-      saveToLocalStorage(); renderAll(); showQuizLobby();
+
+      saveToLocalStorage();
+      renderAll();
+      showQuizLobby();
+      showToast(`Deleted subject "${subj.name}".`);
     });
 
+    // Question Bank Preview Modal
     function openQuestionPreview(q) {
       $('previewTopicBadge').textContent = q.topic || 'General';
       $('previewPaperBadge').textContent = q.paper || 'Practice';
-      $('previewTypeBadge').classList.toggle('hidden', q.type !== 'numeric');
-      $('questionPreviewBody').innerHTML = `<p class="font-semibold text-slate-900 whitespace-pre-line">${escapeHtml(q.question || '')}</p>`;
+      const isNumeric = q.type === 'numeric';
+      $('previewTypeBadge').classList.toggle('hidden', !isNumeric);
+
+      const rawDiag = typeof q.diagram === 'string'
+        ? q.diagram
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+            .replace(/\\"/g, '"')
+            .replace(/\\'/g, "'")
+            .trim()
+        : '';
+
+      let diagHtml = '';
+      if (rawDiag && rawDiag.toLowerCase().includes('<svg')) {
+        let svgStr = rawDiag;
+        if (!/xmlns=/i.test(svgStr)) {
+          svgStr = svgStr.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+        const parser = new DOMParser();
+        const docSvg = parser.parseFromString(svgStr, 'image/svg+xml');
+        const svgNode = docSvg.querySelector('svg');
+        if (svgNode && svgNode.children.length > 0 && !docSvg.querySelector('parsererror')) {
+          const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+          diagHtml = `<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex justify-center overflow-x-auto"><img src="${dataUrl}" alt="Question diagram" class="max-w-full h-auto block rounded-lg bg-white" /></div>`;
+        }
+      }
+
+      let answerHtml = '';
+      if (isNumeric) {
+        const tolStr = typeof q.tolerance === 'number' ? ` (±${escapeHtml(q.tolerance)})` : '';
+        answerHtml = `<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold">Answer: ${escapeHtml(q.answerValue)}${q.unit ? ' ' + escapeHtml(q.unit) : ''}${tolStr}</div>`;
+      } else if (Array.isArray(q.options)) {
+        const labels = ['A', 'B', 'C', 'D'];
+        answerHtml = `<div class="space-y-2">` + q.options.map((opt, idx) => {
+          const isCorrect = idx === q.answer;
+          return `<div class="flex items-start gap-2.5 p-3 rounded-xl border ${isCorrect ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-medium' : 'bg-white border-slate-200 text-slate-700'}">
+            <span class="w-6 h-6 rounded-lg ${isCorrect ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-100 text-slate-600'} font-bold text-xs flex items-center justify-center shrink-0">${labels[idx] || ''}</span>
+            <span class="leading-snug flex-1">${escapeHtml(opt)}</span>
+            ${isCorrect ? '<span class="text-xs font-bold text-emerald-700 shrink-0">✓</span>' : ''}
+          </div>`;
+        }).join('') + `</div>`;
+      }
+
+      const expHtml = q.explanation
+        ? `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+             <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Explanation</p>
+             <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(String(q.explanation).replace(/\\n/g, '\n'))}</p>
+           </div>`
+        : '';
+
+      const fwHtml = q.framework
+        ? `<div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1">
+             <p class="text-[11px] font-bold uppercase tracking-wide text-blue-700">Answering Framework</p>
+             <p class="text-xs sm:text-sm text-blue-900 whitespace-pre-line leading-relaxed">${escapeHtml(String(q.framework).replace(/\\n/g, '\n'))}</p>
+           </div>`
+        : '';
+
+      $('questionPreviewBody').innerHTML = `
+        <p class="text-sm sm:text-base font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(String(q.question || '').replace(/\\n/g, '\n'))}</p>
+        ${diagHtml}
+        ${answerHtml}
+        ${expHtml}
+        ${fwHtml}
+      `;
       $('questionPreviewModal').classList.remove('hidden');
     }
+
     $('closePreviewModalBtn').addEventListener('click', () => $('questionPreviewModal').classList.add('hidden'));
+    $('questionPreviewModal').addEventListener('click', (e) => {
+      if (e.target === $('questionPreviewModal')) $('questionPreviewModal').classList.add('hidden');
+    });
 
     $('openAddSubjectBtn').addEventListener('click', () => openModal('subject', 'Add New Subject', 'e.g., Economics, Biology...'));
     $('openAddTopicBtn').addEventListener('click', () => openModal('topic', 'Add New Topic', 'e.g., Optics, Electrostatics...'));
     $('deleteTopicBtn').addEventListener('click', () => {
       const subj = getActiveSubject();
-      if (!subj || subj.topics.length <= 1) return showToast('You must keep at least one topic.', true);
+      if (!subj || !subj.topics || subj.topics.length <= 1) {
+        return showToast('You must keep at least one topic.', true);
+      }
       const topicName = $('qFormTopic').value;
-      if (!confirm(`Delete topic "${topicName}"?`)) return;
+      if (!topicName) return;
+      const tQs = state.questions.filter(q => q.subjectId === subj.id && q.topic === topicName);
+      const confirmed = confirm(`Are you sure you want to delete the topic "${topicName}" and its ${tQs.length} question(s)? This cannot be undone.`);
+      if (!confirmed) return;
+
+      const removedIds = new Set(tQs.map(q => q.id));
       subj.topics = subj.topics.filter(t => t !== topicName);
-      state.questions = state.questions.filter(q => !(q.subjectId === subj.id && q.topic === topicName));
-      saveToLocalStorage(); renderAll();
+      state.questions = state.questions.filter(q => !removedIds.has(q.id));
+      removedIds.forEach(id => delete state.mastery[id]);
+      state.history = (state.history || []).filter(h => !(h.subjectId === subj.id && h.topic === topicName));
+      if ($('quizTopicFilter').value === topicName) {
+        $('quizTopicFilter').value = 'ALL';
+      }
+
+      saveToLocalStorage();
+      renderAll();
+      showToast(`Deleted topic "${topicName}".`);
     });
     $('modalCancelBtn').addEventListener('click', () => $('simpleModal').classList.add('hidden'));
     $('modalConfirmBtn').addEventListener('click', () => {
@@ -2033,58 +2334,181 @@
         const id = val.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Math.random().toString(36).slice(2, 5);
         state.subjects.push({ id, name: val, topics: ['General'] });
         state.activeSubjectId = id;
-      } else ensureTopicExists(val);
+        showToast(`Added subject "${val}"`);
+      } else if (modalMode === 'topic') {
+        ensureTopicExists(val);
+        showToast(`Added topic "${val}"`);
+      }
       $('simpleModal').classList.add('hidden');
-      saveToLocalStorage(); renderAll();
+      saveToLocalStorage();
+      renderAll();
+    });
+    $('simpleModal').addEventListener('click', (e) => {
+      if (e.target === $('simpleModal')) $('simpleModal').classList.add('hidden');
     });
 
-    let diagramPenColor = '#0F172A', diagramErasing = false, draftPenColor = '#0F172A', draftErasing = false;
+    // --- Diagram Annotation & Draft Scratchpad Canvas Logic ---
+    let diagramPenColor = '#0F172A';
+    let diagramErasing = false;
+    let draftPenColor = '#0F172A';
+    let draftErasing = false;
+
     function resizeCanvasToDisplay(canvas, clear = false) {
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      if (rect.width === 0 || rect.height === 0) return;
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+      const prevData = (!clear && canvas.width > 0 && canvas.height > 0) ? canvas.toDataURL() : null;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
       const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      if (clear) ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (prevData) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = prevData;
+      }
     }
-    function clearCanvas(canvas) { if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); }
+
+    function clearCanvas(canvas) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
     function bindDrawingCanvas(canvas, getColor, isErasing) {
       if (!canvas) return;
-      let drawing = false, lastX = 0, lastY = 0;
-      const getPos = (e) => { const r = canvas.getBoundingClientRect(); const p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; };
-      const start = (e) => { if (e.cancelable) e.preventDefault(); drawing = true; const p = getPos(e); lastX = p.x; lastY = p.y; };
-      const move = (e) => {
-        if (!drawing) return; if (e.cancelable) e.preventDefault();
-        const p = getPos(e); const ctx = canvas.getContext('2d'); ctx.save();
-        if (isErasing()) { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = 14; }
-        else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = getColor(); ctx.lineWidth = 2.4; }
-        ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.restore(); lastX = p.x; lastY = p.y;
+      let drawing = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
       };
-      const end = () => { drawing = false; };
-      canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
-      canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', end);
+
+      const startDraw = (e) => {
+        if (e.cancelable) e.preventDefault();
+        if (canvas.width === 0 || canvas.height === 0) resizeCanvasToDisplay(canvas, true);
+        drawing = true;
+        const pos = getPos(e);
+        lastX = pos.x;
+        lastY = pos.y;
+      };
+
+      const moveDraw = (e) => {
+        if (!drawing) return;
+        if (e.cancelable) e.preventDefault();
+        const pos = getPos(e);
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        if (isErasing()) {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = 14;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = getColor();
+          ctx.lineWidth = 2.4;
+        }
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        ctx.restore();
+        lastX = pos.x;
+        lastY = pos.y;
+      };
+
+      const endDraw = () => { drawing = false; };
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
     }
+
     bindDrawingCanvas($('qDiagramCanvas'), () => diagramPenColor, () => diagramErasing);
     bindDrawingCanvas($('draftCanvas'), () => draftPenColor, () => draftErasing);
-    $('diagramEraserBtn').addEventListener('click', () => { diagramErasing = !diagramErasing; });
-    $('clearDiagramCanvasBtn').addEventListener('click', () => clearCanvas($('qDiagramCanvas')));
-    $('draftEraserBtn').addEventListener('click', () => { draftErasing = !draftErasing; });
-    $('clearDraftBtn').addEventListener('click', () => { clearCanvas($('draftCanvas')); if ($('draftNotesInput')) $('draftNotesInput').value = ''; });
 
+    document.querySelectorAll('.pen-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        diagramPenColor = btn.getAttribute('data-pen-color');
+        diagramErasing = false;
+        document.querySelectorAll('.pen-color-btn').forEach(b => b.classList.replace('ring-blue-500', 'ring-transparent'));
+        btn.classList.replace('ring-transparent', 'ring-blue-500');
+        $('diagramEraserBtn').classList.remove('bg-slate-200', 'text-slate-900');
+      });
+    });
+
+    $('diagramEraserBtn').addEventListener('click', () => {
+      diagramErasing = !diagramErasing;
+      $('diagramEraserBtn').classList.toggle('bg-slate-200', diagramErasing);
+      $('diagramEraserBtn').classList.toggle('text-slate-900', diagramErasing);
+    });
+
+    $('clearDiagramCanvasBtn').addEventListener('click', () => clearCanvas($('qDiagramCanvas')));
+
+    document.querySelectorAll('.draft-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        draftPenColor = btn.getAttribute('data-draft-color');
+        draftErasing = false;
+        document.querySelectorAll('.draft-color-btn').forEach(b => b.classList.replace('ring-blue-500', 'ring-transparent'));
+        btn.classList.replace('ring-transparent', 'ring-blue-500');
+        $('draftEraserBtn').classList.remove('bg-slate-200', 'text-slate-900');
+      });
+    });
+
+    $('draftEraserBtn').addEventListener('click', () => {
+      draftErasing = !draftErasing;
+      $('draftEraserBtn').classList.toggle('bg-slate-200', draftErasing);
+      $('draftEraserBtn').classList.toggle('text-slate-900', draftErasing);
+    });
+
+    $('clearDraftBtn').addEventListener('click', () => {
+      clearCanvas($('draftCanvas'));
+      if ($('draftNotesInput')) $('draftNotesInput').value = '';
+    });
+
+    window.addEventListener('resize', () => {
+      if (isQuizActive) {
+        if (!$('qDiagramContainer').classList.contains('hidden')) resizeCanvasToDisplay($('qDiagramCanvas'), false);
+        resizeCanvasToDisplay($('draftCanvas'), false);
+      }
+    });
+
+    // --- Quiz & Modal Action Listeners ---
     $('nextQuestionBtn').addEventListener('click', nextQuestion);
     $('quitQuizBtn').addEventListener('click', () => $('quitModal').classList.remove('hidden'));
     $('quitCancelBtn').addEventListener('click', () => $('quitModal').classList.add('hidden'));
-    $('quitConfirmBtn').addEventListener('click', () => { $('quitModal').classList.add('hidden'); showQuizLobby(); });
-    $('newRoundBtn').addEventListener('click', () => startNewQuizRound(false));
-    $('retryWrongBtn').addEventListener('click', () => { $('quizModeSelect').value = 'wrong'; startNewQuizRound(false); });
+    $('quitConfirmBtn').addEventListener('click', () => {
+      $('quitModal').classList.add('hidden');
+      showQuizLobby();
+      showToast('Quiz exited without saving.');
+    });
+    $('quitModal').addEventListener('click', (e) => {
+      if (e.target === $('quitModal')) $('quitModal').classList.add('hidden');
+    });
 
-    if (loadFromLocalStorage()) setSyncStatus('local-saved');
-    else setSyncStatus('local');
+    $('newRoundBtn').addEventListener('click', () => startNewQuizRound(false));
+    $('retryWrongBtn').addEventListener('click', () => {
+      $('quizModeSelect').value = 'wrong';
+      startNewQuizRound(false);
+    });
+
+    // --- Boot ---
+    if (loadFromLocalStorage()) {
+      setSyncStatus('local-saved');
+    } else {
+      setSyncStatus('local');
+    }
     renderAll();
     showQuizLobby();
-    loadPublicBanksCatalog();
     if (window._firebaseModules) window._initCloudSync();
   </script>
 </body>
