@@ -285,6 +285,26 @@
     <!-- TAB 2: MANAGE & UPLOAD -->
     <section id="tab-manage" class="hidden space-y-6 fade-in">
 
+      <!-- Topic Question Banks Catalog (On-Demand Fetch from GitHub banks/) -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Download Topic Question Banks</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Choose which topics to download from <code>banks/manifest.json</code>. Each bank shows its question count.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="refreshCatalogBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+              Refresh List
+            </button>
+            <button id="downloadAllBanksBtn" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+              Download All
+            </button>
+          </div>
+        </div>
+        <div id="catalogStatusText" class="text-xs text-slate-500">Loading topic catalog...</div>
+        <div id="bankCatalogList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
       <!-- Prominent Import Card (.json / .md) -->
       <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
@@ -1445,6 +1465,221 @@
       reader.readAsText(file);
     }
 
+    // --- On-Demand GitHub Topic Bank Catalog (banks/manifest.json) ---
+    let bankCatalog = [];
+    let downloadedBankFiles = new Set();
+
+    function formatBankLabelFromFile(filename) {
+      return String(filename || '')
+        .replace(/\.json$/i, '')
+        .replace(/^hkdse_/i, '')
+        .replace(/_import.*$/i, '')
+        .replace(/_/g, ' ')
+        .replace(/\bch(\d+)/i, 'Ch. $1')
+        .replace(/\b\w/g, (c) => c.toUpperCase())
+        .trim();
+    }
+
+    function normalizeManifestEntry(entry) {
+      if (typeof entry === 'string') {
+        return {
+          file: entry,
+          label: formatBankLabelFromFile(entry),
+          count: null,
+          subject: ''
+        };
+      }
+      if (entry && typeof entry === 'object' && entry.file) {
+        return {
+          file: String(entry.file),
+          label: entry.label || formatBankLabelFromFile(entry.file),
+          count: (typeof entry.count === 'number' && entry.count >= 0) ? entry.count : null,
+          subject: entry.subject || ''
+        };
+      }
+      return null;
+    }
+
+    function getLoadedBankCount(filename) {
+      return state.questions.filter(q => q._bankFile === filename).length;
+    }
+
+    function mergeBankPayload(data, filename) {
+      let addedSubjects = 0;
+      let addedQ = 0;
+      let updatedQ = 0;
+
+      if (Array.isArray(data.subjects)) {
+        data.subjects.forEach(inSubj => {
+          if (!inSubj || !inSubj.id) return;
+          const existing = state.subjects.find(s => s.id === inSubj.id);
+          if (existing) {
+            if (Array.isArray(inSubj.topics)) {
+              inSubj.topics.forEach(t => {
+                if (!existing.topics.includes(t)) existing.topics.push(t);
+              });
+            }
+          } else {
+            state.subjects.push({
+              id: inSubj.id,
+              name: inSubj.name || inSubj.id,
+              topics: Array.isArray(inSubj.topics) ? [...inSubj.topics] : []
+            });
+            addedSubjects++;
+          }
+        });
+      }
+
+      const incomingQs = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+      incomingQs.forEach(q => {
+        const isNumeric = q && q.type === 'numeric' && typeof q.answerValue !== 'undefined';
+        if (!q || !q.question || (!isNumeric && !Array.isArray(q.options))) return;
+        const subjId = q.subjectId || state.activeSubjectId;
+        const subj = state.subjects.find(s => s.id === subjId);
+        const topic = (q.topic || 'General').trim();
+        if (subj && !subj.topics.includes(topic)) subj.topics.push(topic);
+
+        const qId = q.id || `imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const idx = state.questions.findIndex(ex => ex.id === qId);
+        const cleanQ = isNumeric
+          ? {
+              id: qId,
+              subjectId: subjId,
+              topic,
+              paper: q.paper || 'Imported',
+              type: 'numeric',
+              question: q.question,
+              diagram: q.diagram || '',
+              answerValue: Number(q.answerValue),
+              tolerance: typeof q.tolerance === 'number' ? q.tolerance : undefined,
+              unit: q.unit || '',
+              explanation: q.explanation || '',
+              framework: q.framework || '',
+              _bankFile: filename
+            }
+          : {
+              id: qId,
+              subjectId: subjId,
+              topic,
+              paper: q.paper || 'Imported',
+              question: q.question,
+              diagram: q.diagram || '',
+              options: q.options,
+              answer: typeof q.answer === 'number' ? q.answer : 0,
+              explanation: q.explanation || '',
+              framework: q.framework || '',
+              _bankFile: filename
+            };
+        if (idx >= 0) {
+          state.questions[idx] = cleanQ;
+          updatedQ++;
+        } else {
+          state.questions.push(cleanQ);
+          addedQ++;
+        }
+      });
+
+      if (incomingQs.length > 0) downloadedBankFiles.add(filename);
+      return { addedQ, updatedQ, addedSubjects, totalInFile: incomingQs.length };
+    }
+
+    function renderBankCatalog() {
+      const listEl = $('bankCatalogList');
+      const statusEl = $('catalogStatusText');
+      if (!listEl || !statusEl) return;
+
+      if (!bankCatalog.length) {
+        listEl.innerHTML = '';
+        return;
+      }
+
+      statusEl.textContent = `${bankCatalog.length} topic bank(s) available in banks/manifest.json.`;
+      listEl.innerHTML = bankCatalog.map(item => {
+        const loadedCount = getLoadedBankCount(item.file);
+        const isDownloaded = downloadedBankFiles.has(item.file) || loadedCount > 0;
+        const countLabel = loadedCount > 0
+          ? `${loadedCount} Qs loaded`
+          : (item.count !== null ? `${item.count} Qs` : 'Count after download');
+        const badgeHtml = isDownloaded
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Downloaded</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600">Not downloaded</span>`;
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 flex items-center justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(item.label)}</p>
+                ${badgeHtml}
+              </div>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(countLabel)}${item.subject ? ' • ' + escapeHtml(item.subject) : ''}</p>
+            </div>
+            <button type="button" data-bank-file="${escapeHtml(item.file)}" class="download-bank-btn px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${
+              isDownloaded
+                ? 'bg-white border border-slate-200 hover:bg-slate-100 text-slate-700'
+                : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
+            }">
+              ${isDownloaded ? 'Re-sync' : 'Download'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.download-bank-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filename = btn.getAttribute('data-bank-file');
+          downloadTopicBank(filename, btn);
+        });
+      });
+    }
+
+    async function downloadTopicBank(filename, btnEl = null) {
+      if (!filename) return;
+      const origText = btnEl ? btnEl.textContent : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Loading...';
+      }
+      try {
+        const res = await fetch(`./banks/${encodeURIComponent(filename)}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const result = mergeBankPayload(data, filename);
+        saveToLocalStorage();
+        renderAll();
+        renderBankCatalog();
+        showToast(`Loaded ${result.totalInFile} Qs (${result.addedQ} new, ${result.updatedQ} updated).`);
+      } catch (err) {
+        console.error('Bank download error:', err);
+        showToast(`Failed to download ${filename}`, true);
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = origText || 'Re-sync';
+        }
+      }
+    }
+
+    async function loadBankCatalog() {
+      const statusEl = $('catalogStatusText');
+      if (statusEl) statusEl.textContent = 'Checking banks/manifest.json...';
+      try {
+        const res = await fetch(`./banks/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw = await res.json();
+        const arr = Array.isArray(raw) ? raw : [];
+        bankCatalog = arr.map(normalizeManifestEntry).filter(Boolean);
+        if (!bankCatalog.length) {
+          if (statusEl) statusEl.textContent = 'No topic banks listed in banks/manifest.json yet.';
+          $('bankCatalogList').innerHTML = '';
+          return;
+        }
+        renderBankCatalog();
+      } catch (err) {
+        console.error('Manifest load error:', err);
+        if (statusEl) statusEl.textContent = 'Could not load banks/manifest.json (normal when opened as a local file:// instead of GitHub Pages).';
+        $('bankCatalogList').innerHTML = '';
+      }
+    }
+
     // --- Rendering ---
     function renderAll() {
       const subj = getActiveSubject();
@@ -2501,6 +2736,32 @@
       startNewQuizRound(false);
     });
 
+    $('refreshCatalogBtn')?.addEventListener('click', loadBankCatalog);
+    $('downloadAllBanksBtn')?.addEventListener('click', async () => {
+      if (!bankCatalog.length) return showToast('No banks in catalog to download.', true);
+      const btn = $('downloadAllBanksBtn');
+      btn.disabled = true;
+      btn.textContent = 'Downloading...';
+      let totalLoaded = 0;
+      for (const item of bankCatalog) {
+        try {
+          const res = await fetch(`./banks/${encodeURIComponent(item.file)}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const result = mergeBankPayload(data, item.file);
+          totalLoaded += result.totalInFile;
+        } catch (err) {
+          console.error('Error downloading', item.file, err);
+        }
+      }
+      saveToLocalStorage();
+      renderAll();
+      renderBankCatalog();
+      btn.disabled = false;
+      btn.textContent = 'Download All';
+      showToast(`Downloaded ${totalLoaded} total questions across ${bankCatalog.length} bank(s).`);
+    });
+
     // --- Boot ---
     if (loadFromLocalStorage()) {
       setSyncStatus('local-saved');
@@ -2509,6 +2770,7 @@
     }
     renderAll();
     showQuizLobby();
+    loadBankCatalog();
     if (window._firebaseModules) window._initCloudSync();
   </script>
 </body>
