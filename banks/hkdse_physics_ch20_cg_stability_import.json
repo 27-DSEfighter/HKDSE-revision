@@ -1,0 +1,748 @@
+{
+  "subjects": [
+    {
+      "id": "physics",
+      "name": "Physics",
+      "topics": [
+        "Centre of Gravity & Stability (Ch. 20)"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "cg20_01",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Centre of Gravity Concepts",
+      "question": "Which of the following statements about the centre of gravity (C.G.) of a solid rigid body is correct?",
+      "diagram": "",
+      "options": [
+        "The position of the C.G. changes when the body is rotated in space.",
+        "The C.G. must always lie inside the solid material of the body.",
+        "The resultant weight of the body acts vertically downwards through the C.G. regardless of orientation.",
+        "A body can have two different centres of gravity depending on which side it rests on."
+      ],
+      "answer": 2,
+      "explanation": "The centre of gravity is a fixed point independent of the body's orientation through which the resultant weight always acts vertically downwards. For hollow objects or rings, it can lie outside the material.",
+      "framework": "The centre of gravity is a fixed point independent of the body's orientation through which the resultant weight always acts vertically downwards."
+    },
+    {
+      "id": "cg20_02",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Centre of Gravity Concepts",
+      "question": "Which physical principle is used to derive the coordinates of the centre of gravity of a system of particles?",
+      "diagram": "",
+      "options": [
+        "Conservation of momentum",
+        "Principle of moments",
+        "Hooke's law",
+        "Conservation of mechanical energy"
+      ],
+      "answer": 1,
+      "explanation": "By the Principle of Moments, the sum of the moments of the weights of constituent particles about any line equals the moment of the resultant weight about the same line.",
+      "framework": "Principle of Moments: sum of moments of individual weights = moment of total weight."
+    },
+    {
+      "id": "cg20_03",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Symmetry & Uniform Bodies",
+      "question": "For a uniform flat lamina possessing more than one line of symmetry, where is its centre of gravity located?",
+      "diagram": "",
+      "options": [
+        "At the midpoint of its longest edge",
+        "At the intersection point of any two lines of symmetry",
+        "At the corner with the smallest angle",
+        "At the geometric top of the lamina"
+      ],
+      "answer": 1,
+      "explanation": "The mass of a uniform body is evenly distributed about every line of symmetry, so all lines of symmetry pass through the centre of gravity.",
+      "framework": "All lines of symmetry of a uniform body intersect at its centre of gravity."
+    },
+    {
+      "id": "cg20_04",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Symmetry & Uniform Bodies",
+      "question": "Which of the following statements about lines of symmetry and centre of gravity are TRUE?\n(1) A uniform body can have more than one line of symmetry.\n(2) Not all lines of symmetry pass through the centre of gravity.\n(3) A uniform body has constant density throughout.",
+      "diagram": "",
+      "options": [
+        "(1) and (2) only",
+        "(1) and (3) only",
+        "(2) and (3) only",
+        "(1), (2) and (3)"
+      ],
+      "answer": 1,
+      "explanation": "(1) and (3) are true. (2) is false because every line of symmetry of a uniform body must pass through its centre of gravity.",
+      "framework": "Uniform density implies every line of symmetry passes through the C.G."
+    },
+    {
+      "id": "cg20_05",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Experimental Determination",
+      "question": "To find the centre of gravity of an irregularly shaped rigid lamina experimentally using a plumb line, you should:",
+      "diagram": "",
+      "options": [
+        "Balance it on a flat table and mark the highest point.",
+        "Hang it freely from one point, draw the vertical line, then repeat from a second point and find the intersection.",
+        "Weigh it on a balance and divide the mass by its area.",
+        "Place it on an inclined plane until it slides."
+      ],
+      "answer": 1,
+      "explanation": "When suspended freely in equilibrium, the C.G. lies directly below the point of suspension along the vertical line. The intersection of two such lines locates the C.G.",
+      "framework": "Suspend freely from two different points; the intersection of the two vertical plumb lines is the C.G."
+    },
+    {
+      "id": "cg20_06",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Stability Factors",
+      "question": "In general, the stability of a resting rigid body on a horizontal surface depends on which two factors?",
+      "diagram": "",
+      "options": [
+        "Its mass and its volume",
+        "The size of its base area and the height of its centre of gravity",
+        "Its color and surface roughness",
+        "Its temperature and density"
+      ],
+      "answer": 1,
+      "explanation": "Greater stability is achieved with a larger base area and a lower centre of gravity from the resting ground.",
+      "framework": "Stability increases with larger base area and lower height of C.G."
+    },
+    {
+      "id": "cg20_07",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Toppling Condition",
+      "question": "When a rigid body resting on a horizontal surface is just about to topple about one edge of its base, where does the normal reaction R from the ground act?",
+      "diagram": "",
+      "options": [
+        "At the exact centre of the base area",
+        "At the edge of the base about which it is toppling",
+        "Vertically upwards through the centre of gravity",
+        "Normal reaction becomes zero before it starts to tilt"
+      ],
+      "answer": 1,
+      "explanation": "As the body begins to tilt and topple, the only contact point remaining between the body and the ground is the pivoting edge of the base, so the normal reaction shifts there.",
+      "framework": "At the point of toppling, the normal reaction acts through the pivot edge of the base."
+    },
+    {
+      "id": "cg20_08",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Toppling Condition",
+      "question": "A rigid body resting only under gravity and normal reaction will start to topple when:",
+      "diagram": "",
+      "options": [
+        "Its weight becomes greater than its normal reaction.",
+        "The vertical line of action of its weight falls outside its base area.",
+        "Its centre of gravity is directly above the centre of the base.",
+        "The friction force becomes zero."
+      ],
+      "answer": 1,
+      "explanation": "When the line of action of the weight falls outside the base area, a net turning moment is produced about the edge of the base, causing the body to topple.",
+      "framework": "Toppling occurs when the vertical line through C.G. falls outside the base."
+    },
+    {
+      "id": "cg20_09",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Base Area & Stability",
+      "question": "A symmetric block has two flat bases of lengths a and b, with b > a, and height h. When resting on base a, the minimum horizontal force at height h to topple it is F₁ = Wa/(2h). When placed upside down on base b, the force is F₂ = Wb/(2h). Which statement is correct?",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='120' viewBox='0 0 260 120'><rect width='260' height='120' fill='#F8FAFC'/><line x1='15' y1='100' x2='245' y2='100' stroke='#334155' stroke-width='1.5'/><polygon points='45,100 95,100 115,30 25,30' fill='#DBEAFE' stroke='#2563EB' stroke-width='1.8'/><circle cx='70' cy='58' r='3' fill='#EF4444'/><text x='70' y='114' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#1E293B'>base a</text><text x='70' y='24' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#1E293B'>b</text><polygon points='150,100 230,100 210,30 170,30' fill='#DBEAFE' stroke='#2563EB' stroke-width='1.8'/><circle cx='190' cy='72' r='3' fill='#EF4444'/><text x='190' y='114' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#1E293B'>base b (&gt; a)</text><text x='190' y='24' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#1E293B'>a</text></svg>",
+      "options": [
+        "F₂ < F₁, so resting on base b is less stable.",
+        "F₂ > F₁, so resting on base b is more stable.",
+        "F₂ = F₁, so stability is identical.",
+        "Stability depends only on weight W, not base length."
+      ],
+      "answer": 1,
+      "explanation": "Since b > a, Wb/(2h) > Wa/(2h), meaning a greater horizontal force is needed to topple the body resting on the wider base b.",
+      "framework": "Larger base area requires a larger toppling force F = Wb/(2h), giving higher stability."
+    },
+    {
+      "id": "cg20_10",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Height of C.G. & Stability",
+      "question": "Two solid bodies of the exact same shape and base area are placed on an inclined plane whose angle is gradually increased. Body X has a higher centre of gravity than body Y. Assuming neither slides, what happens?",
+      "diagram": "",
+      "options": [
+        "Body X topples at a smaller angle of inclination than body Y.",
+        "Body Y topples at a smaller angle of inclination than body X.",
+        "Both topple at the exact same angle.",
+        "Neither can topple on an inclined plane."
+      ],
+      "answer": 0,
+      "explanation": "A higher centre of gravity causes the vertical line of weight to move outside the base at a smaller tilt angle, so body X is less stable and topples first.",
+      "framework": "Higher C.G. ⇒ smaller critical tilting angle ⇒ lower stability."
+    },
+    {
+      "id": "cg20_11",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • HKDSE 2014-1A-3",
+      "question": "PQR is a composite rod having a uniform cross-section but with portions PQ and QR made of different materials, each of uniform density. The ratio of the length of PQ to that of QR is 2 : 3. When the rod is suspended at Q, it remains horizontal. What is the ratio of the mass of PQ to that of QR?",
+      "diagram": "",
+      "options": [
+        "2 : 3",
+        "1 : 1",
+        "3 : 2",
+        "Answer cannot be found as the ratio of their densities is not given."
+      ],
+      "answer": 2,
+      "explanation": "By moments about Q: m_PQ × g × (L_PQ / 2) = m_QR × g × (L_QR / 2). Therefore m_PQ / m_QR = L_QR / L_PQ = 3 / 2.",
+      "framework": "Take moments about Q: m₁(L₁/2) = m₂(L₂/2) ⇒ m₁ : m₂ = L₂ : L₁ = 3 : 2."
+    },
+    {
+      "id": "cg20_12",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • HKAL 2008-II-1",
+      "question": "Two identical uniform bricks P and Q, each of length 24 cm, are adhered to each other and placed on the edge of a table. Brick P overhangs the table by 4 cm, while Q overhangs P by x cm. What is the maximum value of x so that the system remains in equilibrium?",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='280' height='115' viewBox='0 0 280 115'><rect width='280' height='115' fill='#F8FAFC'/><rect x='15' y='65' width='120' height='45' fill='#CBD5E1' stroke='#334155' stroke-width='1.5'/><rect x='45' y='45' width='115' height='20' fill='#E2E8F0' stroke='#334155' stroke-width='1.5'/><rect x='115' y='25' width='115' height='20' fill='#DBEAFE' stroke='#2563EB' stroke-width='1.5'/><text x='55' y='59' font-family='sans-serif' font-size='9' fill='#1E293B'>P (24 cm)</text><text x='125' y='39' font-family='sans-serif' font-size='9' fill='#1E293B'>Q (24 cm)</text><text x='147' y='78' text-anchor='middle' font-family='sans-serif' font-size='8' fill='#475569'>4 cm</text><text x='195' y='57' text-anchor='middle' font-family='sans-serif' font-size='8' fill='#2563EB'>x cm</text></svg>",
+      "options": [
+        "4",
+        "8",
+        "12",
+        "16"
+      ],
+      "answer": 3,
+      "explanation": "Take moments about the table edge. Centre of P is (12 − 4) = 8 cm left of the edge. Centre of Q is (x + 4 − 12) = (x − 8) cm right of the edge. For equilibrium: W(8) ≥ W(x − 8) ⇒ x ≤ 16 cm.",
+      "framework": "Take moments about table edge: (x + 4 − 12) = (12 − 4) ⇒ x = 16 cm."
+    },
+    {
+      "id": "cg20_13",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • HKDSE 2013-1A-9",
+      "question": "A supermarket trolley rests on the ground with wheel separation XY = 0.7 m. When loaded to a total weight of 154 N, its centre of gravity G is 0.5 m horizontally from wheel Y. What is the normal reaction acting on wheel X from the ground?",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='120' viewBox='0 0 260 120'><rect width='260' height='120' fill='#F8FAFC'/><line x1='15' y1='95' x2='245' y2='95' stroke='#334155' stroke-width='2'/><circle cx='85' cy='85' r='10' fill='none' stroke='#334155' stroke-width='2'/><circle cx='185' cy='85' r='10' fill='none' stroke='#334155' stroke-width='2'/><line x1='65' y1='75' x2='205' y2='75' stroke='#334155' stroke-width='2'/><circle cx='113' cy='45' r='3.5' fill='#EF4444'/><line x1='113' y1='45' x2='113' y2='82' stroke='#EF4444' stroke-width='1.8'/><polygon points='113,86 109,79 117,79' fill='#EF4444'/><text x='122' y='48' font-family='sans-serif' font-size='9' fill='#1E293B'>G (154 N)</text><text x='85' y='110' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#1E293B'>X</text><text x='185' y='110' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#1E293B'>Y</text><text x='149' y='92' text-anchor='middle' font-family='sans-serif' font-size='8' fill='#475569'>0.5 m</text><text x='135' y='110' text-anchor='middle' font-family='sans-serif' font-size='8' fill='#475569'>0.7 m</text></svg>",
+      "options": [
+        "44 N",
+        "62 N",
+        "92 N",
+        "110 N"
+      ],
+      "answer": 3,
+      "explanation": "Take moments about wheel Y: R_X × 0.7 = 154 × 0.5 ⇒ R_X = 77 / 0.7 = 110 N.",
+      "framework": "Take moments about Y: R_X(0.7) = 154(0.5) ⇒ R_X = 110 N."
+    },
+    {
+      "id": "cg20_14",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • HKDSE 2019-1A-4",
+      "question": "O is the geometric centre of an equilateral triangular metal plate PQR with non-uniform mass distribution. When suspended at P, the vertical line passes to the right of O (between O and R). When suspended at Q, the vertical line passes below O (between O and R/P). Where is the centre of gravity of the plate?",
+      "diagram": "",
+      "options": [
+        "At O",
+        "Within the region POQ",
+        "Within the region ROQ",
+        "Within the region POR"
+      ],
+      "answer": 3,
+      "explanation": "The centre of gravity lies at the intersection of the two vertical plumb lines, which falls inside the region POR.",
+      "framework": "C.G. is the intersection of the vertical suspension lines from P and Q, lying in region POR."
+    },
+    {
+      "id": "cg20_15",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • HKAL 2010-II-1",
+      "question": "An L-shaped block XYZ of weight 30 N rests on a rough horizontal surface with base YZ = 12 cm and vertical height XY = 15 cm. When a horizontal force P pushes right at X, the block just overturns when P = 17 N. If P is applied to the left at X, what is its minimum value to overturn the block?",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='135' viewBox='0 0 240 135'><rect width='240' height='135' fill='#F8FAFC'/><line x1='20' y1='110' x2='220' y2='110' stroke='#334155' stroke-width='2'/><polygon points='85,110 155,110 155,90 105,90 105,30 85,30' fill='#E2E8F0' stroke='#334155' stroke-width='1.8'/><line x1='50' y1='35' x2='80' y2='35' stroke='#2563EB' stroke-width='2'/><polygon points='84,35 77,31 77,39' fill='#2563EB'/><text x='42' y='38' font-family='sans-serif' font-size='9' fill='#2563EB'>P</text><text x='85' y='24' font-family='sans-serif' font-size='9' fill='#1E293B'>X</text><text x='75' y='108' font-family='sans-serif' font-size='9' fill='#1E293B'>Y</text><text x='160' y='108' font-family='sans-serif' font-size='9' fill='#1E293B'>Z</text><text x='120' y='124' text-anchor='middle' font-family='sans-serif' font-size='8' fill='#475569'>12 cm</text><text x='62' y='72' font-family='sans-serif' font-size='8' fill='#475569'>15 cm</text></svg>",
+      "options": [
+        "7 N",
+        "9 N",
+        "13 N",
+        "17 N"
+      ],
+      "answer": 0,
+      "explanation": "Pushing right (pivot Z): 17 × 15 = 30 × d_Z ⇒ d_Z = 8.5 cm from Z. So distance from Y is d_Y = 12 − 8.5 = 3.5 cm. Pushing left (pivot Y): P' × 15 = 30 × 3.5 ⇒ P' = 7 N.",
+      "framework": "First find C.G. position from Z: d_Z = 17(15)/30 = 8.5 cm ⇒ d_Y = 3.5 cm. Then pivot about Y: P' = 30(3.5)/15 = 7 N."
+    },
+    {
+      "id": "cg20_16",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Rigid Body Equilibrium",
+      "question": "For a rigid body to remain completely in static equilibrium (neither translating nor rotating), which conditions must be satisfied?",
+      "diagram": "",
+      "options": [
+        "Net force = 0 only",
+        "Net torque = 0 only",
+        "Both net force = 0 and net torque = 0",
+        "Total weight = 0"
+      ],
+      "answer": 2,
+      "explanation": "Static equilibrium requires zero net force (no linear acceleration) and zero net torque/moment (no rotational acceleration).",
+      "framework": "Equilibrium requires ΣF = 0 and Στ = 0."
+    },
+    {
+      "id": "cg20_17",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Car on Inclined Plane",
+      "question": "A car rests on an inclined plane without slipping down. Let R₁ be the normal reaction on the lower (downhill) wheels and R₂ on the upper (uphill) wheels. Which statement is correct?",
+      "diagram": "",
+      "options": [
+        "R₁ = R₂",
+        "R₁ > R₂",
+        "R₁ < R₂",
+        "R₁ + R₂ = 0"
+      ],
+      "answer": 1,
+      "explanation": "Taking moments about the centre of mass: R₁x = R₂x + (F₁ + F₂)y, where friction acts up the slope. Since (F₁ + F₂)y > 0, R₁ > R₂.",
+      "framework": "Moments about C.M. give R₁x = R₂x + (F₁ + F₂)y ⇒ R₁ > R₂."
+    },
+    {
+      "id": "cg20_18",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Hemisphere & Cone Solid",
+      "question": "A uniform solid consists of a hemisphere and a right circular cone joined at their flat bases. It can rest in equilibrium with any point of the hemisphere's curved surface on a horizontal plane. Where is its centre of gravity?",
+      "diagram": "",
+      "options": [
+        "At the apex of the cone",
+        "At the centre of the hemisphere's flat circular base (O)",
+        "At the midpoint of the cone's axis",
+        "Outside the solid"
+      ],
+      "answer": 1,
+      "explanation": "For equilibrium at any contact point, the weight must pass through the point of contact along the normal to the sphere. All normals intersect at the centre of the hemisphere, O.",
+      "framework": "Weight acts along the normal at every point of the sphere, intersecting at the hemisphere's centre O."
+    },
+    {
+      "id": "cg20_19",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Uniform Bodies",
+      "question": "Where is the centre of gravity of a uniform triangular lamina?",
+      "diagram": "",
+      "options": [
+        "At the midpoint of the base",
+        "At the intersection of the three medians (1/3 of the height from the base)",
+        "At 1/2 of the height from the base",
+        "At the top vertex"
+      ],
+      "answer": 1,
+      "explanation": "For a uniform triangle, the C.G. is the centroid, located at the intersection of the medians, 1/3 of the height from any base.",
+      "framework": "Triangle C.G. = centroid = intersection of medians (h/3 from base)."
+    },
+    {
+      "id": "cg20_20",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Uniform Bodies",
+      "question": "Where is the centre of gravity of a uniform solid circular cylinder of length L and radius R?",
+      "diagram": "",
+      "options": [
+        "At one end face",
+        "On the curved surface",
+        "At the midpoint of its central axis (L/2 from either end)",
+        "At L/3 from the base"
+      ],
+      "answer": 2,
+      "explanation": "By symmetry, the C.G. of a uniform cylinder lies at the exact midpoint of its central axis.",
+      "framework": "Midpoint of the axis of symmetry."
+    },
+    {
+      "id": "cg20_21",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Stability Applications",
+      "question": "Why are racing cars built with a low chassis and wide wheelbase?",
+      "diagram": "",
+      "options": [
+        "To increase their weight",
+        "To lower the centre of gravity and widen the base area, maximizing stability during cornering",
+        "To make the centre of gravity higher",
+        "To reduce friction with the road"
+      ],
+      "answer": 1,
+      "explanation": "Both a lower C.G. and a wider base area increase stability, making the car much harder to overturn during sharp turns.",
+      "framework": "Low C.G. + wide base = high stability."
+    },
+    {
+      "id": "cg20_22",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Stability Applications",
+      "question": "A tall double-decker bus passes a tilt test more easily when:",
+      "diagram": "",
+      "options": [
+        "Passengers sit only on the upper deck.",
+        "Passengers sit only on the lower deck.",
+        "Heavy luggage is strapped to the roof.",
+        "Its tires are narrower."
+      ],
+      "answer": 1,
+      "explanation": "Placing mass on the lower deck keeps the combined centre of gravity as low as possible, increasing stability against toppling.",
+      "framework": "Lower mass distribution ⇒ lower C.G. ⇒ higher stability."
+    },
+    {
+      "id": "cg20_23",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Composite Bodies",
+      "question": "A uniform square ABDE (mass 4 kg, C.G. at x = 1 m) is joined to a uniform equilateral triangle BCD (mass 3 kg, C.G. at x = 3 m) along BD. Where is the C.G. of the composite lamina from AE?",
+      "diagram": "",
+      "options": [
+        "1.50 m",
+        "1.86 m",
+        "2.00 m",
+        "2.14 m"
+      ],
+      "answer": 1,
+      "explanation": "x̄ = (m₁x₁ + m₂x₂) / (m₁ + m₂) = (4×1 + 3×3) / (4 + 3) = 13 / 7 ≈ 1.86 m.",
+      "framework": "x̄ = (4×1 + 3×3) / 7 = 1.86 m."
+    },
+    {
+      "id": "cg20_24",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Toppling Moment",
+      "question": "A body of weight W rests on a horizontal plane. If it is tilted until the horizontal distance from the pivot edge A to the line of action of W (outside the base) is d, the net toppling moment about A is:",
+      "diagram": "",
+      "options": [
+        "W / d",
+        "W × d",
+        "W × d²",
+        "Zero"
+      ],
+      "answer": 1,
+      "explanation": "Moment = force × perpendicular distance = W × d.",
+      "framework": "Toppling moment = Wd."
+    },
+    {
+      "id": "cg20_25",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Base Area & Stability",
+      "question": "Which of the following statements is FALSE?",
+      "diagram": "",
+      "options": [
+        "The smaller the base area, the lower the stability.",
+        "The lower the centre of gravity from the ground, the lower the stability.",
+        "A uniform rectangle has its C.G. at the intersection of its diagonals.",
+        "A body topples when the line of weight falls outside its base area."
+      ],
+      "answer": 1,
+      "explanation": "Lowering the centre of gravity INCREASES stability, it does not lower it.",
+      "framework": "Lower C.G. ⇒ higher stability."
+    },
+    {
+      "id": "cg20_26",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Equilibrium on Slope",
+      "question": "A car rests on an inclined plane and a large horizontal force P pushes it up the slope through its centre of mass, tending to make it slip upwards. Which direction does the friction on the wheels act?",
+      "diagram": "",
+      "options": [
+        "Up the slope",
+        "Down the slope",
+        "Vertically upwards",
+        "Perpendicular to the slope"
+      ],
+      "answer": 1,
+      "explanation": "When a large applied force pushes the car up the slope, friction opposes the impending upward motion and points down the slope.",
+      "framework": "Friction opposes impending motion ⇒ points down the slope."
+    },
+    {
+      "id": "cg20_27",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Equilibrium on Slope",
+      "question": "When a large horizontal force P pushes a car up an inclined plane (with friction pointing down the slope), how do the normal reactions R₁ (downhill) and R₂ (uphill) compare?",
+      "diagram": "",
+      "options": [
+        "R₂ > R₁",
+        "R₁ > R₂",
+        "R₁ = R₂",
+        "R₂ = 0"
+      ],
+      "answer": 0,
+      "explanation": "Taking moments about the centre of mass: R₂x = R₁x + (F₁ + F₂)y ⇒ R₂ > R₁.",
+      "framework": "Moments about C.M. give R₂x = R₁x + (F₁ + F₂)y ⇒ R₂ > R₁."
+    },
+    {
+      "id": "cg20_28",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Centre of Gravity Formula",
+      "question": "In the formula x̄ = (m₁x₁ + m₂x₂) / (m₁ + m₂), what happens to x̄ if mass m₂ is much larger than m₁ (m₂ >> m₁)?",
+      "diagram": "",
+      "options": [
+        "x̄ approaches x₁",
+        "x̄ approaches x₂",
+        "x̄ approaches (x₁ + x₂)/2",
+        "x̄ approaches 0"
+      ],
+      "answer": 1,
+      "explanation": "The centre of gravity is a weighted average, so it always lies closer to the heavier mass.",
+      "framework": "C.G. shifts closer to the heavier part."
+    },
+    {
+      "id": "cg20_29",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Composite Rod",
+      "question": "A uniform rod of length L is joined end-to-end with another rod of the same length L that has twice the mass. Where is the centre of gravity of the combined rod from the free end of the lighter rod?",
+      "diagram": "",
+      "options": [
+        "L",
+        "7L / 6",
+        "4L / 3",
+        "3L / 2"
+      ],
+      "answer": 1,
+      "explanation": "Lighter rod: m at x = L/2. Heavier rod: 2m at x = 3L/2. x̄ = [m(L/2) + 2m(3L/2)] / (3m) = (7L/2) / 3 = 7L/6.",
+      "framework": "x̄ = [1(0.5L) + 2(1.5L)] / 3 = 3.5L / 3 = 7L/6."
+    },
+    {
+      "id": "cg20_30",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Ring / Hollow Body",
+      "question": "Where is the centre of gravity of a uniform circular metal ring?",
+      "diagram": "",
+      "options": [
+        "On the rim of the ring",
+        "At the empty geometric centre of the ring",
+        "At the bottom point of the ring",
+        "It has no centre of gravity"
+      ],
+      "answer": 1,
+      "explanation": "By symmetry, the C.G. is at the centre of the circle—demonstrating that a body's C.G. can lie outside its solid material.",
+      "framework": "C.G. of a uniform ring is at its geometric centre (outside the material)."
+    },
+    {
+      "id": "cg20_31",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Equilibrium of Beam",
+      "question": "A uniform metre rule of mass 0.1 kg balances horizontally at the 50 cm mark. If a 0.2 kg mass is hung at the 20 cm mark, which way does it tilt?",
+      "diagram": "",
+      "options": [
+        "Remains horizontal",
+        "Clockwise (towards 100 cm mark)",
+        "Anticlockwise (towards 0 cm mark)",
+        "Moves vertically upwards"
+      ],
+      "answer": 2,
+      "explanation": "The added mass at 20 cm creates an anticlockwise moment about the 50 cm pivot, tilting that side down.",
+      "framework": "Added weight at 20 cm produces an anticlockwise net moment."
+    },
+    {
+      "id": "cg20_32",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Maximum Stability",
+      "question": "A solid rectangular block has dimensions 10 cm × 20 cm × 40 cm. On which face should it rest to achieve maximum stability?",
+      "diagram": "",
+      "options": [
+        "10 cm × 20 cm",
+        "10 cm × 40 cm",
+        "20 cm × 40 cm",
+        "All orientations have the same stability"
+      ],
+      "answer": 2,
+      "explanation": "Resting on the 20 cm × 40 cm face maximizes the base area and minimizes the height of the C.G. (5 cm), giving maximum stability.",
+      "framework": "Largest base area (20 × 40) + lowest C.G. (5 cm) = maximum stability."
+    },
+    {
+      "id": "cg20_33",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Minimum Force to Prevent Toppling",
+      "question": "To apply the smallest possible force P at a corner C to prevent a lamina from toppling about pivot E, the direction of P should be:",
+      "diagram": "",
+      "options": [
+        "Along the line joining E and C",
+        "Perpendicular to the line joining E and C",
+        "Vertically downwards",
+        "Horizontally towards E"
+      ],
+      "answer": 1,
+      "explanation": "Moment = P × d × cos θ. To minimize P for a required moment, perpendicular distance d must be maximized (cos θ = 1), so P must be perpendicular to CE.",
+      "framework": "Minimum force occurs when the moment arm is longest (P ⊥ CE)."
+    },
+    {
+      "id": "cg20_34",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Stability Comparison",
+      "question": "Two cones have identical height and base radius. Cone A is solid wood; Cone B is hollow cardboard with a heavy lead weight glued inside its base. Which is more stable?",
+      "diagram": "",
+      "options": [
+        "Cone A",
+        "Cone B",
+        "Both have equal stability",
+        "Cannot be compared"
+      ],
+      "answer": 1,
+      "explanation": "Both have the same base area, but Cone B's heavy base lowers its centre of gravity significantly, making it much more stable than Cone A.",
+      "framework": "Same base area, lower C.G. ⇒ Cone B is more stable."
+    },
+    {
+      "id": "cg20_35",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • MC • Net Force & Torque",
+      "question": "A rigid body has zero net force acting on it, but a non-zero net torque about its centre of mass. How will it move?",
+      "diagram": "",
+      "options": [
+        "It remains at rest.",
+        "It accelerates in a straight line without rotating.",
+        "It rotates with angular acceleration without accelerating linearly.",
+        "It both accelerates linearly and rotates."
+      ],
+      "answer": 2,
+      "explanation": "Zero net force means zero linear acceleration of the centre of mass; non-zero net torque produces rotational (angular) acceleration.",
+      "framework": "ΣF = 0, Στ ≠ 0 ⇒ pure rotational acceleration."
+    },
+    {
+      "id": "cg20_c01",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • Calc • Coordinates of C.G.",
+      "type": "numeric",
+      "question": "A frame consists of four particles A, B, C, D of masses 3, 5, 2, 4 kg at points (1, 6), (−1, 5), (2, −3), (−1, −4) respectively. Find the x-coordinate of the centre of gravity (to 2 decimal places).",
+      "diagram": "",
+      "answerValue": -0.14,
+      "tolerance": 0.02,
+      "unit": "",
+      "explanation": "x̄ = [3(1) + 5(−1) + 2(2) + 4(−1)] / (3 + 5 + 2 + 4) = (3 − 5 + 4 − 4) / 14 = −2 / 14 = −0.14.",
+      "framework": "x̄ = Σ(m_i x_i) / Σm_i = −2 / 14 = −0.14."
+    },
+    {
+      "id": "cg20_c02",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • Calc • Coordinates of C.G.",
+      "type": "numeric",
+      "question": "A frame consists of four particles A, B, C, D of masses 3, 5, 2, 4 kg at points (1, 6), (−1, 5), (2, −3), (−1, −4) respectively. Find the y-coordinate of the centre of gravity (to 1 decimal place).",
+      "diagram": "",
+      "answerValue": 1.5,
+      "tolerance": 0.05,
+      "unit": "",
+      "explanation": "ȳ = [3(6) + 5(5) + 2(−3) + 4(−4)] / 14 = (18 + 25 − 6 − 16) / 14 = 21 / 14 = 1.5.",
+      "framework": "ȳ = Σ(m_i y_i) / Σm_i = 21 / 14 = 1.5."
+    },
+    {
+      "id": "cg20_c03",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • Calc • Two-Body C.G.",
+      "type": "numeric",
+      "question": "Two bodies A (mass 5 kg) and B (mass 7 kg) have centres of gravity at (7, 6) and (5, 2) respectively. Find the x-coordinate of the combined centre of gravity (to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 5.83,
+      "tolerance": 0.02,
+      "unit": "",
+      "explanation": "x̄ = (5×7 + 7×5) / (5 + 7) = 70 / 12 = 5.83.",
+      "framework": "x̄ = (35 + 35) / 12 = 5.83."
+    },
+    {
+      "id": "cg20_c04",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • Calc • Two-Body C.G.",
+      "type": "numeric",
+      "question": "Two bodies A (mass 5 kg) and B (mass 7 kg) have centres of gravity at (7, 6) and (5, 2) respectively. Find the y-coordinate of the combined centre of gravity (to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 3.67,
+      "tolerance": 0.02,
+      "unit": "",
+      "explanation": "ȳ = (5×6 + 7×2) / (5 + 7) = 44 / 12 = 3.67.",
+      "framework": "ȳ = (30 + 14) / 12 = 3.67."
+    },
+    {
+      "id": "cg20_c05",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • Calc • Composite Lamina",
+      "type": "numeric",
+      "question": "A uniform lamina consists of a square (mass 4 kg, C.G. 1 m from edge AE) and an equilateral triangle (mass 3 kg, C.G. 3 m from AE). Find the distance of the combined C.G. from AE (in m, to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 1.86,
+      "tolerance": 0.02,
+      "unit": "m",
+      "explanation": "x̄ = (4×1 + 3×3) / (4 + 3) = 13 / 7 = 1.86 m.",
+      "framework": "x̄ = 13 / 7 = 1.86 m."
+    },
+    {
+      "id": "cg20_c06",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • Calc • Cut-Out Square Lamina",
+      "type": "numeric",
+      "question": "A uniform square ABCD of side 3a has a smaller square CEFG of side a cut out from corner C (0, 0). The x-coordinate of the remaining body's C.G. is k·a. Find the decimal value of k (to 3 decimal places).",
+      "diagram": "",
+      "answerValue": 1.625,
+      "tolerance": 0.01,
+      "unit": "a",
+      "explanation": "Whole square: 9m at 1.5a. Cut-out: m at 0.5a. Remaining: 8m at x₂. 9(1.5a) = m(0.5a) + 8m(x₂) ⇒ 13a = 8x₂ ⇒ x₂ = (13/8)a = 1.625a.",
+      "framework": "1.5a = [0.5a + 8x₂] / 9 ⇒ x₂ = 13/8 a = 1.625a."
+    },
+    {
+      "id": "cg20_c07",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • Calc • Minimum Force (Trapezium)",
+      "type": "numeric",
+      "question": "A uniform trapezium lamina ABCE of weight W is pivoted at E (base AE = 0.5 m, height CD = 2 m, DE = 1.5 m, so CE = 2.5 m). Its C.G. is 0.2 m horizontally from E. Find the ratio P_min / W for the minimum force P applied at C to prevent toppling (to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 0.08,
+      "tolerance": 0.005,
+      "unit": "",
+      "explanation": "Take moments about E: P × 2.5 = W × 0.2 ⇒ P / W = 0.2 / 2.5 = 0.08.",
+      "framework": "P_min = (0.2 / 2.5) W = 0.08 W."
+    },
+    {
+      "id": "cg20_c08",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • Calc • Wheel Reaction",
+      "type": "numeric",
+      "question": "A trolley of weight 154 N has wheels X and Y separated by 0.7 m. Its C.G. is 0.5 m from wheel Y. Calculate the normal reaction acting on wheel Y (in N).",
+      "diagram": "",
+      "answerValue": 44.0,
+      "tolerance": 0.5,
+      "unit": "N",
+      "explanation": "Since R_X = 110 N and R_X + R_Y = 154 N, R_Y = 154 − 110 = 44 N (or take moments about X: 154 × 0.2 / 0.7 = 44 N).",
+      "framework": "R_Y = 154 − R_X = 154 − 110 = 44 N."
+    },
+    {
+      "id": "cg20_c09",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • Calc • Toppling Force",
+      "type": "numeric",
+      "question": "A uniform rectangular block of weight 100 N, width 0.4 m, and height 1.0 m rests on a rough horizontal floor. Calculate the minimum horizontal force applied at its top corner to just topple it (in N).",
+      "diagram": "",
+      "answerValue": 20.0,
+      "tolerance": 0.5,
+      "unit": "N",
+      "explanation": "F = W a / (2h) = (100 × 0.4) / (2 × 1.0) = 20 N.",
+      "framework": "F = Wa / (2h) = 40 / 2 = 20 N."
+    },
+    {
+      "id": "cg20_c10",
+      "subjectId": "physics",
+      "topic": "Centre of Gravity & Stability (Ch. 20)",
+      "paper": "Ch. 20 • Calc • Overhanging Bricks",
+      "type": "numeric",
+      "question": "Two identical uniform bricks, each of length 24 cm, are stacked on a table edge. The bottom brick overhangs by 4 cm. Find the maximum overhang x (in cm) of the top brick beyond the bottom brick without toppling.",
+      "diagram": "",
+      "answerValue": 16.0,
+      "tolerance": 0.2,
+      "unit": "cm",
+      "explanation": "Taking moments about the table edge: 12 − 4 = x + 4 − 12 ⇒ 8 = x − 8 ⇒ x = 16 cm.",
+      "framework": "Moments about table edge: x = 16 cm."
+    }
+  ]
+}

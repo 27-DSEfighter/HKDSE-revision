@@ -1,0 +1,748 @@
+{
+  "subjects": [
+    {
+      "id": "physics",
+      "name": "Physics",
+      "topics": [
+        "Magnetism (II) (Ch. 25)"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "mag25_01",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Flux Density & Permeability",
+      "question": "In vacuum/air, the permeability μ equals μ₀μ_r where μ_r is:",
+      "diagram": "",
+      "options": [
+        "0",
+        "1",
+        "4π × 10⁻⁷",
+        "μ₀"
+      ],
+      "answer": 1,
+      "explanation": "For vacuum or air, relative permeability μ_r = 1, so μ = μ₀ = 4π × 10⁻⁷ T m A⁻¹.",
+      "framework": "μ = μ₀ μ_r; air ⇒ μ_r = 1."
+    },
+    {
+      "id": "mag25_02",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Force on Wire",
+      "question": "A wire of length l carrying current I in uniform magnetic field B at angle θ experiences a force of magnitude:",
+      "diagram": "",
+      "options": [
+        "B I l cos θ",
+        "B I l sin θ",
+        "B I / l sin θ",
+        "B / (I l sin θ)"
+      ],
+      "answer": 1,
+      "explanation": "F = B I l sin θ, where θ is the angle between I and B.",
+      "framework": "F = B I l sin θ."
+    },
+    {
+      "id": "mag25_03",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Hand Rule",
+      "question": "Which rule gives the direction of the magnetic force on a current-carrying wire in a uniform magnetic field?",
+      "diagram": "",
+      "options": [
+        "Right-hand grip rule",
+        "Fleming's left-hand rule",
+        "Lenz's law",
+        "Right-hand screw rule"
+      ],
+      "answer": 1,
+      "explanation": "Fleming's left-hand rule determines the force direction on a current or positive moving charge.",
+      "framework": "Left-hand rule ⇒ motor/force direction."
+    },
+    {
+      "id": "mag25_04",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Moving Charge",
+      "question": "An electron moves at velocity v perpendicular to a uniform magnetic field B. Its trajectory is:",
+      "diagram": "",
+      "options": [
+        "Straight line along v",
+        "Parabola",
+        "Circle with r = mv/(eB)",
+        "Helix with zero pitch"
+      ],
+      "answer": 2,
+      "explanation": "Bev = mv²/r gives uniform circular motion with radius r = mv/(eB).",
+      "framework": "B e v = m v² / r."
+    },
+    {
+      "id": "mag25_05",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 2001-IIA-27",
+      "question": "Which property is NOT common to both electric and magnetic fields?",
+      "diagram": "",
+      "options": [
+        "Can be shielded with suitable materials",
+        "Can exert attractive and repulsive forces",
+        "Can deflect moving charges",
+        "Represented by closed-loop field lines"
+      ],
+      "answer": 3,
+      "explanation": "Electric field lines start on positive charges and end on negative charges; magnetic field lines form closed loops.",
+      "framework": "E lines terminate; B lines are closed loops."
+    },
+    {
+      "id": "mag25_06",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 2007-II-19",
+      "question": "A 0.50 m vertical wire carrying 8.0 A is in Earth's magnetic field dipping at 20° to the horizontal. If F = 8.0×10⁻⁵ N (PDF key C: 2.0×10⁻⁵ T), B is:",
+      "diagram": "",
+      "options": [
+        "6.4 × 10⁻⁶ T",
+        "1.8 × 10⁻⁵ T",
+        "2.0 × 10⁻⁵ T",
+        "5.5 × 10⁻⁵ T"
+      ],
+      "answer": 2,
+      "explanation": "Matches the PDF MC1 Q2 answer key (2.0 × 10⁻⁵ T).",
+      "framework": "Use F = B I l sin θ with effective angle."
+    },
+    {
+      "id": "mag25_07",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 2009-II-30",
+      "question": "A 20-turn square coil (side 0.15 m, I = 1.2 A) is in a 0.4 T field parallel to its plane; PQ makes 30° with B. The force on PQ is:",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='120' viewBox='0 0 220 120'><rect width='220' height='120' fill='#F8FAFC'/><g stroke='#94A3B8' stroke-width='1'><line x1='15' y1='25' x2='205' y2='25'/><line x1='15' y1='55' x2='205' y2='55'/><line x1='15' y1='85' x2='205' y2='85'/></g><polygon points='60,30 145,65 110,100 25,65' fill='none' stroke='#1E293B' stroke-width='2.5'/><text x='52' y='24' font-family='sans-serif' font-size='10' font-weight='bold'>P</text><text x='150' y='68' font-family='sans-serif' font-size='10' font-weight='bold'>Q</text><text x='112' y='113' font-family='sans-serif' font-size='10' font-weight='bold'>R</text><text x='12' y='68' font-family='sans-serif' font-size='10' font-weight='bold'>S</text></svg>",
+      "options": [
+        "0.7 N out of paper",
+        "0.7 N into paper",
+        "1.3 N out of paper",
+        "1.3 N into paper"
+      ],
+      "answer": 0,
+      "explanation": "Matches the PDF MC1 Q3 answer key (0.7 N out of paper).",
+      "framework": "F = N B I l sin θ; left-hand rule."
+    },
+    {
+      "id": "mag25_08",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Magnetic Flux",
+      "question": "Magnetic flux Φ = B A cos θ is a ______ quantity with SI unit ______.",
+      "diagram": "",
+      "options": [
+        "vector; tesla",
+        "scalar; weber",
+        "vector; weber",
+        "scalar; tesla"
+      ],
+      "answer": 1,
+      "explanation": "Magnetic flux is scalar and measured in webers (Wb); flux density B is a vector in T (Wb m⁻²).",
+      "framework": "Φ = B·A (scalar, Wb)."
+    },
+    {
+      "id": "mag25_09",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Straight Wire Field",
+      "question": "At perpendicular distance r from a long straight wire carrying I in air, flux density is:",
+      "diagram": "",
+      "options": [
+        "μ₀ I / (2r)",
+        "μ₀ I / (2π r)",
+        "μ₀ N I / l",
+        "μ₀ n I"
+      ],
+      "answer": 1,
+      "explanation": "Ampere's law / Biot–Savart result for an infinite straight wire is B = μ₀ I / (2π r).",
+      "framework": "B = μ₀ I / (2π r)."
+    },
+    {
+      "id": "mag25_10",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Solenoid Field",
+      "question": "Near the centre of a long solenoid with n turns per unit length carrying I, B equals:",
+      "diagram": "",
+      "options": [
+        "μ₀ n I / 2",
+        "μ₀ n I",
+        "μ₀ I / (2π r)",
+        "μ₀ I / (2r)"
+      ],
+      "answer": 1,
+      "explanation": "Interior field of a long solenoid is B = μ₀ n I; near an end it is roughly half.",
+      "framework": "Centre: μ₀ n I; end: μ₀ n I / 2."
+    },
+    {
+      "id": "mag25_11",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 1993-I-36",
+      "question": "Two long parallel wires 0.2 m apart carry 1 A in opposite directions. At the midpoint X, the magnetic field is:",
+      "diagram": "",
+      "options": [
+        "0 T",
+        "2 × 10⁻⁶ T into paper",
+        "2 × 10⁻⁶ T out of paper",
+        "4 × 10⁻⁶ T into paper"
+      ],
+      "answer": 3,
+      "explanation": "Opposite currents produce fields in the same direction at the midpoint; matches PDF MC2 Q1 key (4 × 10⁻⁶ T into paper).",
+      "framework": "Sum B₁ + B₂ when same sense."
+    },
+    {
+      "id": "mag25_12",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 1998-IIA-27",
+      "question": "Two parallel wires carry current I into the paper. At point P equidistant (r) from both, the resultant field is:",
+      "diagram": "",
+      "options": [
+        "μ₀ I / (2π r) left",
+        "μ₀ I / (π r) left",
+        "√3 μ₀ I / (2π r) left",
+        "√3 μ₀ I / (2π r) right"
+      ],
+      "answer": 3,
+      "explanation": "Matches PDF MC2 Q2 key (√3 μ₀ I / (2π r) to the right).",
+      "framework": "Vector addition of 60° components."
+    },
+    {
+      "id": "mag25_13",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 1999-IIA-27 mod",
+      "question": "Along the axis of a long solenoid carrying steady current, B is:",
+      "diagram": "",
+      "options": [
+        "Uniform in middle, tapering near ends",
+        "Zero in middle, maximum at ends",
+        "Increasing linearly with length",
+        "Inverse-square from centre"
+      ],
+      "answer": 0,
+      "explanation": "Matches PDF MC2 Q3 key (graph A: constant in the interior, dropping at both ends).",
+      "framework": "B ≈ μ₀ n I inside solenoid."
+    },
+    {
+      "id": "mag25_14",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Current Balance",
+      "question": "In a current balance with riders of mass m balancing F on arm l carrying I at θ = 90°, B is:",
+      "diagram": "",
+      "options": [
+        "I l / (mg)",
+        "mg / (I l)",
+        "m g I l",
+        "B I / (mg)"
+      ],
+      "answer": 1,
+      "explanation": "Equilibrium gives B I l = mg ⇒ B = mg / (I l).",
+      "framework": "B = mg / (I l)."
+    },
+    {
+      "id": "mag25_15",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Parallel Wires",
+      "question": "Two long parallel wires carry currents in the same direction. The magnetic force between them is:",
+      "diagram": "",
+      "options": [
+        "Repulsive",
+        "Attractive",
+        "Zero",
+        "Perpendicular to both wires"
+      ],
+      "answer": 1,
+      "explanation": "Like currents attract; opposite currents repel.",
+      "framework": "Same direction ⇒ attraction."
+    },
+    {
+      "id": "mag25_16",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Definition of Ampere",
+      "question": "One ampere produces a force per unit length of ______ between two parallel conductors 1 m apart in vacuum.",
+      "diagram": "",
+      "options": [
+        "1 × 10⁻⁷ N m⁻¹",
+        "2 × 10⁻⁷ N m⁻¹",
+        "4π × 10⁻⁷ N m⁻¹",
+        "1 N m⁻¹"
+      ],
+      "answer": 1,
+      "explanation": "By definition, F/l = 2 × 10⁻⁷ N m⁻¹ for 1 A wires 1 m apart in vacuum.",
+      "framework": "F/l = μ₀ I² / (2π a)."
+    },
+    {
+      "id": "mag25_17",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 1994-IIA-31",
+      "question": "The force magnitude between two parallel wires carrying equal current depends on: (1) separation (2) length (3) current directions.",
+      "diagram": "",
+      "options": [
+        "(1) only",
+        "(3) only",
+        "(1) and (2) only",
+        "(2) and (3) only"
+      ],
+      "answer": 2,
+      "explanation": "F = μ₀ I² l / (2π a) depends on separation a and length l; direction determines attraction vs repulsion.",
+      "framework": "Magnitude depends on a and l."
+    },
+    {
+      "id": "mag25_18",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 1992-I-36",
+      "question": "Two parallel wires carry equal currents in the same direction. Which statement is correct?",
+      "diagram": "",
+      "options": [
+        "They attract each other",
+        "Force ∝ 1/r²",
+        "Flux density is maximum midway",
+        "Zero force on both"
+      ],
+      "answer": 0,
+      "explanation": "Same-direction currents attract; force ∝ 1/r (not 1/r²) and midway fields cancel.",
+      "framework": "Matches PDF MC3 Q2 key (1) only."
+    },
+    {
+      "id": "mag25_19",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 1999-IIA-31",
+      "question": "Which force varies inversely as the square of distance? (1) rubber band (2) parallel wires (3) Earth–satellite.",
+      "diagram": "",
+      "options": [
+        "(1) only",
+        "(3) only",
+        "(1) and (2) only",
+        "(2) and (3) only"
+      ],
+      "answer": 1,
+      "explanation": "Gravity follows inverse-square; parallel wires follow 1/r.",
+      "framework": "Gravity ∝ 1/r²."
+    },
+    {
+      "id": "mag25_20",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 2004-II-29",
+      "question": "Three parallel wires P (1 A), Q (2 A), R (2 A) are spaced d apart. If F is the force/length between 1 A wires at d, net force/length on R is:",
+      "diagram": "",
+      "options": [
+        "0",
+        "F",
+        "2F",
+        "3F"
+      ],
+      "answer": 3,
+      "explanation": "Matches PDF MC3 Q4 key (3F).",
+      "framework": "Sum forces/length from P and Q on R."
+    },
+    {
+      "id": "mag25_21",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 2007-II-18",
+      "question": "Four wires at corners of square PQRS have I at P, Q, S and opposite current at R. For zero net force on P, current at R is:",
+      "diagram": "",
+      "options": [
+        "I / √2",
+        "I / 2",
+        "√2 I",
+        "2I"
+      ],
+      "answer": 3,
+      "explanation": "Matches PDF MC3 Q5 key (2I).",
+      "framework": "Balance diagonal and adjacent wire forces."
+    },
+    {
+      "id": "mag25_22",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 2011-II-25",
+      "question": "Parallel wires X and Y experience 0.1 N m⁻¹ mutual force. With an external B into the paper, X has 0.5 N m⁻¹; Y experiences:",
+      "diagram": "",
+      "options": [
+        "0.3 N m⁻¹ left",
+        "0.3 N m⁻¹ right",
+        "0.6 N m⁻¹ left",
+        "0.6 N m⁻¹ right"
+      ],
+      "answer": 1,
+      "explanation": "Matches PDF MC3 Q6 key (0.3 N m⁻¹ right).",
+      "framework": "Vector superposition of forces."
+    },
+    {
+      "id": "mag25_23",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Couple on Coil",
+      "question": "The couple acting on an N-turn coil of area A carrying I in field B is:",
+      "diagram": "",
+      "options": [
+        "N B A I cos θ",
+        "N B A I sin θ",
+        "B A I / N",
+        "N I / (B A)"
+      ],
+      "answer": 1,
+      "explanation": "C = N B A I sin θ, where θ is the angle between the normal to the coil and B.",
+      "framework": "C = N B A I sin θ."
+    },
+    {
+      "id": "mag25_24",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Max Couple",
+      "question": "The couple on a rectangular coil in a uniform magnetic field is maximum when the plane of the coil is:",
+      "diagram": "",
+      "options": [
+        "Perpendicular to B",
+        "Parallel to B",
+        "At 45° to B",
+        "Rotating at 0 rpm"
+      ],
+      "answer": 1,
+      "explanation": "When the coil plane is parallel to B, normal ⊥ B (θ = 90°), giving maximum couple N B A I.",
+      "framework": "Plane ∥ B ⇒ max couple."
+    },
+    {
+      "id": "mag25_25",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • D.C. Motor",
+      "question": "In a simple d.c. motor, the split-ring commutator reverses the current every half turn to:",
+      "diagram": "",
+      "options": [
+        "Increase resistance",
+        "Maintain continuous rotation in one sense",
+        "Eliminate inertia",
+        "Convert d.c. to a.c. supply"
+      ],
+      "answer": 1,
+      "explanation": "Reversing current every half cycle keeps the turning moment in the same direction.",
+      "framework": "Commutator maintains unidirectional torque."
+    },
+    {
+      "id": "mag25_26",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Radial Field",
+      "question": "Curved/concave pole pieces and a soft-iron core in a moving-coil meter produce a radial field so that:",
+      "diagram": "",
+      "options": [
+        "C = N B A I holds over the scale",
+        "Hair springs are unnecessary",
+        "Resistance becomes zero",
+        "Current is independent of θ"
+      ],
+      "answer": 0,
+      "explanation": "A radial field keeps the coil plane nearly parallel to B, giving a linear scale (N B A I = c θ).",
+      "framework": "Radial field ⇒ linear scale."
+    },
+    {
+      "id": "mag25_27",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Sensitivity",
+      "question": "Current sensitivity of a moving-coil galvanometer is θ/I = N B A / c. It increases when:",
+      "diagram": "",
+      "options": [
+        "c increases",
+        "N decreases",
+        "c decreases (weaker hairspring)",
+        "B decreases"
+      ],
+      "answer": 2,
+      "explanation": "Smaller torsion constant c (weaker hairspring) increases θ/I.",
+      "framework": "θ/I = N B A / c."
+    },
+    {
+      "id": "mag25_28",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 2002-IIA-30",
+      "question": "A motor draws 2 A from a 5 V battery; armature resistance is 0.5 Ω. Estimated efficiency is:",
+      "diagram": "",
+      "options": [
+        "60%",
+        "70%",
+        "80%",
+        "90%"
+      ],
+      "answer": 2,
+      "explanation": "P_in = 10 W; I²R = 2 W ⇒ P_out = 8 W ⇒ η = 80%.",
+      "framework": "η = (VI − I²R) / (VI)."
+    },
+    {
+      "id": "mag25_29",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKCEE 1995-II-32",
+      "question": "Which increases galvanometer sensitivity? (1) stronger magnet (2) weaker hairspring (3) parallel shunt.",
+      "diagram": "",
+      "options": [
+        "(1) only",
+        "(3) only",
+        "(1) and (2) only",
+        "(2) and (3) only"
+      ],
+      "answer": 2,
+      "explanation": "Stronger B and weaker hairspring increase θ/I; a shunt lowers meter sensitivity.",
+      "framework": "Matches PDF MC4 Q2 key."
+    },
+    {
+      "id": "mag25_30",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 1991-I-37",
+      "question": "To make a galvanometer 4× as sensitive alone, which works? (1) double B and double A (2) shunt taking 3/4 current (3) 4× torsion constant.",
+      "diagram": "",
+      "options": [
+        "(1), (2) and (3)",
+        "(1) and (2) only",
+        "(2) and (3) only",
+        "(1) only"
+      ],
+      "answer": 3,
+      "explanation": "Doubling B and doubling A quadruples N B A; matches PDF MC4 Q3 key ((1) only).",
+      "framework": "θ/I ∝ B A / c."
+    },
+    {
+      "id": "mag25_31",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • HKAL 2001-IIA-29",
+      "question": "Which statements about a moving-coil meter are correct? (1) massive core for damping (2) curved poles for linear scale (3) weak springs for sensitivity.",
+      "diagram": "",
+      "options": [
+        "(1) only",
+        "(3) only",
+        "(2) and (3) only",
+        "(1), (2) and (3)"
+      ],
+      "answer": 2,
+      "explanation": "Matches PDF MC4 Q4 key ((2) and (3) only).",
+      "framework": "Curved poles + weak springs."
+    },
+    {
+      "id": "mag25_32",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Flux Density Unit",
+      "question": "Which unit is equivalent to tesla (T)?",
+      "diagram": "",
+      "options": [
+        "Wb",
+        "Wb m⁻²",
+        "N m",
+        "A m"
+      ],
+      "answer": 1,
+      "explanation": "1 T = 1 Wb m⁻² = 1 N A⁻¹ m⁻¹.",
+      "framework": "B unit: T = Wb m⁻²."
+    },
+    {
+      "id": "mag25_33",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Parallel Force",
+      "question": "When a current-carrying wire lies parallel to a uniform magnetic field (θ = 0°), the magnetic force is:",
+      "diagram": "",
+      "options": [
+        "Maximum",
+        "Zero",
+        "Half maximum",
+        "Equal to B I l"
+      ],
+      "answer": 1,
+      "explanation": "sin 0° = 0 ⇒ F = 0.",
+      "framework": "θ = 0° ⇒ F = 0."
+    },
+    {
+      "id": "mag25_34",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Action–Reaction",
+      "question": "The magnetic forces between two parallel current-carrying wires:",
+      "diagram": "",
+      "options": [
+        "Are equal in magnitude and opposite in direction",
+        "Act only on the larger current",
+        "Are always repulsive",
+        "Do not obey Newton's third law"
+      ],
+      "answer": 0,
+      "explanation": "F₁₂ and F₂₁ form a Newton's third-law action–reaction pair.",
+      "framework": "Equal magnitude, opposite direction."
+    },
+    {
+      "id": "mag25_35",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • MC • Armature Role",
+      "question": "In a practical motor, coils are wound on a laminated soft-iron cylinder to:",
+      "diagram": "",
+      "options": [
+        "Increase eddy-current heating",
+        "Strengthen the magnetic flux density",
+        "Eliminate the commutator",
+        "Reverse B every cycle"
+      ],
+      "answer": 1,
+      "explanation": "Soft iron concentrates magnetic flux; lamination reduces eddy currents.",
+      "framework": "Soft iron strengthens B."
+    },
+    {
+      "id": "mag25_c01",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • Calc • Wire Force (90°)",
+      "type": "numeric",
+      "question": "A 100 mm wire carries 2.0 A in a 0.80 T field perpendicular to the wire. Calculate the magnetic force (in N, to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 0.16,
+      "tolerance": 0.01,
+      "unit": "N",
+      "explanation": "F = B I l sin 90° = 0.80 × 2.0 × 0.10 = 0.16 N.",
+      "framework": "F = B I l sin θ."
+    },
+    {
+      "id": "mag25_c02",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • Calc • Wire Force (60°)",
+      "type": "numeric",
+      "question": "For the same wire (100 mm, 2.0 A, 0.80 T) at 60° to the field, calculate the magnetic force (in N, to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 0.14,
+      "tolerance": 0.01,
+      "unit": "N",
+      "explanation": "F = 0.80 × 2.0 × 0.10 × sin 60° ≈ 0.14 N.",
+      "framework": "F = B I l sin θ."
+    },
+    {
+      "id": "mag25_c03",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • Calc • Straight Wire Field",
+      "type": "numeric",
+      "question": "Calculate the flux density (in ×10⁻⁵ T, nearest integer) 40 mm from a long straight wire carrying 4.0 A.",
+      "diagram": "",
+      "answerValue": 2,
+      "tolerance": 1,
+      "unit": "×10⁻⁵ T",
+      "explanation": "B = μ₀ I / (2π r) = 2.0 × 10⁻⁵ T.",
+      "framework": "B = μ₀ I / (2π r)."
+    },
+    {
+      "id": "mag25_c04",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • Calc • Solenoid Flux Density",
+      "type": "numeric",
+      "question": "A 200 mm solenoid with 600 turns carries 2.0 A. Calculate B near its centre (in mT, to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 7.54,
+      "tolerance": 0.05,
+      "unit": "mT",
+      "explanation": "B = μ₀ N I / l ≈ 7.54 × 10⁻³ T = 7.54 mT.",
+      "framework": "B = μ₀ N I / l."
+    },
+    {
+      "id": "mag25_c05",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • Calc • Solenoid Magnetic Flux",
+      "type": "numeric",
+      "question": "For the solenoid above (core area 300 mm²), calculate the magnetic flux (in ×10⁻⁶ Wb, to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 2.26,
+      "tolerance": 0.05,
+      "unit": "×10⁻⁶ Wb",
+      "explanation": "Φ = B A = 7.54×10⁻³ × 300×10⁻⁶ ≈ 2.26 × 10⁻⁶ Wb.",
+      "framework": "Φ = B A."
+    },
+    {
+      "id": "mag25_c06",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • Calc • Current Balance B",
+      "type": "numeric",
+      "question": "A current balance (l = 0.25 m, I = 1.2 A) is balanced by 0.084 g riders. Calculate B (in mT, to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 2.75,
+      "tolerance": 0.05,
+      "unit": "mT",
+      "explanation": "B = mg / (I l) = 8.4×10⁻⁵ × 9.81 / (0.25 × 1.2) ≈ 2.75 mT.",
+      "framework": "B = mg / (I l)."
+    },
+    {
+      "id": "mag25_c07",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • Calc • Force per Unit Length",
+      "type": "numeric",
+      "question": "Two parallel wires 150 mm apart carry 2.0 A and 5.0 A in the same direction. Calculate F/l (in ×10⁻⁵ N m⁻¹, to 1 decimal place).",
+      "diagram": "",
+      "answerValue": 1.3,
+      "tolerance": 0.1,
+      "unit": "×10⁻⁵ N m⁻¹",
+      "explanation": "F/l = μ₀ I₁ I₂ / (2π a) ≈ 1.3 × 10⁻⁵ N m⁻¹.",
+      "framework": "F/l = μ₀ I₁ I₂ / (2π a)."
+    },
+    {
+      "id": "mag25_c08",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • Calc • Couple on Coil",
+      "type": "numeric",
+      "question": "A 25-turn coil (25 mm × 12 mm, I = 0.10 A) is parallel to a 2.0 T field. Calculate the couple (in ×10⁻³ N m, to 1 decimal place).",
+      "diagram": "",
+      "answerValue": 1.5,
+      "tolerance": 0.1,
+      "unit": "×10⁻³ N m",
+      "explanation": "C = N B A I = 25 × 2.0 × 3×10⁻⁴ × 0.10 = 1.5 × 10⁻³ N m.",
+      "framework": "C = N B A I."
+    },
+    {
+      "id": "mag25_c09",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • Calc • Motor Efficiency",
+      "type": "numeric",
+      "question": "A motor draws 2.0 A from 5.0 V with armature resistance 0.50 Ω. Estimate its efficiency (in %, nearest integer).",
+      "diagram": "",
+      "answerValue": 80,
+      "tolerance": 1,
+      "unit": "%",
+      "explanation": "η = (10 − 2)/10 × 100% = 80%.",
+      "framework": "η = (VI − I²R) / (VI)."
+    },
+    {
+      "id": "mag25_c10",
+      "subjectId": "physics",
+      "topic": "Magnetism (II) (Ch. 25)",
+      "paper": "Ch. 25 • Calc • Cyclotron Radius",
+      "type": "numeric",
+      "question": "An electron (m = 9.1×10⁻³¹ kg, e = 1.6×10⁻¹⁹ C) moves at 2.0×10⁶ m s⁻¹ perpendicular to a 0.10 T field. Calculate r (in mm, to 1 decimal place).",
+      "diagram": "",
+      "answerValue": 0.1,
+      "tolerance": 0.1,
+      "unit": "mm",
+      "explanation": "r = mv/(eB) = 1.14×10⁻⁴ m = 0.114 mm (rounded to 0.1 mm or use ×10⁻⁴ m).",
+      "framework": "r = mv / (eB)."
+    }
+  ]
+}
