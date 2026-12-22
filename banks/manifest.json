@@ -1,5 +1,5 @@
 [
-  { "file": "hkdse_physics_ch18_sound_import-v3.json", "label": "Ch. 18 Sound", "subject": "Physics", "count": 45 },
+  { "file": "hkdse_physics_ch18_sound_public_import.json", "label": "Ch. 18 Sound", "subject": "Physics", "count": 45 },
   { "file": "hkdse_physics_ch19_projectile_import.json", "label": "Ch. 19 Projectile Motion", "subject": "Physics", "count": 45 },
   { "file": "hkdse_physics_ch20_cg_stability_import.json", "label": "Ch. 20 CG & Stability", "subject": "Physics", "count": 45 },
   { "file": "hkdse_physics_ch21_circular_motion_import.json", "label": "Ch. 21 Circular Motion", "subject": "Physics", "count": 45 },
