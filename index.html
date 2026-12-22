@@ -51,10 +51,6 @@
         <button id="exportBackupBtn" type="button" title="Export JSON Backup" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition hidden sm:inline-flex items-center gap-1">
           Export
         </button>
-        <label title="Import JSON or Markdown (.md) Backup" class="px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5">
-          <span>Import (.json / .md)</span>
-          <input id="importBackupInput" type="file" accept=".json,.md,application/json,text/markdown,text/plain" class="hidden" />
-        </label>
         <div class="flex items-center gap-1.5">
           <select id="subjectSelect" class="text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
           <button id="openAddSubjectBtn" type="button" title="Add Subject" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">+</button>
@@ -310,7 +306,7 @@
         <div class="space-y-1">
           <h2 class="text-base font-bold text-blue-950">Import Question Bank (.json or .md)</h2>
           <p class="text-xs sm:text-sm text-blue-800/80">
-            Upload your exported <code>.json</code> or Markdown (<code>.md</code>) file directly to load or update topics and questions.
+            Upload your exported <code>.json</code> or Markdown (<code>.md</code>) file directly to load or update topics and questions. Saved locally on this device only (not uploaded to Firebase).
           </p>
         </div>
         <label class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2 shrink-0">
@@ -662,8 +658,9 @@
       measurementId: "G-G0RS2PVQCR"
     });
     const __app_id = "hkdse-revision-studio";
-    // Owner UID: only this UID can read/write the shared question bank in Firestore.
-    // All other signed-in users can still use the app and sync ONLY their own progress.
+    // Owner UID: only this UID reads/writes private question bank data in Firestore.
+    // All other signed-in users sync ONLY their own answering progress;
+    // their custom/imported questions, subjects, and topics stay local on their device.
     const OWNER_UID = "QJEF4LqoyVU514p256mgZQ9MUFG3";
 
     // --- Helpers ---
@@ -855,7 +852,7 @@
       } else if (mode === 'cloud-saving') {
         el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Syncing to cloud...`;
       } else if (mode === 'local-saved') {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sign in required to save';
+        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Saved on this device (sign in to sync progress)';
       } else if (mode === 'saving') {
         el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Syncing to Firebase...';
       } else {
@@ -930,7 +927,7 @@
         setSyncStatus('cloud-saving');
         const { doc, setDoc } = window._firebaseModules;
 
-        // 1. Every signed-in user saves ONLY their own answering status/progress
+        // 1. Every signed-in user syncs ONLY their own answering progress.
         const progressRef = doc(fbDb, 'artifacts', appId, 'progress', fbUserId);
         await setDoc(progressRef, {
           mastery: payload.mastery || {},
@@ -939,7 +936,7 @@
           updatedAt: Date.now()
         }, { merge: true });
 
-        // 2. Only the owner UID can write the question bank
+        // 2. Only OWNER_UID syncs private subjects, topics, and question bank to Firestore.
         if (isOwnerUser()) {
           const bankRef = doc(fbDb, 'artifacts', appId, 'bank', 'main');
           await setDoc(bankRef, {
@@ -1012,7 +1009,7 @@
             applyStatePayload(progressSnap.data(), { mergeMastery: false });
           }
 
-          // Only OWNER_UID reads/writes the shared question bank from Firestore
+          // Only OWNER_UID reads/writes the private question bank in Firestore.
           if (isOwnerUser()) {
             const bankRef = doc(fbDb, 'artifacts', appId, 'bank', 'main');
             const bankSnap = await getDoc(bankRef);
@@ -2124,10 +2121,6 @@
     });
 
     // Import & Export Listeners
-    $('importBackupInput').addEventListener('change', (e) => {
-      handleImportFile(e.target.files?.[0]);
-      e.target.value = '';
-    });
     $('manageImportInput').addEventListener('change', (e) => {
       handleImportFile(e.target.files?.[0]);
       e.target.value = '';
