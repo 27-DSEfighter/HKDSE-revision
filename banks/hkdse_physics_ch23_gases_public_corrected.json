@@ -1,0 +1,748 @@
+{
+  "subjects": [
+    {
+      "id": "physics",
+      "name": "Physics",
+      "topics": [
+        "Gases (Ch. 23)"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "gas23_pub_01",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Which of the following unit relations is INCORRECT?",
+      "diagram": "",
+      "options": [
+        "1 pascal (Pa) = 1 N m⁻²",
+        "1 watt (W) = 1 J s⁻¹",
+        "1 coulomb (C) = 1 A s⁻¹",
+        "1 volt (V) = 1 J C⁻¹"
+      ],
+      "answer": 2,
+      "explanation": "1 coulomb (C) = 1 ampere × second (A s), not A s⁻¹.",
+      "framework": "Q = I t ⇒ 1 C = 1 A s."
+    },
+    {
+      "id": "gas23_pub_02",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "A solid rectangular block of dimensions 4 cm × 4 cm × 5 cm rests on a horizontal surface on face X (4 cm × 4 cm), Y (4 cm × 5 cm), or Z (4 cm × 5 cm). How do the pressures P_X, P_Y, and P_Z compare?",
+      "diagram": "",
+      "options": [
+        "P_X = P_Y = P_Z",
+        "P_X < P_Y < P_Z",
+        "P_X < P_Y = P_Z",
+        "P_X > P_Y = P_Z"
+      ],
+      "answer": 3,
+      "explanation": "For a fixed weight mg, pressure p = mg/A is inversely proportional to contact area A. Face X has the smallest area (16 cm²), while Y and Z both have area 20 cm².",
+      "framework": "p = mg/A ⇒ smallest area gives greatest pressure."
+    },
+    {
+      "id": "gas23_pub_03",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Uniform rectangular brick X rests on a horizontal surface and uniform brick Y (same material, width, and height, but half the length) sits completely on top of X. Let P₁ be the pressure exerted by Y on X, and P₂ be the pressure exerted by both bricks on the surface. Find P₁ : P₂.",
+      "diagram": "",
+      "options": [
+        "1 : 1",
+        "1 : 2",
+        "1 : 3",
+        "2 : 3"
+      ],
+      "answer": 3,
+      "explanation": "Let X have weight 2W and base area 2A; then Y has weight W and base area A. P₁ = W/A; P₂ = (2W + W)/(2A) = 1.5 W/A. Thus P₁ : P₂ = 1 : 1.5 = 2 : 3.",
+      "framework": "P₁ = W/A, P₂ = 3W/(2A) ⇒ 2 : 3."
+    },
+    {
+      "id": "gas23_pub_04",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "In a mercury barometer, standard atmospheric pressure supports a mercury column of height 760 mm (ρ = 13.6 × 10³ kg m⁻³, g = 9.81 m s⁻²). What is atmospheric pressure at sea level?",
+      "diagram": "",
+      "options": [
+        "1.01 × 10⁴ Pa",
+        "1.01 × 10⁵ Pa",
+        "7.60 × 10⁵ Pa",
+        "1.36 × 10⁶ Pa"
+      ],
+      "answer": 1,
+      "explanation": "P₀ = ρ h g = (13.6 × 10³)(0.760)(9.81) = 1.01 × 10⁵ Pa ≈ 1 atm.",
+      "framework": "P₀ = ρ h g ≈ 1.01 × 10⁵ Pa."
+    },
+    {
+      "id": "gas23_pub_05",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Which expression gives the hydrostatic pressure due to a uniform liquid of density ρ at depth h below the liquid surface (ignoring atmospheric pressure)?",
+      "diagram": "",
+      "options": [
+        "p = ρ g / h",
+        "p = ρ h g",
+        "p = m h g",
+        "p = ρ A h g"
+      ],
+      "answer": 1,
+      "explanation": "For a liquid column of cross-sectional area A and height h, p = weight / area = (ρ A h g) / A = ρ h g (total pressure also includes atmospheric pressure P₀).",
+      "framework": "p = ρ h g."
+    },
+    {
+      "id": "gas23_pub_06",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "In a Boyle's law experiment using a syringe and Bourdon gauge, which actions improve accuracy? (1) Pressing the piston quickly (2) Using a large syringe (3) Using a short length of rubber tubing",
+      "diagram": "",
+      "options": [
+        "(1) only",
+        "(3) only",
+        "(2) and (3) only",
+        "(1), (2) and (3)"
+      ],
+      "answer": 2,
+      "explanation": "The piston must be pressed slowly to avoid heating the gas (temperature must stay constant). A large syringe and short tubing reduce the fractional error from dead volume.",
+      "framework": "Boyle's law: push slowly, large syringe, short tubing."
+    },
+    {
+      "id": "gas23_pub_07",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Which action improves the accuracy of a Boyle's law experiment using a syringe, rubber tubing, and Bourdon gauge?",
+      "diagram": "",
+      "options": [
+        "Using a larger syringe",
+        "Pushing the piston quickly",
+        "Using a longer length of rubber tubing",
+        "Removing the Bourdon gauge"
+      ],
+      "answer": 0,
+      "explanation": "A larger syringe makes the unmeasured extra volume inside the tubing and gauge negligible compared to the total gas volume.",
+      "framework": "Larger syringe reduces % error from dead volume."
+    },
+    {
+      "id": "gas23_pub_08",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "A fixed mass of gas in a column of length h inside a uniform tube is compressed slowly at constant temperature. Which graph correctly represents Boyle's law?",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='118' viewBox='0 0 260 118'><rect width='260' height='118' fill='#F8FAFC'/><rect x='28' y='34' width='112' height='40' fill='#DBEAFE'/><line x1='28' y1='34' x2='210' y2='34' stroke='#334155' stroke-width='2'/><line x1='28' y1='74' x2='210' y2='74' stroke='#334155' stroke-width='2'/><line x1='28' y1='33' x2='28' y2='75' stroke='#334155' stroke-width='2.5'/><rect x='140' y='35' width='10' height='38' fill='#64748B' stroke='#334155' stroke-width='1.5'/><rect x='150' y='50' width='48' height='8' fill='#94A3B8' stroke='#334155' stroke-width='1.2'/><rect x='198' y='40' width='6' height='28' fill='#64748B' stroke='#334155' stroke-width='1.2'/><line x1='240' y1='54' x2='214' y2='54' stroke='#2563EB' stroke-width='2'/><polygon points='209,54 216,50 216,58' fill='#2563EB'/><text x='227' y='44' text-anchor='middle' font-family='sans-serif' font-size='8' fill='#2563EB'>push</text><text x='227' y='69' text-anchor='middle' font-family='sans-serif' font-size='8' fill='#2563EB'>slowly</text><text x='84' y='58' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#1E293B'>trapped gas</text><line x1='28' y1='78' x2='28' y2='96' stroke='#475569' stroke-width='1' stroke-dasharray='2 2'/><line x1='140' y1='78' x2='140' y2='96' stroke='#475569' stroke-width='1' stroke-dasharray='2 2'/><line x1='32' y1='90' x2='136' y2='90' stroke='#475569' stroke-width='1.2'/><polygon points='28,90 34,87 34,93' fill='#475569'/><polygon points='140,90 134,87 134,93' fill='#475569'/><text x='84' y='105' text-anchor='middle' font-family='sans-serif' font-size='9' font-style='italic' fill='#1E293B'>h</text><text x='119' y='21' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#475569'>uniform tube (constant temperature)</text></svg>",
+      "options": [
+        "A curve decreasing with 1/h",
+        "A straight line of P against h passing through the origin",
+        "A straight line of P against h with negative slope",
+        "A straight line of P against 1/h passing through the origin"
+      ],
+      "answer": 3,
+      "explanation": "Since the tube has uniform cross-sectional area A, V = Ah ∝ h. By Boyle's law (P ∝ 1/V at constant T), P ∝ 1/h, giving a straight line through the origin.",
+      "framework": "P ∝ 1/h ⇒ linear through origin."
+    },
+    {
+      "id": "gas23_pub_09",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "In a Pressure law experiment (flask in a water bath connected to a Bourdon gauge), which procedure is NOT correct?",
+      "diagram": "",
+      "options": [
+        "Stir the water before taking a reading",
+        "Immerse the whole flask in water",
+        "Prevent the thermometer from touching the bottom of the beaker",
+        "Connect the Bourdon gauge to the flask with a long tube"
+      ],
+      "answer": 3,
+      "explanation": "The connecting tube should be as short as possible so that almost all gas stays at the water bath temperature.",
+      "framework": "Use a short connecting tube."
+    },
+    {
+      "id": "gas23_pub_10",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Which graph correctly shows Boyle's law for a fixed mass of gas at constant temperature?",
+      "diagram": "",
+      "options": [
+        "Straight line of P vs V through the origin",
+        "Straight line of P vs V with positive y-intercept",
+        "Straight line of P vs 1/V through the origin",
+        "Decreasing curve of P vs 1/V"
+      ],
+      "answer": 2,
+      "explanation": "At constant T, P ∝ 1/V so P plotted against 1/V is a straight line through the origin.",
+      "framework": "P vs 1/V = straight line through origin."
+    },
+    {
+      "id": "gas23_pub_11",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Which graph correctly shows the variation of volume V with absolute temperature T (in K) for a fixed mass of ideal gas at constant pressure?",
+      "diagram": "",
+      "options": [
+        "Straight line through the origin",
+        "Straight line with positive V-intercept",
+        "Straight line with negative V-intercept",
+        "Inverse curve"
+      ],
+      "answer": 0,
+      "explanation": "By Charles' law, V ∝ T (when T is in kelvin), giving a straight line passing through (or extrapolating to) the origin.",
+      "framework": "V vs T(K) ⇒ straight line through origin."
+    },
+    {
+      "id": "gas23_pub_12",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "In a constant-volume experiment on a fixed mass of gas, a linear graph of y against x (extrapolated back) has a negative x-intercept at −273 °C. Which statement is correct? (1) y and x denote pressure and temperature (°C), respectively (2) Slope denotes volume (3) y-intercept denotes absolute zero",
+      "diagram": "",
+      "options": [
+        "(1) only",
+        "(2) only",
+        "(1) and (3) only",
+        "(2) and (3) only"
+      ],
+      "answer": 0,
+      "explanation": "y = pressure and x = temperature in °C, so (1) is correct. From p = (nR/V)(θ + 273), the slope is nR/V (inversely proportional to volume), not volume itself, and the y-intercept is the pressure at 0 °C. The x-intercept (not y-intercept) is absolute zero (−273 °C).",
+      "framework": "x-intercept = −273 °C (absolute zero)."
+    },
+    {
+      "id": "gas23_pub_13",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "The pressure of a fixed mass of gas at 30 °C is 3 × 10⁵ Pa. If its volume is doubled and its temperature rises to 60 °C, what is the new pressure?",
+      "diagram": "",
+      "options": [
+        "1.65 × 10⁵ Pa",
+        "3.00 × 10⁵ Pa",
+        "5.46 × 10⁵ Pa",
+        "6.59 × 10⁵ Pa"
+      ],
+      "answer": 0,
+      "explanation": "p₂ = p₁(V₁/V₂)(T₂/T₁) = 3×10⁵ × (1/2) × (333/303) = 1.65 × 10⁵ Pa.",
+      "framework": "Always convert °C to K before applying pV/T = const."
+    },
+    {
+      "id": "gas23_pub_14",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "In a Charles' law experiment using a vertical capillary tube with a mercury thread, which precautions are correct? (1) Immerse the whole gas column in water (2) Seal the capillary tube at both ends (3) Prevent the thermometer from touching the beaker bottom",
+      "diagram": "",
+      "options": [
+        "(1) only",
+        "(2) only",
+        "(1) and (3) only",
+        "(2) and (3) only"
+      ],
+      "answer": 2,
+      "explanation": "The capillary tube must remain open at the top so the trapped gas stays at constant pressure (atmospheric pressure plus the constant pressure due to the mercury thread). Statements (1) and (3) ensure the measured water temperature accurately represents the whole gas column.",
+      "framework": "Charles' law tube must remain open at the top."
+    },
+    {
+      "id": "gas23_pub_15",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Which graph correctly shows the relation between pressure P and absolute temperature T (in K) for a fixed mass of ideal gas at constant volume?",
+      "diagram": "",
+      "options": [
+        "Curve curving downwards",
+        "Straight line with negative slope",
+        "Straight line through the origin",
+        "Straight line with positive P-intercept"
+      ],
+      "answer": 2,
+      "explanation": "By the Pressure law, P ∝ T (when T is in kelvin), so the graph passes through (or extrapolates to) the origin.",
+      "framework": "P vs T(K) ⇒ straight line through origin."
+    },
+    {
+      "id": "gas23_pub_16",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "In a Pressure law experiment, which actions improve accuracy? (1) Using a larger flask (2) Using a shorter length of rubber tubing (3) Setting up a control experiment with the burner removed",
+      "diagram": "",
+      "options": [
+        "(1) only",
+        "(3) only",
+        "(1) and (2) only",
+        "(2) and (3) only"
+      ],
+      "answer": 2,
+      "explanation": "A larger flask and shorter rubber tubing reduce the fraction of gas outside the heated water bath.",
+      "framework": "Larger flask + shorter tubing = better accuracy."
+    },
+    {
+      "id": "gas23_pub_17",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "A fixed mass of gas at 120 °C is heated at constant volume so that its pressure is tripled. What is its new temperature?",
+      "diagram": "",
+      "options": [
+        "40 °C",
+        "360 °C",
+        "633 °C",
+        "906 °C"
+      ],
+      "answer": 3,
+      "explanation": "T₁ = 120 + 273 = 393 K. T₂ = 3 × 393 = 1179 K = 906 °C.",
+      "framework": "T₂ = 3(120 + 273) − 273 = 906 °C."
+    },
+    {
+      "id": "gas23_pub_18",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "The absolute temperature of a fixed mass of gas is T. If both its pressure and volume are doubled, its absolute temperature becomes:",
+      "diagram": "",
+      "options": [
+        "T / 4",
+        "T / 2",
+        "2T",
+        "4T"
+      ],
+      "answer": 3,
+      "explanation": "pV/T = const ⇒ T' = (2p)(2V)/(pV) × T = 4T.",
+      "framework": "T ∝ pV."
+    },
+    {
+      "id": "gas23_pub_19",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "The volume of a fixed mass of gas is V. If the pressure is doubled and the absolute temperature is halved, the new volume is:",
+      "diagram": "",
+      "options": [
+        "V / 4",
+        "V / 2",
+        "2V",
+        "4V"
+      ],
+      "answer": 0,
+      "explanation": "V' = V(p₁/p₂)(T₂/T₁) = V(1/2)(1/2) = V/4.",
+      "framework": "V ∝ T/p."
+    },
+    {
+      "id": "gas23_pub_20",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "A car tyre contains air at 20 °C and an absolute pressure of 200 kPa. After driving, the temperature rises to 30 °C and the tyre volume increases by 1% (assuming no air leaks out). What is the new pressure?",
+      "diagram": "",
+      "options": [
+        "188 kPa",
+        "205 kPa",
+        "273 kPa",
+        "297 kPa"
+      ],
+      "answer": 1,
+      "explanation": "p₂ = 200 × (1/1.01) × (303/293) ≈ 205 kPa.",
+      "framework": "p₂ = p₁(V₁/V₂)(T₂/T₁)."
+    },
+    {
+      "id": "gas23_pub_21",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "A linear graph passing through the origin is obtained when plotting a Boyle's law experiment. What do the y-axis and x-axis represent?",
+      "diagram": "",
+      "options": [
+        "Volume vs Temperature",
+        "Pressure vs Volume",
+        "Pressure vs 1/Volume",
+        "Temperature vs Pressure"
+      ],
+      "answer": 2,
+      "explanation": "Boyle's law states P ∝ 1/V at constant temperature.",
+      "framework": "y = P, x = 1/V."
+    },
+    {
+      "id": "gas23_pub_22",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "The pressure of an ideal gas in a container is P. If the number of molecules is halved and the container volume is doubled at constant temperature, the pressure becomes:",
+      "diagram": "",
+      "options": [
+        "P / 4",
+        "P / 2",
+        "P",
+        "2P"
+      ],
+      "answer": 0,
+      "explanation": "p = Nk_BT/V ⇒ halving N and doubling V reduces p by (1/2)/2 = 1/4.",
+      "framework": "p ∝ N/V at constant T."
+    },
+    {
+      "id": "gas23_pub_23",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "An ideal gas in a fixed-volume vessel leaks gradually as its state changes from X(T, p) to Y(2T, 1.5p), where T is absolute temperature (in K). What percentage of the original mass leaks out?",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='138' viewBox='0 0 240 138'><rect width='240' height='138' fill='#F8FAFC'/><line x1='42' y1='112' x2='208' y2='112' stroke='#334155' stroke-width='1.5'/><polygon points='213,112 206,108.5 206,115.5' fill='#334155'/><line x1='42' y1='112' x2='42' y2='18' stroke='#334155' stroke-width='1.5'/><polygon points='42,13 38.5,20 45.5,20' fill='#334155'/><text x='36' y='123' text-anchor='end' font-family='sans-serif' font-size='9' fill='#334155'>0</text><text x='33' y='21' text-anchor='end' font-family='sans-serif' font-size='10' font-style='italic' fill='#334155'>p</text><text x='218' y='115' text-anchor='start' font-family='sans-serif' font-size='10' font-style='italic' fill='#334155'>T</text><line x1='98' y1='66' x2='98' y2='112' stroke='#94A3B8' stroke-width='1' stroke-dasharray='3 3'/><line x1='42' y1='66' x2='98' y2='66' stroke='#94A3B8' stroke-width='1' stroke-dasharray='3 3'/><line x1='154' y1='43' x2='154' y2='112' stroke='#94A3B8' stroke-width='1' stroke-dasharray='3 3'/><line x1='42' y1='43' x2='154' y2='43' stroke='#94A3B8' stroke-width='1' stroke-dasharray='3 3'/><text x='98' y='126' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#475569'>T</text><text x='154' y='126' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#475569'>2T</text><text x='36' y='69' text-anchor='end' font-family='sans-serif' font-size='9' fill='#475569'>p</text><text x='36' y='46' text-anchor='end' font-family='sans-serif' font-size='9' fill='#475569'>1.5p</text><line x1='98' y1='66' x2='154' y2='43' stroke='#2563EB' stroke-width='2.2'/><polygon points='128.2,53.6 123.1,59.5 120.4,53.0' fill='#2563EB'/><circle cx='98' cy='66' r='3.5' fill='#2563EB'/><circle cx='154' cy='43' r='3.5' fill='#2563EB'/><text x='94' y='57' text-anchor='end' font-family='sans-serif' font-size='9' font-weight='600' fill='#1E293B'>X(T, p)</text><text x='158' y='35' text-anchor='middle' font-family='sans-serif' font-size='9' font-weight='600' fill='#1E293B'>Y(2T, 1.5p)</text></svg>",
+      "options": [
+        "10%",
+        "20%",
+        "25%",
+        "50%"
+      ],
+      "answer": 2,
+      "explanation": "Since the gas is a single species (mass ∝ n) in a fixed-volume vessel, n ∝ p/T. n_Y/n_X = (1.5p / 2T) / (p / T) = 0.75, so 25% of the original mass leaked out.",
+      "framework": "n ∝ p/T at fixed V."
+    },
+    {
+      "id": "gas23_pub_24",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Two identical containers A (P₁, T₁) and B (P₂, T₂) hold the same ideal gas and are connected by a narrow tap of negligible volume. After opening the tap, if the temperatures remain at absolute temperatures T₁ and T₂, what is the final equilibrium pressure?",
+      "diagram": "",
+      "options": [
+        "(P₁ + P₂) / 2",
+        "P₁ + P₂",
+        "(P₁T₁ + P₂T₂) / (T₁ + T₂)",
+        "(P₁T₂ + P₂T₁) / (T₁ + T₂)"
+      ],
+      "answer": 3,
+      "explanation": "Conserving moles: P₁V/T₁ + P₂V/T₂ = P_f V/T₁ + P_f V/T₂ ⇒ P_f = (P₁T₂ + P₂T₁) / (T₁ + T₂).",
+      "framework": "Conserve total moles: n_A + n_B = n_A' + n_B'."
+    },
+    {
+      "id": "gas23_pub_25",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Which statement about Brownian motion of smoke particles in air is correct?",
+      "diagram": "",
+      "options": [
+        "It is caused by collisions between smoke particles",
+        "Air molecules are moving randomly in all directions",
+        "Air molecules have the same mass as smoke particles",
+        "It allows us to see individual air molecules directly"
+      ],
+      "answer": 1,
+      "explanation": "Invisible air molecules move randomly in all directions and bombard the smoke particles unevenly.",
+      "framework": "Brownian motion proves random molecular motion."
+    },
+    {
+      "id": "gas23_pub_26",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Which statements about Brownian motion of smoke particles in air are correct? (1) Caused by collisions between air molecules and smoke particles (2) Makes air molecules visible (3) Irregular because air molecules have different masses",
+      "diagram": "",
+      "options": [
+        "(1) only",
+        "(2) only",
+        "(1) and (2) only",
+        "(2) and (3) only"
+      ],
+      "answer": 0,
+      "explanation": "Only (1) is correct; air molecules remain invisible, and the irregular path comes from random, uneven bombardment by air molecules from different sides (not different molecular masses).",
+      "framework": "Random unequal impulses from air molecules."
+    },
+    {
+      "id": "gas23_pub_27",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Which processes increase the average translational kinetic energy of molecules of a fixed mass of ideal gas? (1) Heating at constant volume (2) Increasing volume at constant pressure (3) Reducing volume at constant temperature",
+      "diagram": "",
+      "options": [
+        "(1) only",
+        "(3) only",
+        "(1) and (2) only",
+        "(2) and (3) only"
+      ],
+      "answer": 2,
+      "explanation": "For an ideal gas, average translational K.E. (= (3/2)k_B T) depends only on absolute temperature T. Both (1) and (2) increase T, whereas (3) keeps T constant.",
+      "framework": "Average K.E. ∝ T(K)."
+    },
+    {
+      "id": "gas23_pub_28",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "A fixed mass of gas is heated at constant pressure. Which statements are correct? (1) Average speed increases (2) Average spacing increases (3) Number of molecules remains unchanged",
+      "diagram": "",
+      "options": [
+        "(2) only",
+        "(3) only",
+        "(1) and (2) only",
+        "(1), (2) and (3)"
+      ],
+      "answer": 3,
+      "explanation": "At constant pressure, heating raises T (higher speed), expands V (greater spacing), and keeps mass/N fixed.",
+      "framework": "Charles' law: T↑ ⇒ v↑, V↑, N constant."
+    },
+    {
+      "id": "gas23_pub_29",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "If the volume of a fixed mass of gas is reduced at constant temperature, pressure increases because:",
+      "diagram": "",
+      "options": [
+        "The gas molecules hit the container wall more frequently",
+        "The average spacing between molecules increases",
+        "The average speed of molecules increases",
+        "Each collision becomes more vigorous"
+      ],
+      "answer": 0,
+      "explanation": "Constant T means constant average speed and average change in momentum per collision; smaller V increases the frequency of collisions per unit area with the container walls.",
+      "framework": "Boyle's law (microscopic): higher collision frequency."
+    },
+    {
+      "id": "gas23_pub_30",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Thermal energy is supplied to a fixed mass of ideal gas kept at constant volume. Which statement is INCORRECT?",
+      "diagram": "",
+      "options": [
+        "The average speed of the gas molecules increases",
+        "The average spacing between the gas molecules increases",
+        "The gas molecules hit the container wall more frequently",
+        "The pressure exerted by the gas increases"
+      ],
+      "answer": 1,
+      "explanation": "At constant volume and fixed number of molecules, the average spacing remains unchanged.",
+      "framework": "Constant V & N ⇒ constant average spacing."
+    },
+    {
+      "id": "gas23_pub_31",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "In the kinetic theory equation p = (1/3)(Nm/V) c̄², what does the product Nm represent?",
+      "diagram": "",
+      "options": [
+        "The total mass of the gas",
+        "The mass of one mole of the gas",
+        "The number of molecules per unit volume",
+        "The number of molecules in one mole"
+      ],
+      "answer": 0,
+      "explanation": "N is the total number of molecules and m is the mass of one molecule, so Nm is the total mass.",
+      "framework": "Nm = total mass; Nm/V = density ρ."
+    },
+    {
+      "id": "gas23_pub_32",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "A fixed mass of ideal gas expands from 2 m³ to 4 m³ while its pressure doubles. The r.m.s. speed of the gas molecules is:",
+      "diagram": "",
+      "options": [
+        "Reduced to one quarter",
+        "Halved",
+        "Unchanged",
+        "Doubled"
+      ],
+      "answer": 3,
+      "explanation": "pV increases by 2 × 2 = 4, so T increases 4 times. Since c_rms ∝ √T, c_rms doubles.",
+      "framework": "c_rms ∝ √T ∝ √(pV)."
+    },
+    {
+      "id": "gas23_pub_33",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "The relative atomic mass of oxygen is 16 (O₂ = 32, H₂ = 2). Assuming ideal gas behaviour, what is the ratio of the r.m.s. speed of O₂ molecules to that of H₂ molecules at the same room temperature?",
+      "diagram": "",
+      "options": [
+        "1 / 16",
+        "1 / 4",
+        "1",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "At the same T, the average molecular kinetic energy ½m c̄² (= (3/2)k_B T) is equal for both gases, so c_rms(O₂) / c_rms(H₂) = √(m_H2 / m_O2) = √(2/32) = 1/4.",
+      "framework": "c_rms ∝ 1/√m at fixed T."
+    },
+    {
+      "id": "gas23_pub_34",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "At 80 °C, the r.m.s. speed of molecules in a fixed mass of ideal gas is c. If temperature rises to 160 °C, the new r.m.s. speed is closest to:",
+      "diagram": "",
+      "options": [
+        "2c",
+        "1.4c",
+        "1.2c",
+        "1.1c"
+      ],
+      "answer": 3,
+      "explanation": "c' / c = √(433 / 353) ≈ 1.11 ≈ 1.1.",
+      "framework": "Always use Kelvin: √((160+273)/(80+273))."
+    },
+    {
+      "id": "gas23_pub_35",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • MC • Original Practice",
+      "question": "Hydrogen and oxygen ideal gases have the same pressure and temperature. Which physical quantity MUST be the same for both gases?",
+      "diagram": "",
+      "options": [
+        "The volume of the gas",
+        "The mass per unit volume (density)",
+        "The r.m.s. speed of the molecules",
+        "The number of molecules per unit volume"
+      ],
+      "answer": 3,
+      "explanation": "From pV = Nk_B T, N/V = p/(k_B T) depends only on p and T.",
+      "framework": "N/V = p/(k_B T)."
+    },
+    {
+      "id": "gas23_pub_c01",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A thin bamboo stick with a flat circular tip of radius 2.0 mm pops a balloon when an additional pressure of 20 000 Pa is applied perpendicularly. Calculate the minimum force required (in N, to 3 decimal places).",
+      "diagram": "",
+      "answerValue": 0.251,
+      "tolerance": 0.005,
+      "unit": "N",
+      "explanation": "F = p × A = 20000 × π × (2.0×10⁻³)² = 0.251 N.",
+      "framework": "p = F⊥ / A."
+    },
+    {
+      "id": "gas23_pub_c02",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A sealed syringe contains 50 cm³ of air at 1 atm. If the volume is reduced to 40 cm³ at constant temperature, find the new pressure (in atm, to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 1.25,
+      "tolerance": 0.02,
+      "unit": "atm",
+      "explanation": "p₁V₁ = p₂V₂ ⇒ p₂ = 1 × 50 / 40 = 1.25 atm.",
+      "framework": "p₁V₁ = p₂V₂."
+    },
+    {
+      "id": "gas23_pub_c03",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A fixed mass of hydrogen gas occupies 1.0 m³ at 27 °C. What is its volume (in m³, to 1 decimal place) at 117 °C under constant pressure?",
+      "diagram": "",
+      "answerValue": 1.3,
+      "tolerance": 0.05,
+      "unit": "m³",
+      "explanation": "V₂ = 1.0 × (273+117)/(273+27) = 1.3 m³.",
+      "framework": "V₁/T₁ = V₂/T₂ (T in K)."
+    },
+    {
+      "id": "gas23_pub_c04",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A gas in a rigid, sealed box has pressure 1.0 × 10⁵ Pa at 27 °C. Calculate its pressure at 87 °C (in ×10⁵ Pa, to 1 decimal place).",
+      "diagram": "",
+      "answerValue": 1.2,
+      "tolerance": 0.05,
+      "unit": "×10⁵ Pa",
+      "explanation": "p₂ = 1.0×10⁵ × (360/300) = 1.2×10⁵ Pa.",
+      "framework": "p₁/T₁ = p₂/T₂ (T in K)."
+    },
+    {
+      "id": "gas23_pub_c05",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A sealed cylinder holds 50 cm³ of air at 1.0 × 10⁵ Pa and 27 °C. The volume is reduced to 25 cm³ and temperature rises to 35 °C. Find the new pressure (in ×10⁵ Pa, to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 2.05,
+      "tolerance": 0.03,
+      "unit": "×10⁵ Pa",
+      "explanation": "p₂ = 1.0×10⁵ × (50/25) × (308/300) = 2.05×10⁵ Pa.",
+      "framework": "p₁V₁/T₁ = p₂V₂/T₂."
+    },
+    {
+      "id": "gas23_pub_c06",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "Vessel X (0.2 m³, 3×10⁵ Pa) and vessel Y (0.1 m³, 1×10⁵ Pa) contain the same ideal gas at the same temperature and are connected by a narrow tube of negligible volume. Assuming the temperature remains unchanged, calculate the final equilibrium pressure (in ×10⁵ Pa, to 2 decimal places).",
+      "diagram": "",
+      "answerValue": 2.33,
+      "tolerance": 0.03,
+      "unit": "×10⁵ Pa",
+      "explanation": "p₃(0.2+0.1) = (3×10⁵)(0.2) + (1×10⁵)(0.1) ⇒ p₃ = 2.33×10⁵ Pa.",
+      "framework": "Conserve nRT."
+    },
+    {
+      "id": "gas23_pub_c07",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "For a pair of connected vessels holding an ideal gas (total volume 0.3 m³, final pressure 2.33×10⁵ Pa) at 27 °C, calculate the total number of moles (nearest integer; R = 8.31 J mol⁻¹ K⁻¹).",
+      "diagram": "",
+      "answerValue": 28,
+      "tolerance": 1,
+      "unit": "mol",
+      "explanation": "n = pV/(RT) = (2.33×10⁵ × 0.3)/(8.31 × 300) ≈ 28 mol.",
+      "framework": "pV = nRT."
+    },
+    {
+      "id": "gas23_pub_c08",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "Calculate the r.m.s. speed (in m s⁻¹, to 2 decimal places) of 10 particles with speeds: 2.5, 3.0, 2.3, 2.8, 3.3, 3.2, 1.8, 2.6, 2.0, 2.9 m s⁻¹.",
+      "diagram": "",
+      "answerValue": 2.68,
+      "tolerance": 0.02,
+      "unit": "m s⁻¹",
+      "explanation": "c̄² = 7.192 m² s⁻² ⇒ c_rms = √7.192 = 2.68 m s⁻¹.",
+      "framework": "c_rms = √(Σc² / N)."
+    },
+    {
+      "id": "gas23_pub_c09",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "Calculate the r.m.s. speed (in m s⁻¹, nearest integer) of ideal gas molecules with density 1.0 kg m⁻³ at pressure 1.0 × 10⁵ Pa.",
+      "diagram": "",
+      "answerValue": 548,
+      "tolerance": 2,
+      "unit": "m s⁻¹",
+      "explanation": "c̄² = 3p/ρ = 3×10⁵ m² s⁻² ⇒ c_rms = 548 m s⁻¹.",
+      "framework": "p = (1/3)ρc̄²."
+    },
+    {
+      "id": "gas23_pub_c10",
+      "subjectId": "physics",
+      "topic": "Gases (Ch. 23)",
+      "paper": "Ch. 23 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "Calculate the r.m.s. speed of hydrogen molecules (molar mass 2.0 g mol⁻¹) at 20 °C (in m s⁻¹, nearest integer; R = 8.314 J mol⁻¹ K⁻¹).",
+      "diagram": "",
+      "answerValue": 1912,
+      "tolerance": 5,
+      "unit": "m s⁻¹",
+      "explanation": "c_rms = √(3RT/M) = √(3×8.314×293 / 0.002) = 1911.5 m s⁻¹ ≈ 1912 m s⁻¹ (using 293.15 K gives 1912.0 m s⁻¹, also 1912 m s⁻¹).",
+      "framework": "c_rms = √(3RT/M)."
+    }
+  ]
+}
