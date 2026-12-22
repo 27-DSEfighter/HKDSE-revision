@@ -2,7 +2,7 @@
   { "file": "hkdse_physics_ch18_sound_public_import.json", "label": "Ch. 18 Sound", "subject": "Physics", "count": 45 },
   { "file": "hkdse_physics_ch19_projectile_public_import.json", "label": "Ch. 19 Projectile Motion", "subject": "Physics", "count": 45 },
   { "file": "hkdse_physics_ch20_cg_stability_public_import.json", "label": "Ch. 20 CG & Stability", "subject": "Physics", "count": 45 },
-  { "file": "hkdse_physics_ch21_circular_motion_import.json", "label": "Ch. 21 Circular Motion", "subject": "Physics", "count": 45 },
+  { "file": "hkdse_physics_ch21_circular_motion_public_corrected.json", "label": "Ch. 21 Circular Motion", "subject": "Physics", "count": 45 },
   { "file": "hkdse_physics_ch23_gases_import.json", "label": "Ch. 23 Gases", "subject": "Physics", "count": 45 },
   { "file": "hkdse_physics_ch24_electric_fields_import (1).json", "label": "Ch. 24 Electric Fields", "subject": "Physics", "count": 45 },
   { "file": "hkdse_physics_ch25_magnetism_ii_import.json", "label": "Ch. 25 Magnetism II", "subject": "Physics", "count": 45 }
