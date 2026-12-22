@@ -5,5 +5,5 @@
   { "file": "hkdse_physics_ch21_circular_motion_public_corrected.json", "label": "Ch. 21 Circular Motion", "subject": "Physics", "count": 45 },
   { "file": "hkdse_physics_ch23_gases_public_corrected.json", "label": "Ch. 23 Gases", "subject": "Physics", "count": 45 },
   { "file": "hkdse_physics_ch24_electric_fields_public_corrected.json", "label": "Ch. 24 Electric Fields", "subject": "Physics", "count": 45 },
-  { "file": "hkdse_physics_ch25_magnetism_ii_import.json", "label": "Ch. 25 Magnetism II", "subject": "Physics", "count": 45 }
+  { "file": "banks/hkdse_physics_ch25_magnetism_ii_public_corrected.json", "label": "Ch. 25 Magnetism II", "subject": "Physics", "count": 45 }
 ]
