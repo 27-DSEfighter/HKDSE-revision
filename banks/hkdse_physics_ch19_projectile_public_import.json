@@ -1,0 +1,748 @@
+{
+  "subjects": [
+    {
+      "id": "physics",
+      "name": "Physics",
+      "topics": [
+        "Projectile Motion (Ch. 19)"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "prj19_pub_01",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A ball is launched obliquely in vacuum (neglecting air resistance). Which statement about its acceleration is correct?",
+      "diagram": "",
+      "options": [
+        "It drops to zero at the apex.",
+        "It reverses direction after passing the apex.",
+        "It stays constant at g vertically downwards throughout flight.",
+        "It equals g cos θ horizontally and g sin θ vertically."
+      ],
+      "answer": 2,
+      "explanation": "With gravity as the only force, acceleration remains g vertically downwards at every instant, including the highest point.",
+      "framework": "Free-fall acceleration is constant g downwards."
+    },
+    {
+      "id": "prj19_pub_02",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "For an ideal projectile launched at an angle above the horizontal, which quantity varies linearly with time t?",
+      "diagram": "",
+      "options": [
+        "Vertical displacement y",
+        "Horizontal speed v_x",
+        "Vertical velocity v_y",
+        "Kinetic energy KE"
+      ],
+      "answer": 2,
+      "explanation": "Under constant vertical acceleration −g, v_y = u sin θ − gt is linear in t; x is linear in t, y is quadratic in t, and v_x is constant.",
+      "framework": "v_y = u sin θ − gt."
+    },
+    {
+      "id": "prj19_pub_03",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "Which statements describe ideal projectile motion (0° < θ < 90°, no air resistance)?\n(1) Horizontal and vertical components are independent.\n(2) Horizontal velocity is constant.\n(3) The path is parabolic.",
+      "diagram": "",
+      "options": [
+        "(1) and (2) only",
+        "(1) and (3) only",
+        "(2) and (3) only",
+        "(1), (2) and (3)"
+      ],
+      "answer": 3,
+      "explanation": "Constant horizontal velocity and constant vertical acceleration combine to yield independent orthogonal motion along a parabola.",
+      "framework": "Independent x (constant v) and y (constant a = −g)."
+    },
+    {
+      "id": "prj19_pub_04",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "Two spheres are launched from level ground with equal speed u at 25° and 65° (no air resistance). Which quantity is identical for both?",
+      "diagram": "",
+      "options": [
+        "Maximum height",
+        "Time of flight",
+        "Horizontal range",
+        "Vertical launch speed"
+      ],
+      "answer": 2,
+      "explanation": "Range R = u² sin(2θ) / g. Because sin(50°) = sin(130°), complementary angles share the same range on level ground.",
+      "framework": "sin(2θ) = sin(2(90° − θ))."
+    },
+    {
+      "id": "prj19_pub_05",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "On level ground without air resistance, which launch angle maximizes the horizontal range for a fixed launch speed?",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='145' viewBox='0 0 300 145'><rect width='300' height='145' fill='#F8FAFC'/><line x1='25' y1='122' x2='285' y2='122' stroke='#334155' stroke-width='1.5'/><path d='M25 122 Q80 -10 135 122' fill='none' stroke='#94A3B8' stroke-width='1.3'/><path d='M25 122 Q145 15 268 122' fill='none' stroke='#2563EB' stroke-width='2.2'/><path d='M25 122 Q125 68 225 122' fill='none' stroke='#64748B' stroke-width='1.4' stroke-dasharray='4 3'/></svg>",
+      "options": [
+        "30°",
+        "45°",
+        "60°",
+        "75°"
+      ],
+      "answer": 1,
+      "explanation": "R = u² sin(2θ) / g reaches its maximum when sin(2θ) = 1, so θ = 45°.",
+      "framework": "Max range at θ = 45°."
+    },
+    {
+      "id": "prj19_pub_06",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A marble is fired horizontally toward a vertical barrier 2.4 m away and strikes it 1.2 m below the launch level. Estimate its launch speed. (g = 9.81 m s⁻²)",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='120' viewBox='0 0 260 120'><rect width='260' height='120' fill='#F8FAFC'/><rect x='205' y='15' width='16' height='92' fill='#CBD5E1' stroke='#334155' stroke-width='1.5'/><circle cx='40' cy='32' r='4' fill='#2563EB'/><path d='M40 32 Q135 32 205 92' fill='none' stroke='#EF4444' stroke-width='2'/><text x='122' y='24' text-anchor='middle' font-family='sans-serif' font-size='9' fill='#1E293B'>2.4 m</text><text x='238' y='66' font-family='sans-serif' font-size='9' fill='#1E293B'>1.2 m</text></svg>",
+      "options": [
+        "2.4 m s⁻¹",
+        "3.4 m s⁻¹",
+        "4.9 m s⁻¹",
+        "6.8 m s⁻¹"
+      ],
+      "answer": 2,
+      "explanation": "t = √(2 × 1.2 / 9.81) ≈ 0.495 s; u = 2.4 / 0.495 ≈ 4.85 m s⁻¹ ≈ 4.9 m s⁻¹.",
+      "framework": "t = √(2h/g), u = x/t."
+    },
+    {
+      "id": "prj19_pub_07",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A pellet leaves a launcher horizontally and hits a screen 3.0 m away after dropping 1.5 m. What angle does its velocity make with the vertical on impact?",
+      "diagram": "",
+      "options": [
+        "27°",
+        "37°",
+        "45°",
+        "53°"
+      ],
+      "answer": 2,
+      "explanation": "v_x / v_y = (x / t) / (gt) = x / (2y) = 3.0 / (2 × 1.5) = 1.0, so tan α = 1.0 ⇒ α = 45° to the vertical.",
+      "framework": "tan α = v_x / v_y = x / (2y)."
+    },
+    {
+      "id": "prj19_pub_08",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A survey drone flies horizontally at 450 m altitude with speed 30 m s⁻¹ and drops a sensor pack. Neglecting air drag, how long does the pack take to reach the ground? (g = 9.81 m s⁻²)",
+      "diagram": "",
+      "options": [
+        "6.4 s",
+        "9.6 s",
+        "15.0 s",
+        "30.0 s"
+      ],
+      "answer": 1,
+      "explanation": "Flight time depends only on drop height: t = √(2 × 450 / 9.81) ≈ 9.58 s ≈ 9.6 s.",
+      "framework": "t = √(2H/g)."
+    },
+    {
+      "id": "prj19_pub_09",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A ball projected horizontally is photographed at equal 0.10 s intervals. Between two consecutive intervals, its vertical drop increases by 0.098 m. What is g in this experiment?",
+      "diagram": "",
+      "options": [
+        "4.9 m s⁻²",
+        "9.8 m s⁻²",
+        "19.6 m s⁻²",
+        "98 m s⁻²"
+      ],
+      "answer": 1,
+      "explanation": "For equal time intervals T, Δy = g T² ⇒ g = 0.098 / (0.10)² = 9.8 m s⁻².",
+      "framework": "Δy = g T²."
+    },
+    {
+      "id": "prj19_pub_10",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A 0.25 kg puck is launched from level ground and rises 7.2 m to its apex. Neglecting air resistance, what is the magnitude of its vertical momentum change up to the apex? (g = 10 m s⁻²)",
+      "diagram": "",
+      "options": [
+        "1.8 N s",
+        "3.0 N s",
+        "3.6 N s",
+        "6.0 N s"
+      ],
+      "answer": 1,
+      "explanation": "u_y = √(2 g h) = √(2 × 10 × 7.2) = 12 m s⁻¹. |Δp_y| = m u_y = 0.25 × 12 = 3.0 N s.",
+      "framework": "|Δp_y| = m √(2gh)."
+    },
+    {
+      "id": "prj19_pub_11",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "Which curve best describes the kinetic energy KE versus time t of an oblique projectile returning to launch height (no air resistance)?",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='115' viewBox='0 0 240 115'><rect width='240' height='115' fill='#F8FAFC'/><line x1='35' y1='95' x2='220' y2='95' stroke='#334155' stroke-width='1.5'/><line x1='35' y1='95' x2='35' y2='15' stroke='#334155' stroke-width='1.5'/><path d='M35 28 Q127 110 220 28' fill='none' stroke='#2563EB' stroke-width='2'/></svg>",
+      "options": [
+        "A straight line falling to zero",
+        "A parabola touching zero at the apex",
+        "A parabola with a positive minimum at the apex",
+        "A constant horizontal line"
+      ],
+      "answer": 2,
+      "explanation": "KE(t) = ½m[u_x² + (u_y − gt)²] is quadratic in t and never reaches zero because u_x ≠ 0.",
+      "framework": "KE(t) is parabolic with minimum ½mu_x² > 0."
+    },
+    {
+      "id": "prj19_pub_12",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A glider slides from rest down a frictionless ramp of vertical drop h, exits horizontally from a bench 1.25 m high, and lands 2.5 m horizontally from the bench edge. What is h?",
+      "diagram": "",
+      "options": [
+        "0.63 m",
+        "1.25 m",
+        "2.50 m",
+        "5.00 m"
+      ],
+      "answer": 1,
+      "explanation": "t = √(2 × 1.25 / g) = √(2.5 / g). u = 2.5 / t = √(2.5 g). By energy, 2gh = 2.5g ⇒ h = 2.5 / 2 = 1.25 m.",
+      "framework": "v² = 2gh and x = v√(2H/g)."
+    },
+    {
+      "id": "prj19_pub_13",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A stone is launched at 60° with initial kinetic energy E₀ (no air resistance). What fraction of E₀ remains as kinetic energy at the apex?",
+      "diagram": "",
+      "options": [
+        "E₀ / 4",
+        "E₀ / 2",
+        "3E₀ / 4",
+        "E₀"
+      ],
+      "answer": 0,
+      "explanation": "At the apex v_y = 0, so KE_top = ½m(u cos 60°)² = E₀ cos²(60°) = E₀ / 4.",
+      "framework": "KE_top = E₀ cos²θ."
+    },
+    {
+      "id": "prj19_pub_14",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A ball leaves a ledge horizontally at 2.0 m s⁻¹, bounces elastically on a horizontal floor, and travels a total horizontal distance of 1.6 m before hitting a wall. Assuming constant horizontal speed, its flight time is:",
+      "diagram": "",
+      "options": [
+        "0.4 s",
+        "0.8 s",
+        "1.6 s",
+        "3.2 s"
+      ],
+      "answer": 1,
+      "explanation": "With horizontal speed unchanged at 2.0 m s⁻¹, t = x / u = 1.6 / 2.0 = 0.8 s.",
+      "framework": "t = Δx / v_x."
+    },
+    {
+      "id": "prj19_pub_15",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A ball falls from rest through height h onto a smooth slope, rebounds elastically, and falls another height h to the ground. Neglecting air resistance, its kinetic energy just before the ground is:",
+      "diagram": "",
+      "options": [
+        "mgh",
+        "2mgh",
+        "3mgh",
+        "4mgh"
+      ],
+      "answer": 1,
+      "explanation": "An elastic rebound preserves mechanical energy, so total gravitational PE lost (2mgh) becomes kinetic energy.",
+      "framework": "Elastic rebound ⇒ KE = mg(2h)."
+    },
+    {
+      "id": "prj19_pub_16",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A ball hits a rigid wall squarely and retraces its exact projectile path back to the launcher. Which condition is required?",
+      "diagram": "",
+      "options": [
+        "Glancing incidence on the wall",
+        "Normal impact with zero rebound loss",
+        "Non-zero tangential friction at the wall",
+        "Increased horizontal speed after rebound"
+      ],
+      "answer": 1,
+      "explanation": "To retrace the exact trajectory in reverse, the velocity vector must reverse direction without changing magnitude.",
+      "framework": "Exact path reversal requires normal elastic reflection."
+    },
+    {
+      "id": "prj19_pub_17",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "Identical parcels are released at fixed 1.0 s intervals from a plane flying horizontally at steady speed (no air resistance). Before landing, they form:",
+      "diagram": "",
+      "options": [
+        "A horizontal line",
+        "A vertical line",
+        "A parabola behind the plane",
+        "An arc ahead of the plane"
+      ],
+      "answer": 1,
+      "explanation": "All parcels share the plane's horizontal velocity, so at any moment they lie vertically beneath it while landing at equal ground intervals.",
+      "framework": "Equal v_x ⇒ vertical alignment in mid-air."
+    },
+    {
+      "id": "prj19_pub_18",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A projectile is aimed directly at a target 60 m away along a line of sight at angle θ above the horizontal. If launch speed is 60 m s⁻¹, how far below the target is it when it crosses the target's vertical line? (g = 10 m s⁻²)",
+      "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='250' height='120' viewBox='0 0 250 120'><rect width='250' height='120' fill='#F8FAFC'/><circle cx='205' cy='28' r='4' fill='#EF4444'/><line x1='205' y1='28' x2='205' y2='105' stroke='#64748B' stroke-width='1.2' stroke-dasharray='4 3'/><line x1='45' y1='96' x2='205' y2='28' stroke='#475569' stroke-width='1.3' stroke-dasharray='4 3'/><path d='M45 96 Q135 55 205 64' fill='none' stroke='#2563EB' stroke-width='2'/><text x='214' y='32' font-family='sans-serif' font-size='9' fill='#1E293B'>Target</text></svg>",
+      "options": [
+        "1.8 m",
+        "5.0 m",
+        "10.0 m",
+        "18.0 m"
+      ],
+      "answer": 1,
+      "explanation": "Time to cross the target's x-coordinate is t = (60 cos θ)/(60 cos θ) = 1.0 s, so the drop below line of sight is ½gt² = 5.0 m.",
+      "framework": "Drop below aim line = ½gt²."
+    },
+    {
+      "id": "prj19_pub_19",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "Ball A is fired horizontally from height H while identical ball B is dropped from rest from H at the same instant. Neglecting air resistance:",
+      "diagram": "",
+      "options": [
+        "Ball B lands first.",
+        "Ball A lands first.",
+        "Both land at the same instant.",
+        "The heavier ball lands first."
+      ],
+      "answer": 2,
+      "explanation": "Both start with u_y = 0 and accelerate at g downwards over H, so their fall times are identical.",
+      "framework": "Horizontal launch does not change vertical fall time."
+    },
+    {
+      "id": "prj19_pub_20",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "At the highest point of an oblique projectile launched at speed u and angle θ, its speed and acceleration are:",
+      "diagram": "",
+      "options": [
+        "0; 0",
+        "0; g downwards",
+        "u cos θ; 0",
+        "u cos θ; g downwards"
+      ],
+      "answer": 3,
+      "explanation": "At the apex v_y = 0, leaving speed u cos θ while gravity still produces acceleration g downwards.",
+      "framework": "Apex: v = u cos θ, a = g downwards."
+    },
+    {
+      "id": "prj19_pub_21",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A ball is launched at 40 m s⁻¹ at 60° above the horizontal (no air resistance). What is its horizontal velocity component 3.0 s later?",
+      "diagram": "",
+      "options": [
+        "0 m s⁻¹",
+        "20 m s⁻¹",
+        "34.6 m s⁻¹",
+        "40 m s⁻¹"
+      ],
+      "answer": 1,
+      "explanation": "Horizontal velocity stays constant: v_x = 40 cos 60° = 20 m s⁻¹.",
+      "framework": "v_x = u cos θ."
+    },
+    {
+      "id": "prj19_pub_22",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A ball is thrown straight upwards with speed u. Which statement describes its motion?",
+      "diagram": "",
+      "options": [
+        "Parabolic trajectory in a vertical plane",
+        "Rectilinear motion with constant downward acceleration g",
+        "Zero acceleration at the turning point",
+        "Increasing horizontal drift"
+      ],
+      "answer": 1,
+      "explanation": "Without a horizontal component, the ball moves along a vertical line with constant acceleration g downwards.",
+      "framework": "u_x = 0 ⇒ vertical 1D motion."
+    },
+    {
+      "id": "prj19_pub_23",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "If the launch speed u of a projectile is tripled at a fixed angle θ, its maximum height scales by:",
+      "diagram": "",
+      "options": [
+        "3",
+        "6",
+        "9",
+        "√3"
+      ],
+      "answer": 2,
+      "explanation": "y_m = u² sin²θ / (2g) ∝ u², so tripling u multiplies y_m by 9.",
+      "framework": "y_m ∝ u²."
+    },
+    {
+      "id": "prj19_pub_24",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "If launch speed u is tripled at fixed angle θ on level ground, the time of flight scales by:",
+      "diagram": "",
+      "options": [
+        "3",
+        "6",
+        "9",
+        "√3"
+      ],
+      "answer": 0,
+      "explanation": "T = 2u sin θ / g ∝ u, so tripling u triples the flight time.",
+      "framework": "T ∝ u."
+    },
+    {
+      "id": "prj19_pub_25",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "Two balls are launched at 45° on level ground with speeds u and 3u. What is the ratio of their ranges?",
+      "diagram": "",
+      "options": [
+        "1 : 3",
+        "1 : 6",
+        "1 : 9",
+        "3 : 1"
+      ],
+      "answer": 2,
+      "explanation": "R ∝ u², so R₁ : R₂ = u² : (3u)² = 1 : 9.",
+      "framework": "R ∝ u²."
+    },
+    {
+      "id": "prj19_pub_26",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A stone is launched horizontally from a cliff of height h at speed u. If u is doubled, the time to reach the sea:",
+      "diagram": "",
+      "options": [
+        "Halves",
+        "Doubles",
+        "Remains unchanged",
+        "Increases by √2"
+      ],
+      "answer": 2,
+      "explanation": "t = √(2h/g) is independent of the initial horizontal speed.",
+      "framework": "t = √(2h/g)."
+    },
+    {
+      "id": "prj19_pub_27",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "For a horizontal projectile at fixed speed u, quadrupling the cliff height h multiplies the horizontal range by:",
+      "diagram": "",
+      "options": [
+        "2",
+        "4",
+        "8",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "t ∝ √h, so quadrupling h doubles t and therefore doubles x = ut.",
+      "framework": "x ∝ √h."
+    },
+    {
+      "id": "prj19_pub_28",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A ball launched at speed u and angle θ returns to the same horizontal level (no air resistance). Its speed on return is:",
+      "diagram": "",
+      "options": [
+        "u cos θ",
+        "u sin θ",
+        "u",
+        "u / 2"
+      ],
+      "answer": 2,
+      "explanation": "Mechanical energy is conserved, so equal height implies equal kinetic energy and speed u.",
+      "framework": "Equal height ⇒ equal speed."
+    },
+    {
+      "id": "prj19_pub_29",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "A stone is launched at 45° with speed u (no air resistance). At half its maximum height, its speed is:",
+      "diagram": "",
+      "options": [
+        "u / 2",
+        "(√3 / 2) u",
+        "u / √2",
+        "u"
+      ],
+      "answer": 1,
+      "explanation": "v_y² = u_y² − 2g(y_m/2) = u_y² − g y_m = ½u_y² = ¼u², and v_x² = ½u², so v = √(3/4)u = (√3/2)u.",
+      "framework": "v = √(v_x² + v_y²)."
+    },
+    {
+      "id": "prj19_pub_30",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "Compared with motion in vacuum, air resistance on a ball thrown at 45° generally causes:",
+      "diagram": "",
+      "options": [
+        "Lower apex and shorter range",
+        "Lower apex and longer range",
+        "Higher apex and shorter range",
+        "No change to apex or range"
+      ],
+      "answer": 0,
+      "explanation": "Drag opposes motion throughout flight, dissipating energy and reducing both maximum height and range.",
+      "framework": "Air drag reduces both y_m and range."
+    },
+    {
+      "id": "prj19_pub_31",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "In y = x tan θ − [g / (2u² cos²θ)] x², the curve described by y versus x is a:",
+      "diagram": "",
+      "options": [
+        "Circle",
+        "Parabola",
+        "Hyperbola",
+        "Straight line"
+      ],
+      "answer": 1,
+      "explanation": "A quadratic polynomial in x with a negative x² coefficient defines a downward-opening parabola.",
+      "framework": "y(x) is a downward parabola."
+    },
+    {
+      "id": "prj19_pub_32",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "When does the vertical velocity component v_y of an oblique projectile equal zero?",
+      "diagram": "",
+      "options": [
+        "At launch",
+        "At maximum height",
+        "At impact on level ground",
+        "At one-quarter of the horizontal range"
+      ],
+      "answer": 1,
+      "explanation": "The vertical turning point occurs at maximum height, where v_y momentarily passes through zero.",
+      "framework": "v_y = 0 at apex."
+    },
+    {
+      "id": "prj19_pub_33",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "At the apex of a projectile's flight, what is the angle between its velocity and acceleration vectors?",
+      "diagram": "",
+      "options": [
+        "0°",
+        "45°",
+        "90°",
+        "180°"
+      ],
+      "answer": 2,
+      "explanation": "Velocity is purely horizontal at the apex while acceleration is vertical, giving a 90° angle.",
+      "framework": "v_apex ⊥ g."
+    },
+    {
+      "id": "prj19_pub_34",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "To maximize R(θ) = u² sin(2θ) / g using calculus, which condition is solved?",
+      "diagram": "",
+      "options": [
+        "dR / dt = 0",
+        "dy / dx = 0",
+        "dR / dθ = 0",
+        "dv_y / dt = 0"
+      ],
+      "answer": 2,
+      "explanation": "dR/dθ = (2u²/g) cos(2θ) = 0 gives 2θ = 90°, i.e. θ = 45°.",
+      "framework": "dR/dθ = 0 ⇒ θ = 45°."
+    },
+    {
+      "id": "prj19_pub_35",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • MC • Original Practice",
+      "question": "Which statements about projectile vectors are TRUE?\n(1) Displacement is the vector sum of x and y components.\n(2) Velocity is the vector sum of v_x and v_y components.\n(3) v_y is a linear function of v_x.",
+      "diagram": "",
+      "options": [
+        "(1) and (2) only",
+        "(1) and (3) only",
+        "(2) and (3) only",
+        "(1), (2) and (3)"
+      ],
+      "answer": 0,
+      "explanation": "Both displacement and velocity add as vectors, whereas v_y changes with t while v_x remains constant.",
+      "framework": "Vector components add orthogonally."
+    },
+    {
+      "id": "prj19_pub_c01",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A ball is launched at 50 m s⁻¹ at 30° above the horizontal. Calculate its maximum height (in m, to 1 decimal place; g = 9.81 m s⁻²).",
+      "diagram": "",
+      "answerValue": 31.9,
+      "tolerance": 0.2,
+      "unit": "m",
+      "explanation": "y_m = (50 sin 30°)² / (2 × 9.81) = 31.86 m ≈ 31.9 m.",
+      "framework": "y_m = u² sin²θ / (2g)."
+    },
+    {
+      "id": "prj19_pub_c02",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A ball is launched at 50 m s⁻¹ at 30° above level ground. Calculate its flight time (in s, to 2 decimal places; g = 9.81 m s⁻²).",
+      "diagram": "",
+      "answerValue": 5.1,
+      "tolerance": 0.05,
+      "unit": "s",
+      "explanation": "T = 2(50 sin 30°) / 9.81 = 5.097 s ≈ 5.10 s.",
+      "framework": "T = 2u sin θ / g."
+    },
+    {
+      "id": "prj19_pub_c03",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A ball is launched at 50 m s⁻¹ at 30° above level ground. Calculate its horizontal range (in m, to 1 decimal place; g = 9.81 m s⁻²).",
+      "diagram": "",
+      "answerValue": 220.7,
+      "tolerance": 0.5,
+      "unit": "m",
+      "explanation": "R = 50² sin 60° / 9.81 = 220.7 m.",
+      "framework": "R = u² sin(2θ) / g."
+    },
+    {
+      "id": "prj19_pub_c04",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A ball is launched at 50 m s⁻¹ at 30° above the horizontal. Calculate its speed 4.0 s later (in m s⁻¹, to 1 decimal place; g = 9.81 m s⁻²).",
+      "diagram": "",
+      "answerValue": 45.6,
+      "tolerance": 0.2,
+      "unit": "m s⁻¹",
+      "explanation": "v_x = 43.30 m s⁻¹, v_y = 25 − 39.24 = −14.24 m s⁻¹ ⇒ v = 45.6 m s⁻¹.",
+      "framework": "v = √(v_x² + v_y²)."
+    },
+    {
+      "id": "prj19_pub_c05",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A projectile leaves a cliff 80 m above water at 100 m s⁻¹ and 30° above horizontal. Find the time until impact (in s, to 1 decimal place; g = 9.81 m s⁻²).",
+      "diagram": "",
+      "answerValue": 11.6,
+      "tolerance": 0.1,
+      "unit": "s",
+      "explanation": "−80 = 50t − 4.905t² ⇒ t = 11.6 s.",
+      "framework": "y = u_y t − ½gt²."
+    },
+    {
+      "id": "prj19_pub_c06",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "For the cliff launch in the previous question (100 m s⁻¹, 30°), find the peak height above the cliff top (in m, to 1 decimal place; g = 9.81 m s⁻²).",
+      "diagram": "",
+      "answerValue": 127.4,
+      "tolerance": 0.5,
+      "unit": "m",
+      "explanation": "h_max = 50² / (2 × 9.81) = 127.4 m.",
+      "framework": "h_max = u_y² / (2g)."
+    },
+    {
+      "id": "prj19_pub_c07",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A stone is thrown horizontally from an 80 m cliff at 100 m s⁻¹. Calculate the fall time (in s, to 2 decimal places; g = 9.81 m s⁻²).",
+      "diagram": "",
+      "answerValue": 4.04,
+      "tolerance": 0.05,
+      "unit": "s",
+      "explanation": "t = √(2 × 80 / 9.81) = 4.04 s.",
+      "framework": "t = √(2h/g)."
+    },
+    {
+      "id": "prj19_pub_c08",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A stone is thrown horizontally from an 80 m cliff at 100 m s⁻¹. Calculate its horizontal landing distance (in m, nearest integer; g = 9.81 m s⁻²).",
+      "diagram": "",
+      "answerValue": 404.0,
+      "tolerance": 2,
+      "unit": "m",
+      "explanation": "x = 100 × 4.04 = 404 m.",
+      "framework": "x = u t."
+    },
+    {
+      "id": "prj19_pub_c09",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A stone is thrown horizontally from an 80 m cliff at 100 m s⁻¹. Calculate its impact speed at sea level (in m s⁻¹, to 1 decimal place; g = 9.81 m s⁻²).",
+      "diagram": "",
+      "answerValue": 107.6,
+      "tolerance": 0.5,
+      "unit": "m s⁻¹",
+      "explanation": "v_y = −9.81 × 4.04 = −39.63 m s⁻¹; v = √(100² + 39.63²) = 107.6 m s⁻¹.",
+      "framework": "v = √(u² + 2gh)."
+    },
+    {
+      "id": "prj19_pub_c10",
+      "subjectId": "physics",
+      "topic": "Projectile Motion (Ch. 19)",
+      "paper": "Ch. 19 • Calc • Original Practice",
+      "type": "numeric",
+      "question": "A projectile is launched at 20 m s⁻¹ on level ground. Calculate its maximum possible horizontal range (in m, to 1 decimal place; g = 9.81 m s⁻²).",
+      "diagram": "",
+      "answerValue": 40.8,
+      "tolerance": 0.2,
+      "unit": "m",
+      "explanation": "R_max = 20² / 9.81 = 40.77 m ≈ 40.8 m.",
+      "framework": "R_max = u² / g."
+    }
+  ]
+}
