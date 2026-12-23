@@ -639,10 +639,10 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    window._firebaseModules = { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, doc, getDoc, setDoc };
+    window._firebaseModules = { initializeApp, getAuth, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, doc, getDoc, setDoc };
     if (typeof window._initCloudSync === 'function') window._initCloudSync();
   </script>
 
@@ -923,6 +923,7 @@
 
     async function saveToCloud(payload) {
       if (!fbReady || !fbDb || !fbUserId || !window._firebaseModules) return;
+      if (!fbAuth?.currentUser || fbAuth.currentUser.isAnonymous) return;
       try {
         setSyncStatus('cloud-saving');
         const { doc, setDoc } = window._firebaseModules;
@@ -978,7 +979,7 @@
     window._initCloudSync = async function () {
       if (typeof __firebase_config === 'undefined' || !window._firebaseModules) return;
       try {
-        const { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, getFirestore, doc, getDoc } = window._firebaseModules;
+        const { initializeApp, getAuth, signInWithCustomToken, onAuthStateChanged, getFirestore, doc, getDoc } = window._firebaseModules;
         const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         fbAuth = getAuth(app);
@@ -986,20 +987,18 @@
 
         onAuthStateChanged(fbAuth, async (user) => {
           const authBtnLabel = $('googleAuthBtnLabel');
-          if (!user) {
+          if (!user || user.isAnonymous) {
             fbUserId = null;
             fbReady = false;
             if (authBtnLabel) authBtnLabel.textContent = 'Sign in with Google';
-            setSyncStatus('local');
+            setSyncStatus(localStorage.getItem(LOCAL_STORAGE_KEY) ? 'local-saved' : 'local');
             return;
           }
 
           fbUserId = user.uid;
           fbReady = true;
           if (authBtnLabel) {
-            authBtnLabel.textContent = user.isAnonymous
-              ? 'Sign in with Google'
-              : `Sign out (${user.displayName?.split(' ')[0] || 'Google'})`;
+            authBtnLabel.textContent = `Sign out (${user.displayName?.split(' ')[0] || 'Google'})`;
           }
 
           // Load the current user's own progress/answering status
@@ -1033,12 +1032,8 @@
           setSyncStatus('cloud-synced');
         });
 
-        if (!fbAuth.currentUser) {
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(fbAuth, __initial_auth_token);
-          } else {
-            await signInAnonymously(fbAuth);
-          }
+        if (!fbAuth.currentUser && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(fbAuth, __initial_auth_token);
         }
       } catch (err) {
         console.error('Firebase init error:', err);
