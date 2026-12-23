@@ -14,7 +14,7 @@
       "subjectId": "physics",
       "topic": "Magnetism (II) (Ch. 25)",
       "paper": "Ch. 25 • MC • Original Practice",
-      "question": "In vacuum/air, the permeability μ equals μ₀μ_r where μ_r is:",
+      "question": "In vacuum/air, the permeability μ equals μ₀μᵣ where μᵣ is:",
       "diagram": "",
       "options": [
         "0",
@@ -23,8 +23,8 @@
         "μ₀"
       ],
       "answer": 1,
-      "explanation": "In vacuum, relative permeability μ_r = 1 exactly (and for air, μ_r ≈ 1), so μ ≈ μ₀ = 4π × 10⁻⁷ T m A⁻¹.",
-      "framework": "μ = μ₀ μ_r; air ⇒ μ_r = 1."
+      "explanation": "In vacuum, relative permeability μ_r = 1 exactly (and for air, μᵣ ≈ 1), so μ ≈ μ₀ = 4π × 10⁻⁷ T m A⁻¹.",
+      "framework": "μ = μ₀ μᵣ; air ⇒ μᵣ = 1."
     },
     {
       "id": "mag25_pub_02",
