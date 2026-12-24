@@ -159,7 +159,7 @@
       <!-- Subject Switcher, Theme & Backup Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2.5">
         <button id="darkModeBtn" type="button" title="Toggle Dark Mode" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-          🌙
+          'Dark'
         </button>
         <button id="googleAuthBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
           <span id="googleAuthBtnLabel">Sign in with Google</span>
@@ -886,7 +886,7 @@
     function applyDarkMode(enabled) {
       document.documentElement.classList.toggle('dark', Boolean(enabled));
       const btn = $('darkModeBtn');
-      if (btn) btn.textContent = enabled ? '☀️' : '🌙';
+      if (btn) btn.textContent = enabled ? 'Light' : 'Dark';
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', enabled ? '#0F172A' : '#2563EB');
     }
