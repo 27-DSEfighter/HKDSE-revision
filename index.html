@@ -4,12 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HKDSE Revision Studio</title>
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DSE Revision" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] }
@@ -24,13 +31,119 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* Dark Mode Overrides — preserves white background for SVG diagrams & scratchpads */
+    html.dark body {
+      background-color: #0F172A;
+      color: #E2E8F0;
+    }
+    html.dark header,
+    html.dark footer,
+    html.dark .bg-white {
+      background-color: #1E293B !important;
+      border-color: #334155 !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-50\/60,
+    html.dark .bg-slate-50\/50 {
+      background-color: #0F172A !important;
+      border-color: #334155 !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #334155 !important;
+    }
+    html.dark .bg-slate-200 {
+      background-color: #475569 !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #F1F5F9 !important;
+    }
+    html.dark .text-slate-700,
+    html.dark .text-slate-600 {
+      color: #CBD5E1 !important;
+    }
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #94A3B8 !important;
+    }
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      color: #F1F5F9 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748B !important;
+    }
+    html.dark .opt-btn:hover {
+      background-color: #1E3A5F !important;
+      border-color: #3B82F6 !important;
+    }
+    html.dark .bank-q-row:hover {
+      background-color: #1E3A5F !important;
+      border-color: #3B82F6 !important;
+    }
+    html.dark .bg-blue-50\/70 {
+      background-color: rgba(30, 58, 138, 0.35) !important;
+      border-color: #1D4ED8 !important;
+    }
+    html.dark .text-blue-950,
+    html.dark .text-blue-900,
+    html.dark .text-blue-800\/80 {
+      color: #BFDBFE !important;
+    }
+    html.dark .bg-emerald-50\/70,
+    html.dark .bg-emerald-50 {
+      background-color: rgba(6, 78, 59, 0.4) !important;
+      border-color: #10B981 !important;
+    }
+    html.dark .bg-rose-50\/70,
+    html.dark .bg-rose-50 {
+      background-color: rgba(136, 19, 55, 0.38) !important;
+      border-color: #F43F5E !important;
+    }
+    html.dark .bg-amber-50 {
+      background-color: rgba(120, 53, 15, 0.35) !important;
+      border-color: #D97706 !important;
+    }
+    html.dark .text-amber-800 {
+      color: #FCD34D !important;
+    }
+    /* Keep SVG diagram stages & canvas scratchpads light so black lines stay visible */
+    html.dark #qDiagramStage,
+    html.dark .diagram-light-surface,
+    html.dark #draftCanvasWrap {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+    }
+    html.dark #calcDisplay {
+      color: #F8FAFC !important;
+    }
+    html.dark #calcWidget .calc-btn.bg-slate-50 {
+      background-color: #334155 !important;
+      color: #F1F5F9 !important;
+    }
+    html.dark #calcWidget .calc-btn.bg-slate-50:hover {
+      background-color: #475569 !important;
+    }
+    html.dark .bg-white\/80 {
+      background-color: rgba(15, 23, 42, 0.65) !important;
+      border-color: #334155 !important;
+    }
   </style>
 </head>
 <body class="bg-[#F8FAFC] text-slate-800 min-h-screen flex flex-col">
 
   <!-- Top Navigation Header -->
   <header id="mainHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
           DSE
@@ -43,16 +156,19 @@
         </div>
       </div>
 
-      <!-- Subject Switcher & Backup Controls -->
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <button id="googleAuthBtn" type="button" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
+      <!-- Subject Switcher, Theme & Backup Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button id="darkModeBtn" type="button" title="Toggle Dark Mode" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+          🌙
+        </button>
+        <button id="googleAuthBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
           <span id="googleAuthBtnLabel">Sign in with Google</span>
         </button>
         <button id="exportBackupBtn" type="button" title="Export JSON Backup" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition hidden sm:inline-flex items-center gap-1">
           Export
         </button>
         <div class="flex items-center gap-1.5">
-          <select id="subjectSelect" class="text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
+          <select id="subjectSelect" class="text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
           <button id="openAddSubjectBtn" type="button" title="Add Subject" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">+</button>
           <button id="deleteSubjectBtn" type="button" title="Delete Current Subject" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">🗑</button>
         </div>
@@ -113,6 +229,7 @@
               <option value="new">New Questions Only</option>
               <option value="shuffle">Shuffle Drill</option>
               <option value="wrong">Review Wrong Only</option>
+              <option value="starred">Starred Only ★</option>
             </select>
           </div>
           <div class="space-y-1.5">
@@ -136,6 +253,21 @@
           <input id="quizStopwatchToggle" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded cursor-pointer" />
         </label>
 
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-800">Countdown Mode (DSE Pacing)</p>
+            <p class="text-[11px] text-slate-500">Auto-set a countdown limit based on question count (overrides stopwatch when enabled).</p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <select id="quizCountdownPace" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+              <option value="78">1.3 min / Q</option>
+              <option value="90" selected>1.5 min / Q</option>
+              <option value="120">2.0 min / Q</option>
+            </select>
+            <input id="quizCountdownToggle" type="checkbox" class="w-4 h-4 accent-blue-600 rounded cursor-pointer" />
+          </div>
+        </div>
+
         <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
           <div>
             <p class="text-xs sm:text-sm font-semibold text-slate-800">Do you have a calculator at your side?</p>
@@ -145,7 +277,10 @@
         </label>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <p id="setupQuestionCount" class="text-xs sm:text-sm font-medium text-slate-600">0 questions available</p>
+          <div class="space-y-0.5">
+            <p id="setupQuestionCount" class="text-xs sm:text-sm font-medium text-slate-600">0 questions available</p>
+            <p class="hidden sm:block text-[10px] text-slate-400">Shortcuts: A/B/C/D answer • Enter next • F formula sheet • C calculator</p>
+          </div>
           <div class="flex items-center gap-2">
             <button id="shuffleRoundBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
               Shuffle &amp; Start
@@ -160,7 +295,7 @@
       <!-- Focused Active Quiz View (Shown after Start) -->
       <div id="quizCard" class="hidden space-y-4">
         <!-- Minimal Formal In-Quiz Header -->
-        <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6 py-3.5 shadow-sm flex items-center justify-between gap-3">
+        <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <span id="qProgressText" class="text-xs sm:text-sm font-bold text-slate-900">1 / 10</span>
             <span class="h-4 w-px bg-slate-200"></span>
@@ -169,13 +304,13 @@
             <span id="liveTimerText" class="hidden text-xs sm:text-sm font-semibold text-slate-600 tabular-nums">00:00</span>
           </div>
           <div class="flex items-center gap-2">
-            <button id="toggleCalcBtn" type="button" class="hidden px-3.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+            <button id="toggleCalcBtn" type="button" title="Toggle Calculator (C)" class="hidden px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
               Calculator
             </button>
-            <button id="toggleFormulaBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+            <button id="toggleFormulaBtn" type="button" title="Toggle Formula Sheet (F)" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
               Formula Sheet
             </button>
-            <button id="quitQuizBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+            <button id="quitQuizBtn" type="button" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
               Quit Quiz
             </button>
           </div>
@@ -183,9 +318,20 @@
 
         <!-- Question Card Body -->
         <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="qTopicBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">Topic</span>
-            <span id="qPaperBadge" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">Past Paper</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="qTopicBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">Topic</span>
+              <span id="qPaperBadge" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">Past Paper</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="starQuestionBtn" type="button" title="Star / Flag this question" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-slate-600 transition inline-flex items-center gap-1">
+                <span id="starQuestionIcon">☆</span>
+                <span id="starQuestionLabel">Star</span>
+              </button>
+              <a id="reportQuestionLink" href="#" target="_blank" rel="noopener noreferrer" title="Report a typo or error in this question" class="px-2.5 py-1 rounded-full text-[11px] font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-500 transition">
+                Report issue
+              </a>
+            </div>
           </div>
 
           <p id="qStemText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line"></p>
@@ -204,7 +350,7 @@
                 Clear Drawing
               </button>
             </div>
-            <!-- Image + transparent drawing canvas overlay -->
+            <!-- Image + transparent drawing canvas overlay (always white background for dark mode visibility) -->
             <div id="qDiagramStage" class="relative mx-auto w-full flex justify-center items-center overflow-hidden rounded-lg bg-white border border-slate-100 touch-none select-none">
               <div id="qDiagramImgWrap" class="w-full flex justify-center"></div>
               <canvas id="qDiagramCanvas" class="absolute inset-0 w-full h-full cursor-crosshair touch-none"></canvas>
@@ -221,7 +367,10 @@
               <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Answering Framework</p>
               <p id="feedbackFramework" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line"></p>
             </div>
-            <div class="flex justify-end pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <a id="feedbackReportLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-slate-500 hover:text-blue-600 underline underline-offset-2 transition">
+                Spot an error? Report this question
+              </a>
               <button id="nextQuestionBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
                 Next Question →
               </button>
@@ -243,7 +392,7 @@
                 <button type="button" id="clearDraftBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold text-slate-600 transition">Clear</button>
               </div>
             </div>
-            <div class="relative w-full h-36 sm:h-44 rounded-lg bg-white border border-slate-200 overflow-hidden touch-none select-none">
+            <div id="draftCanvasWrap" class="relative w-full h-36 sm:h-44 rounded-lg bg-white border border-slate-200 overflow-hidden touch-none select-none">
               <canvas id="draftCanvas" class="w-full h-full cursor-crosshair touch-none block"></canvas>
             </div>
             <textarea id="draftNotesInput" rows="2" placeholder="Or type quick notes / calculations here..." class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-y"></textarea>
@@ -309,10 +458,15 @@
             Upload your exported <code>.json</code> or Markdown (<code>.md</code>) file directly to load or update topics and questions. <span id="importStorageNotice">Saved locally on this device only (not uploaded to Firebase).</span>
           </p>
         </div>
-        <label class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2 shrink-0">
-          <span>Choose .json / .md File</span>
-          <input id="manageImportInput" type="file" accept=".json,.md,application/json,text/markdown,text/plain" class="hidden" />
-        </label>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="downloadSampleJsonBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-700 text-xs font-semibold transition">
+            Download Sample JSON
+          </button>
+          <label class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2">
+            <span>Choose .json / .md File</span>
+            <input id="manageImportInput" type="file" accept=".json,.md,application/json,text/markdown,text/plain" class="hidden" />
+          </label>
+        </div>
       </div>
 
       <!-- Add Single Question -->
@@ -378,6 +532,23 @@
 
     <!-- TAB 3: PROGRESS & TOPICS -->
     <section id="tab-stats" class="hidden space-y-5 fade-in">
+      <!-- Local Progress Backup Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h2 class="text-base font-bold text-slate-900">Local Progress Backup</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Not signed in? Export your mastery, stars, and round history as a <code>.json</code> file so you won't lose progress if browser data is cleared.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="exportProgressBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+            Export Progress
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm cursor-pointer transition inline-flex items-center">
+            <span>Import Progress</span>
+            <input id="importProgressInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
       <!-- Progress Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
@@ -424,6 +595,19 @@
     </section>
   </main>
 
+  <!-- Footer: Disclaimer & Privacy Note -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 text-[11px] text-slate-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="space-y-0.5 leading-relaxed">
+        <p><strong class="text-slate-600">Disclaimer:</strong> All public questions are original practice materials for study purposes only and are not affiliated with or endorsed by the HKEAA.</p>
+        <p>本網站公開題目均為原創練習，與香港考試及評核局（HKEAA）無關，僅供學習交流用途。Google 登入僅用於跨裝置同步個人做題進度；未登入紀錄只會保存在本機瀏覽器。</p>
+      </div>
+      <a id="footerReportLink" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 font-semibold text-blue-600 hover:underline">
+        Report an issue →
+      </a>
+    </div>
+  </footer>
+
   <!-- Simple Add Subject / Topic Modal -->
   <div id="simpleModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-4 fade-in">
@@ -456,7 +640,7 @@
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
         <div>
           <h3 class="text-sm sm:text-base font-bold text-slate-900">HKDSE Physics — Data, Formulae &amp; Relationships</h3>
-          <p class="text-[11px] text-slate-500">Reference sheet from Phy-Formulae-e.pdf</p>
+          <p class="text-[11px] text-slate-500">Reference sheet for Physics practice</p>
         </div>
         <button id="closeFormulaBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
           Hide ✕
@@ -658,19 +842,26 @@
       measurementId: "G-G0RS2PVQCR"
     });
     const __app_id = "hkdse-revision-studio";
-    // Owner UID: only this UID reads/writes private question bank data in Firestore.
-    // All other signed-in users sync ONLY their own answering progress;
-    // their custom/imported questions, subjects, and topics stay local on their device.
     const OWNER_UID = "QJEF4LqoyVU514p256mgZQ9MUFG3";
+
+    // TODO: Replace with your actual pre-filled Google Form URL.
+    // Example: "https://docs.google.com/forms/d/e/1FAIpQL.../viewform?usp=pp_url&entry.123456789="
+    const REPORT_FORM_BASE_URL = "https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform?usp=pp_url&entry.YOUR_ENTRY_ID=";
 
     // --- Helpers ---
     const $ = (id) => document.getElementById(id);
     const LOCAL_STORAGE_KEY = 'hkdse_revision_studio_state_v1';
+    const DARK_MODE_KEY = 'hkdse_revision_dark_mode';
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     let fbAuth = null;
     let fbDb = null;
     let fbUserId = null;
     let fbReady = false;
+
+    function buildReportUrl(questionId = '') {
+      const qid = questionId ? encodeURIComponent(questionId) : '';
+      return `${REPORT_FORM_BASE_URL}${qid}`;
+    }
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -684,14 +875,24 @@
     // Safely escape HTML first, then render _{...}/_x and ^{...}/^x as <sub>/<sup>
     function formatRichText(str) {
       let s = escapeHtml(String(str ?? '').replace(/\\n/g, '\n'));
-      // Braced forms first: e.g. R_{eq}, 10^{-7}, x^{2}
       s = s.replace(/([A-Za-z0-9\u0370-\u03FF\)])_\{([^}]+)\}/g, '$1<sub>$2</sub>');
       s = s.replace(/([A-Za-z0-9\u0370-\u03FF\)])\^\{([^}]+)\}/g, '$1<sup>$2</sup>');
-      // Simple shorthand forms: e.g. μ_r, V_p, R_eq, 10^-7, m^2, s^-1
       s = s.replace(/([A-Za-z0-9\u0370-\u03FF\)])_([A-Za-z0-9+\-]{1,3})(?![A-Za-z0-9_])/g, '$1<sub>$2</sub>');
       s = s.replace(/([A-Za-z0-9\u0370-\u03FF\)])\^([+\-]?[A-Za-z0-9]{1,3})(?![A-Za-z0-9^])/g, '$1<sup>$2</sup>');
       return s;
     }
+
+    // --- Dark Mode ---
+    function applyDarkMode(enabled) {
+      document.documentElement.classList.toggle('dark', Boolean(enabled));
+      const btn = $('darkModeBtn');
+      if (btn) btn.textContent = enabled ? '☀️' : '🌙';
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', enabled ? '#0F172A' : '#2563EB');
+    }
+    try {
+      applyDarkMode(localStorage.getItem(DARK_MODE_KEY) === '1');
+    } catch {}
 
     function updateImportNotice() {
       const noticeEl = $('importStorageNotice');
@@ -710,7 +911,7 @@
         isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'
       }`;
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     // --- Default Seed Data (HKDSE Physics) ---
@@ -831,6 +1032,8 @@
     let answeredCurrent = false;
     let modalMode = null;
     let stopwatchEnabled = false;
+    let countdownEnabled = false;
+    let countdownLimitSec = 0;
     let roundStartTime = 0;
     let stopwatchInterval = null;
     let calcExpression = '';
@@ -857,12 +1060,29 @@
     function startStopwatch() {
       stopStopwatch();
       roundStartTime = Date.now();
-      $('liveTimerText').textContent = '00:00';
+      const timerEl = $('liveTimerText');
+      timerEl.className = 'text-xs sm:text-sm font-semibold text-slate-600 tabular-nums';
+      timerEl.textContent = countdownEnabled ? formatElapsed(countdownLimitSec) : '00:00';
       $('liveTimerDivider').classList.remove('hidden');
-      $('liveTimerText').classList.remove('hidden');
+      timerEl.classList.remove('hidden');
       stopwatchInterval = setInterval(() => {
         const elapsedSec = (Date.now() - roundStartTime) / 1000;
-        $('liveTimerText').textContent = formatElapsed(elapsedSec);
+        if (countdownEnabled) {
+          const remaining = countdownLimitSec - elapsedSec;
+          timerEl.textContent = `⏳ ${formatElapsed(remaining)}`;
+          if (remaining <= 60) {
+            timerEl.className = 'text-xs sm:text-sm font-bold text-rose-600 tabular-nums';
+          } else if (remaining <= 180) {
+            timerEl.className = 'text-xs sm:text-sm font-semibold text-amber-600 tabular-nums';
+          }
+          if (remaining <= 0) {
+            stopStopwatch();
+            showToast('Time is up! Finishing round.', true);
+            finishQuizRound();
+          }
+        } else {
+          timerEl.textContent = formatElapsed(elapsedSec);
+        }
       }, 1000);
     }
 
@@ -889,8 +1109,9 @@
       const wrong = Math.max(0, Number(m.wrong) || 0);
       const mastered = Boolean(m.mastered);
       const attempted = Boolean(m.attempted) || mastered || correct > 0 || wrong > 0;
+      const starred = Boolean(m.starred);
       const lastAnsweredAt = Math.max(0, Number(m.lastAnsweredAt) || 0);
-      return { correct, wrong, mastered, attempted, lastAnsweredAt };
+      return { correct, wrong, mastered, attempted, starred, lastAnsweredAt };
     }
 
     function mergeMasteryMaps(baseMap, incomingMap) {
@@ -907,6 +1128,7 @@
           wrong: Math.max(b.wrong, i.wrong),
           mastered: (b.mastered || i.mastered) && (latestIsIncoming ? (i.mastered || b.mastered) : b.mastered),
           attempted: b.attempted || i.attempted,
+          starred: latestIsIncoming ? i.starred : b.starred,
           lastAnsweredAt: Math.max(b.lastAnsweredAt, i.lastAnsweredAt)
         };
       });
@@ -951,7 +1173,6 @@
         setSyncStatus('cloud-saving');
         const { doc, setDoc } = window._firebaseModules;
 
-        // 1. Every signed-in user syncs ONLY their own answering progress.
         const progressRef = doc(fbDb, 'artifacts', appId, 'progress', fbUserId);
         await setDoc(progressRef, {
           mastery: payload.mastery || {},
@@ -960,7 +1181,6 @@
           updatedAt: Date.now()
         }, { merge: true });
 
-        // 2. Only OWNER_UID syncs private subjects, topics, and question bank to Firestore.
         if (isOwnerUser()) {
           const bankRef = doc(fbDb, 'artifacts', appId, 'bank', 'main');
           await setDoc(bankRef, {
@@ -1024,14 +1244,12 @@
             authBtnLabel.textContent = `Sign out (${user.displayName?.split(' ')[0] || 'Google'})`;
           }
 
-          // Load the current user's own progress/answering status
           const progressRef = doc(fbDb, 'artifacts', appId, 'progress', fbUserId);
           const progressSnap = await getDoc(progressRef);
           if (progressSnap.exists()) {
             applyStatePayload(progressSnap.data(), { mergeMastery: false });
           }
 
-          // Only OWNER_UID reads/writes the private question bank in Firestore.
           if (isOwnerUser()) {
             const bankRef = doc(fbDb, 'artifacts', appId, 'bank', 'main');
             const bankSnap = await getDoc(bankRef);
@@ -1081,6 +1299,30 @@
       return clean;
     }
 
+    function updateStarButtonUI(qId) {
+      const btn = $('starQuestionBtn');
+      const icon = $('starQuestionIcon');
+      const label = $('starQuestionLabel');
+      if (!btn || !icon || !label) return;
+      const isStarred = Boolean(state.mastery[qId]?.starred);
+      icon.textContent = isStarred ? '★' : '☆';
+      label.textContent = isStarred ? 'Starred' : 'Star';
+      btn.className = isStarred
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-bold border border-amber-300 bg-amber-50 text-amber-700 transition inline-flex items-center gap-1'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-slate-600 transition inline-flex items-center gap-1';
+    }
+
+    function toggleStarQuestion(qId) {
+      if (!qId) return;
+      state.mastery[qId] = normalizeMasteryEntry(state.mastery[qId]);
+      state.mastery[qId].starred = !state.mastery[qId].starred;
+      state.mastery[qId].lastAnsweredAt = Date.now();
+      saveToLocalStorage();
+      updateStarButtonUI(qId);
+      updateSetupQuestionCount();
+      showToast(state.mastery[qId].starred ? 'Added to Starred ★' : 'Removed from Starred.');
+    }
+
     function getFilteredQuestions(overrideMode = null) {
       const topic = $('quizTopicFilter').value || 'ALL';
       const mode = overrideMode || $('quizModeSelect').value || 'all';
@@ -1093,6 +1335,8 @@
           const m = state.mastery[q.id];
           return m && (Number(m.wrong) || 0) > 0 && !m.mastered;
         });
+      } else if (mode === 'starred') {
+        list = list.filter(q => Boolean(state.mastery[q.id]?.starred));
       } else if (mode === 'new') {
         list = list.filter(q => {
           const m = state.mastery[q.id];
@@ -1141,6 +1385,9 @@
               : (m?.attempted || (Number(m?.correct) || 0) > 0
                   ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">Attempted</span>`
                   : `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">New</span>`));
+        const starBadge = m?.starred
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">★ Starred</span>`
+          : '';
         const hasDiagram = typeof q.diagram === 'string' && q.diagram.toLowerCase().includes('<svg');
         const isNumeric = q.type === 'numeric';
         const answerSummary = isNumeric
@@ -1154,6 +1401,7 @@
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white border border-slate-200 text-slate-600">${escapeHtml(q.paper || 'Practice')}</span>
                 ${isNumeric ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Calc</span>` : ''}
                 ${hasDiagram ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Diagram</span>` : ''}
+                ${starBadge}
                 ${statusBadge}
               </div>
               <button type="button" data-del-id="${escapeHtml(q.id)}" class="del-q-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition">Delete</button>
@@ -1191,7 +1439,6 @@
       if (!subj) return;
       const qs = getSubjectQuestions();
 
-      // 1. Round Accuracy Trend SVG
       const accContainer = $('accuracyChartContainer');
       const rounds = (state.history || []).filter(h => h.subjectId === state.activeSubjectId).slice(-12);
       if (accContainer) {
@@ -1208,24 +1455,23 @@
           const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
           accContainer.innerHTML = `
             <svg viewBox="0 0 ${w} ${h}" class="w-full h-full">
-              <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#E2E8F0" stroke-dasharray="3 3" />
-              <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="#E2E8F0" stroke-dasharray="3 3" />
-              <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#CBD5E1" />
+              <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#94A3B8" stroke-opacity="0.35" stroke-dasharray="3 3" />
+              <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="#94A3B8" stroke-opacity="0.35" stroke-dasharray="3 3" />
+              <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#94A3B8" stroke-opacity="0.6" />
               <text x="${pad - 4}" y="${pad + 3}" text-anchor="end" font-size="9" fill="#94A3B8">100%</text>
               <text x="${pad - 4}" y="${h / 2 + 3}" text-anchor="end" font-size="9" fill="#94A3B8">50%</text>
               <text x="${pad - 4}" y="${h - pad + 3}" text-anchor="end" font-size="9" fill="#94A3B8">0%</text>
               ${pts.length > 1 ? `<polyline fill="none" stroke="#2563EB" stroke-width="2.5" points="${poly}" />` : ''}
               ${pts.map((p, i) => `
                 <circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563EB" />
-                <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9" font-weight="600" fill="#1E293B">${p.acc}%</text>
-                <text x="${p.x}" y="${h - 8}" text-anchor="middle" font-size="8" fill="#64748B">R${i + 1}</text>
+                <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9" font-weight="600" fill="#3B82F6">${p.acc}%</text>
+                <text x="${p.x}" y="${h - 8}" text-anchor="middle" font-size="8" fill="#94A3B8">R${i + 1}</text>
               `).join('')}
             </svg>
           `;
         }
       }
 
-      // 2. Topic Bar Chart & Breakdown
       const barContainer = $('topicBarChartContainer');
       const breakdownEl = $('topicBreakdownList');
       const topics = subj.topics || [];
@@ -1294,7 +1540,6 @@
         });
       }
 
-      // 3. Recent Completed Rounds
       const historyEl = $('roundHistoryList');
       if (historyEl) {
         const recent = [...rounds].reverse();
@@ -1377,9 +1622,11 @@
         if (!content) return showToast('File is empty.', true);
 
         try {
-          if (file.name.toLowerCase().endsWith('.md') && !content.startsWith('{')) {
+          if (file.name.toLowerCase().endsWith('.md') && !content.startsWith('{') && !content.startsWith('[')) {
             const importedQs = parseMarkdownQuestions(content);
-            if (!importedQs.length) return showToast('No valid MCQs found in Markdown file.', true);
+            if (!importedQs.length) {
+              return showToast('No valid MCQs found in Markdown. Ensure each question has A-D options and "Answer: A-D".', true);
+            }
             const existingIds = new Set(state.questions.map(q => q.id));
             let added = 0;
             importedQs.forEach(q => {
@@ -1394,10 +1641,17 @@
             return;
           }
 
-          const data = JSON.parse(content);
+          let data;
+          try {
+            data = JSON.parse(content);
+          } catch (parseErr) {
+            return showToast(`JSON syntax error: ${parseErr.message}`, true);
+          }
+
           let addedSubjects = 0;
           let addedQ = 0;
           let updatedQ = 0;
+          let skippedQ = 0;
 
           if (Array.isArray(data.subjects)) {
             data.subjects.forEach(inSubj => {
@@ -1420,12 +1674,20 @@
             });
           }
 
-          const incomingQs = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
-          if (!incomingQs.length) return showToast('No questions found in JSON file.', true);
+          const incomingQs = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : null);
+          if (!incomingQs) {
+            return showToast('Invalid JSON format: expected an array of questions or an object with a "questions" array.', true);
+          }
+          if (!incomingQs.length) {
+            return showToast('The "questions" array in this JSON file is empty.', true);
+          }
 
           incomingQs.forEach(q => {
             const isNumeric = q && q.type === 'numeric' && typeof q.answerValue !== 'undefined';
-            if (!q || !q.question || (!isNumeric && !Array.isArray(q.options))) return;
+            if (!q || !q.question || (!isNumeric && !Array.isArray(q.options))) {
+              skippedQ++;
+              return;
+            }
             const subjId = q.subjectId || state.activeSubjectId;
             const subj = state.subjects.find(s => s.id === subjId);
             const topic = (q.topic || 'General').trim();
@@ -1469,12 +1731,64 @@
             }
           });
 
+          if (addedQ === 0 && updatedQ === 0) {
+            return showToast(`No valid questions imported (${skippedQ} skipped due to missing question/options fields).`, true);
+          }
+
           saveToLocalStorage();
           renderAll();
-          showToast(`Imported: ${addedQ} added, ${updatedQ} updated${addedSubjects ? `, ${addedSubjects} new subject(s)` : ''}.`);
+          const skipNote = skippedQ ? `, ${skippedQ} skipped` : '';
+          showToast(`Imported: ${addedQ} added, ${updatedQ} updated${addedSubjects ? `, ${addedSubjects} new subject(s)` : ''}${skipNote}.`);
         } catch (err) {
           console.error('Import error:', err);
-          showToast('Invalid JSON or Markdown file.', true);
+          showToast(`Import failed: ${err.message || 'Unknown error'}`, true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --- Export / Import Local Progress Backup ---
+    function exportProgressJson() {
+      const payload = {
+        type: 'hkdse_progress_backup',
+        mastery: state.mastery,
+        stats: state.stats,
+        history: state.history,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hkdse_progress_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Progress backup exported!');
+    }
+
+    function importProgressFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(String(e.target?.result || ''));
+          if (!data || typeof data !== 'object' || (!data.mastery && !data.stats && !data.history)) {
+            return showToast('Invalid progress backup file: missing mastery/stats/history fields.', true);
+          }
+          if (data.mastery && typeof data.mastery === 'object') {
+            state.mastery = mergeMasteryMaps(state.mastery, data.mastery);
+          }
+          if (data.stats && typeof data.stats === 'object') {
+            state.stats = data.stats;
+          }
+          if (Array.isArray(data.history)) {
+            state.history = data.history;
+          }
+          saveToLocalStorage();
+          renderAll();
+          showToast('Progress backup imported & merged!');
+        } catch (err) {
+          showToast(`Invalid JSON file: ${err.message}`, true);
         }
       };
       reader.readAsText(file);
@@ -1497,12 +1811,7 @@
 
     function normalizeManifestEntry(entry) {
       if (typeof entry === 'string') {
-        return {
-          file: entry,
-          label: formatBankLabelFromFile(entry),
-          count: null,
-          subject: ''
-        };
+        return { file: entry, label: formatBankLabelFromFile(entry), count: null, subject: '' };
       }
       if (entry && typeof entry === 'object' && entry.file) {
         return {
@@ -1700,19 +2009,16 @@
       const subj = getActiveSubject();
       if (!subj) return;
 
-      // Subject switcher
       $('subjectSelect').innerHTML = state.subjects.map(s =>
         `<option value="${s.id}" ${s.id === state.activeSubjectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
       ).join('');
 
-      // Topic selects
       const currentTopic = $('quizTopicFilter').value || 'ALL';
       $('quizTopicFilter').innerHTML = `<option value="ALL">All Topics</option>` +
         subj.topics.map(t => `<option value="${escapeHtml(t)}" ${t === currentTopic ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
 
       $('qFormTopic').innerHTML = subj.topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
 
-      // Quick stats
       const qs = getSubjectQuestions();
       const masteredCount = qs.filter(q => state.mastery[q.id]?.mastered).length;
       const attempts = state.stats?.attempts || 0;
@@ -1724,6 +2030,8 @@
       $('statAccuracy').textContent = `${acc}%`;
       $('statStreak').textContent = state.stats?.streak || 0;
 
+      if ($('footerReportLink')) $('footerReportLink').href = buildReportUrl('general_feedback');
+
       updateSetupQuestionCount();
       renderQuestionBank();
       renderProgressCharts();
@@ -1732,13 +2040,14 @@
     function updateSetupQuestionCount() {
       const total = getFilteredQuestions().length;
       const newRemaining = getFilteredQuestions('new').length;
+      const starredCount = getFilteredQuestions('starred').length;
       const limitVal = $('quizCountSelect')?.value || 'ALL';
-      const newSuffix = ` (${newRemaining} new left)`;
+      const extraInfo = ` (${newRemaining} new, ${starredCount} starred)`;
       if (limitVal !== 'ALL' && total > 0) {
         const limit = Math.min(total, parseInt(limitVal, 10));
-        $('setupQuestionCount').textContent = `${limit} of ${total} question${total === 1 ? '' : 's'} selected${newSuffix}`;
+        $('setupQuestionCount').textContent = `${limit} of ${total} question${total === 1 ? '' : 's'} selected${extraInfo}`;
       } else {
-        $('setupQuestionCount').textContent = `${total} question${total === 1 ? '' : 's'} available${newSuffix}`;
+        $('setupQuestionCount').textContent = `${total} question${total === 1 ? '' : 's'} available${extraInfo}`;
       }
     }
 
@@ -1784,7 +2093,10 @@
       isQuizActive = true;
       answeredCurrent = false;
 
-      stopwatchEnabled = $('quizStopwatchToggle').checked;
+      countdownEnabled = Boolean($('quizCountdownToggle')?.checked);
+      const secPerQ = parseInt($('quizCountdownPace')?.value || '90', 10);
+      countdownLimitSec = list.length * (Number.isFinite(secPerQ) ? secPerQ : 90);
+      stopwatchEnabled = $('quizStopwatchToggle').checked || countdownEnabled;
       const hasCalc = $('quizHasCalculatorToggle').checked;
 
       $('mainHeader').classList.add('hidden');
@@ -1801,7 +2113,7 @@
         $('calcWidget').classList.add('hidden');
       }
 
-      if (stopwatchEnabled) {
+      if (stopwatchEnabled || countdownEnabled) {
         startStopwatch();
       } else {
         stopStopwatch();
@@ -1823,6 +2135,11 @@
 
       $('qTopicBadge').textContent = q.topic || 'General';
       $('qPaperBadge').textContent = q.paper || 'Practice';
+      updateStarButtonUI(q.id);
+      const reportUrl = buildReportUrl(q.id);
+      if ($('reportQuestionLink')) $('reportQuestionLink').href = reportUrl;
+      if ($('feedbackReportLink')) $('feedbackReportLink').href = reportUrl;
+
       $('qStemText').innerHTML = formatRichText(q.question || '');
       const diagEl = $('qDiagramContainer');
       const diagImgWrap = $('qDiagramImgWrap');
@@ -2025,7 +2342,7 @@
 
     function finishQuizRound() {
       isQuizActive = false;
-      const elapsedSec = stopwatchEnabled ? (Date.now() - roundStartTime) / 1000 : null;
+      const elapsedSec = (stopwatchEnabled || countdownEnabled) ? (Date.now() - roundStartTime) / 1000 : null;
       stopStopwatch();
 
       const finishedAt = Date.now();
@@ -2087,7 +2404,6 @@
         .replace(/Ans/g, `(${calcLastAns})`)
         .replace(/²/g, '**2');
 
-      // Handle scientific notation: e.g. 3E8, 1.5E-3, or standalone E8 -> 10**8
       s = s.replace(/(\d|\))E([+\-]?\d+)/g, '$1*(10**($2))');
       s = s.replace(/E([+\-]?\d+)/g, '(10**($1))');
 
@@ -2096,7 +2412,6 @@
 
       const factor = calcDegMode ? '(Math.PI/180)*' : '';
       const invFactor = calcDegMode ? '(180/Math.PI)*' : '';
-      // Use temporary placeholders so sin/cos/tan replacements do not match inside asin/acos/atan
       s = s.replace(/asin\(/g, '__ASIN__(');
       s = s.replace(/acos\(/g, '__ACOS__(');
       s = s.replace(/atan\(/g, '__ATAN__(');
@@ -2116,6 +2431,17 @@
     }
 
     // --- Navigation & Event Listeners ---
+    $('darkModeBtn').addEventListener('click', () => {
+      const next = !document.documentElement.classList.contains('dark');
+      applyDarkMode(next);
+      try { localStorage.setItem(DARK_MODE_KEY, next ? '1' : '0'); } catch {}
+    });
+
+    $('starQuestionBtn').addEventListener('click', () => {
+      const q = quizQueue[quizIndex];
+      if (q) toggleStarQuestion(q.id);
+    });
+
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-tab');
@@ -2143,6 +2469,49 @@
       handleImportFile(e.target.files?.[0]);
       e.target.value = '';
     });
+
+    $('downloadSampleJsonBtn').addEventListener('click', () => {
+      const sample = {
+        subjects: [
+          { id: 'physics', name: 'Physics', topics: ['Sample Topic'] }
+        ],
+        questions: [
+          {
+            id: 'sample_mc_01',
+            subjectId: 'physics',
+            topic: 'Sample Topic',
+            paper: 'Original Practice',
+            question: 'What is the effective permeability of a medium with relative permeability μ_r?',
+            options: ['μ₀ + μ_r', 'μ₀μ_r', 'μ₀ / μ_r', 'μ_r / μ₀'],
+            answer: 1,
+            explanation: 'Effective permeability is given by μ = μ₀μ_r.',
+            framework: 'Recall B = μ₀μ_r n I for a core-filled solenoid.'
+          },
+          {
+            id: 'sample_calc_01',
+            subjectId: 'physics',
+            topic: 'Sample Topic',
+            paper: 'Original Practice • Calc',
+            type: 'numeric',
+            question: 'Calculate the kinetic energy of a 2 kg object moving at 3 m s^-1.',
+            answerValue: 9,
+            tolerance: 0.1,
+            unit: 'J',
+            explanation: 'E_K = ½mv² = ½(2)(3²) = 9 J.',
+            framework: 'Use E_K = ½mv².'
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sample_question_bank.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Sample JSON downloaded!');
+    });
+
     $('exportBackupBtn').addEventListener('click', () => {
       const payload = {
         subjects: state.subjects,
@@ -2161,6 +2530,12 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast('Backup exported!');
+    });
+
+    $('exportProgressBtn')?.addEventListener('click', exportProgressJson);
+    $('importProgressInput')?.addEventListener('change', (e) => {
+      importProgressFile(e.target.files?.[0]);
+      e.target.value = '';
     });
 
     $('googleAuthBtn').addEventListener('click', async () => {
@@ -2390,10 +2765,45 @@
       btn.addEventListener('click', () => handleCalcInput(btn.getAttribute('data-calc')));
     });
 
+    // Unified Keyboard Shortcuts (Desktop) + Calculator keys
     document.addEventListener('keydown', (e) => {
-      if ($('calcWidget').classList.contains('hidden')) return;
       const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
       if (inInput) return;
+
+      const calcOpen = !$('calcWidget').classList.contains('hidden');
+      const formulaOpen = !$('formulaSheetModal').classList.contains('hidden');
+      const modalOpen = !$('simpleModal').classList.contains('hidden') || !$('quitModal').classList.contains('hidden') || !$('questionPreviewModal').classList.contains('hidden');
+
+      if (isQuizActive && !modalOpen) {
+        const lower = e.key.toLowerCase();
+        if (lower === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          $('formulaSheetModal').classList.toggle('hidden');
+          return;
+        }
+        if (lower === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('toggleCalcBtn').classList.contains('hidden')) {
+          e.preventDefault();
+          $('calcWidget').classList.toggle('hidden');
+          return;
+        }
+        if (!calcOpen && !formulaOpen) {
+          if (!answeredCurrent && ['a', 'b', 'c', 'd'].includes(lower) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            const q = quizQueue[quizIndex];
+            if (q && q.type !== 'numeric') {
+              e.preventDefault();
+              handleAnswer('abcd'.indexOf(lower));
+              return;
+            }
+          }
+          if (answeredCurrent && e.key === 'Enter') {
+            e.preventDefault();
+            nextQuestion();
+            return;
+          }
+        }
+      }
+
+      if (!calcOpen) return;
       if (/^[0-9.+\-*/()]$/.test(e.key)) {
         e.preventDefault();
         handleCalcInput(e.key);
@@ -2444,7 +2854,7 @@
       $('simpleModal').classList.remove('hidden');
       $('modalInput').focus();
     }
-    // Delete Subject with confirmation
+
     $('deleteSubjectBtn').addEventListener('click', () => {
       if (state.subjects.length <= 1) {
         return showToast('You must keep at least one subject.', true);
@@ -2468,7 +2878,6 @@
       showToast(`Deleted subject "${subj.name}".`);
     });
 
-    // Question Bank Preview Modal
     function openQuestionPreview(q) {
       $('previewTopicBadge').textContent = q.topic || 'General';
       $('previewPaperBadge').textContent = q.paper || 'Practice';
@@ -2497,7 +2906,7 @@
         const svgNode = docSvg.querySelector('svg');
         if (svgNode && svgNode.children.length > 0 && !docSvg.querySelector('parsererror')) {
           const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-          diagHtml = `<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex justify-center overflow-x-auto"><img src="${dataUrl}" alt="Question diagram" class="max-w-full h-auto block rounded-lg bg-white" /></div>`;
+          diagHtml = `<div class="diagram-light-surface rounded-xl border border-slate-200 bg-white p-3 flex justify-center overflow-x-auto"><img src="${dataUrl}" alt="Question diagram" class="max-w-full h-auto block rounded-lg bg-white" /></div>`;
         }
       }
 
