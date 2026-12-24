@@ -1,0 +1,10 @@
+{
+  "name": "HKDSE Revision Studio",
+  "short_name": "DSE Revision",
+  "description": "HKDSE MCQ & calculation practice studio with formula sheet, scratchpad, and scientific calculator.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "orientation": "portrait-primary"
+}
