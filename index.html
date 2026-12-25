@@ -143,43 +143,51 @@
 
   <!-- Top Navigation Header -->
   <header id="mainHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
-          DSE
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-0 sm:h-16 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+      <!-- Brand + Sync Status -->
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+            DSE
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">HKDSE Revision Studio</h1>
+            <p id="syncStatusText" class="text-[11px] text-slate-500 flex items-center gap-1.5 truncate">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span> Sign in with Google to sync
+            </p>
+          </div>
         </div>
-        <div class="truncate">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">HKDSE Revision Studio</h1>
-          <p id="syncStatusText" class="text-[11px] text-slate-500 flex items-center gap-1.5">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sign in with Google to sync
-          </p>
-        </div>
+
+        <!-- Dark Mode button stays top-right on mobile -->
+        <button id="darkModeBtn" type="button" title="Toggle Dark Mode" class="sm:hidden shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+          Dark
+        </button>
       </div>
 
-      <!-- Subject Switcher, Theme & Backup Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
-        <button id="darkModeBtn" type="button" title="Toggle Dark Mode" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-          'Dark'
+      <!-- Subject Switcher, Theme & Auth Controls -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+        <button id="darkModeBtnDesktop" type="button" title="Toggle Dark Mode" class="hidden sm:inline-flex shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+          Dark
         </button>
-        <button id="googleAuthBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
+        <button id="googleAuthBtn" type="button" class="shrink-0 px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
           <span id="googleAuthBtnLabel">Sign in with Google</span>
         </button>
-        <button id="exportBackupBtn" type="button" title="Export JSON Backup" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition hidden sm:inline-flex items-center gap-1">
+        <button id="exportBackupBtn" type="button" title="Export JSON Backup" class="hidden sm:inline-flex shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition items-center gap-1">
           Export
         </button>
-        <div class="flex items-center gap-1.5">
-          <select id="subjectSelect" class="text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
-          <button id="openAddSubjectBtn" type="button" title="Add Subject" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">+</button>
-          <button id="deleteSubjectBtn" type="button" title="Delete Current Subject" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">🗑</button>
+        <div class="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[140px]">
+          <select id="subjectSelect" class="flex-1 sm:flex-initial min-w-0 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30"></select>
+          <button id="openAddSubjectBtn" type="button" title="Add Subject" class="shrink-0 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">+</button>
+          <button id="deleteSubjectBtn" type="button" title="Delete Current Subject" class="shrink-0 px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition">🗑</button>
         </div>
       </div>
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-2 border-t border-slate-100 bg-white">
-      <button type="button" data-tab="quiz" class="tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition">Quiz Practice</button>
-      <button type="button" data-tab="manage" class="tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Manage &amp; Upload</button>
-      <button type="button" data-tab="stats" class="tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Progress &amp; Topics</button>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 border-t border-slate-100 bg-white overflow-x-auto">
+      <button type="button" data-tab="quiz" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition">Quiz Practice</button>
+      <button type="button" data-tab="manage" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Manage &amp; Upload</button>
+      <button type="button" data-tab="stats" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Progress &amp; Topics</button>
     </div>
   </header>
 
@@ -847,7 +855,7 @@
 
     // TODO: Replace with your actual pre-filled Google Form URL.
     // Example: "https://docs.google.com/forms/d/e/1FAIpQL.../viewform?usp=pp_url&entry.123456789="
-    const REPORT_FORM_BASE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdzEZk2TlFXox8kh7YmjeyDArhIVMjz51nA8XzCrClRKQW55Q/viewform?usp=header";
+    const REPORT_FORM_BASE_URL = "https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform?usp=pp_url&entry.YOUR_ENTRY_ID=";
 
     // --- Helpers ---
     const $ = (id) => document.getElementById(id);
@@ -886,8 +894,10 @@
     // --- Dark Mode ---
     function applyDarkMode(enabled) {
       document.documentElement.classList.toggle('dark', Boolean(enabled));
-      const btn = $('darkModeBtn');
-      if (btn) btn.textContent = enabled ? 'Light' : 'Dark';
+      ['darkModeBtn', 'darkModeBtnDesktop'].forEach(id => {
+        const btn = $(id);
+        if (btn) btn.textContent = enabled ? 'Light' : 'Dark';
+      });
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', enabled ? '#0F172A' : '#2563EB');
     }
@@ -2442,6 +2452,12 @@
       try { localStorage.setItem(DARK_MODE_KEY, next ? '1' : '0'); } catch {}
     });
 
+    $('darkModeBtnDesktop')?.addEventListener('click', () => {
+      const next = !document.documentElement.classList.contains('dark');
+      applyDarkMode(next);
+      try { localStorage.setItem(DARK_MODE_KEY, next ? '1' : '0'); } catch {}
+    });
+
     $('starQuestionBtn').addEventListener('click', () => {
       const q = quizQueue[quizIndex];
       if (q) toggleStarQuestion(q.id);
@@ -2451,9 +2467,9 @@
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-tab');
         document.querySelectorAll('.tab-btn').forEach(b => {
-          b.className = 'tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+          b.className = 'tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
         });
-        btn.className = 'tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition';
+        btn.className = 'tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition';
         ['quiz', 'manage', 'stats'].forEach(id => {
           $(`tab-${id}`).classList.toggle('hidden', id !== target);
         });
