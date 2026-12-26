@@ -834,8 +834,9 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
 
-    window._firebaseModules = { initializeApp, getAuth, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, doc, getDoc, setDoc };
+    window._firebaseModules = { initializeApp, getAuth, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, doc, getDoc, setDoc, getAnalytics, logEvent };
     if (typeof window._initCloudSync === 'function') window._initCloudSync();
   </script>
 
@@ -855,7 +856,7 @@
 
     // TODO: Replace with your actual pre-filled Google Form URL.
     // Example: "https://docs.google.com/forms/d/e/1FAIpQL.../viewform?usp=pp_url&entry.123456789="
-    const REPORT_FORM_BASE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdzEZk2TlFXox8kh7YmjeyDArhIVMjz51nA8XzCrClRKQW55Q/viewform?usp=dialog";
+    const REPORT_FORM_BASE_URL = "https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform?usp=pp_url&entry.YOUR_ENTRY_ID=";
 
     // --- Helpers ---
     const $ = (id) => document.getElementById(id);
@@ -864,6 +865,7 @@
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     let fbAuth = null;
     let fbDb = null;
+    let fbAnalytics = null;
     let fbUserId = null;
     let fbReady = false;
 
@@ -1237,11 +1239,16 @@
     window._initCloudSync = async function () {
       if (typeof __firebase_config === 'undefined' || !window._firebaseModules) return;
       try {
-        const { initializeApp, getAuth, signInWithCustomToken, onAuthStateChanged, getFirestore, doc, getDoc } = window._firebaseModules;
+        const { initializeApp, getAuth, signInWithCustomToken, onAuthStateChanged, getFirestore, doc, getDoc, getAnalytics } = window._firebaseModules;
         const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         fbAuth = getAuth(app);
         fbDb = getFirestore(app);
+        try {
+          fbAnalytics = getAnalytics(app);
+        } catch (analyticsErr) {
+          console.warn('Firebase Analytics init skipped:', analyticsErr);
+        }
 
         onAuthStateChanged(fbAuth, async (user) => {
           const authBtnLabel = $('googleAuthBtnLabel');
@@ -2383,6 +2390,19 @@
       const total = quizQueue.length;
       const accuracy = total ? Math.round((roundCorrect / total) * 100) : 0;
       const avgTimeSec = elapsedSec != null && total > 0 ? elapsedSec / total : null;
+
+      if (fbAnalytics && window._firebaseModules?.logEvent) {
+        try {
+          window._firebaseModules.logEvent(fbAnalytics, 'quiz_completed', {
+            subject: state.activeSubjectId,
+            topic: $('quizTopicFilter').value || 'ALL',
+            questions: total,
+            accuracy: accuracy
+          });
+        } catch (analyticsErr) {
+          console.warn('Analytics event error:', analyticsErr);
+        }
+      }
 
       if (!Array.isArray(state.history)) state.history = [];
       state.history.push({
