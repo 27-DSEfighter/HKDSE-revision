@@ -186,7 +186,10 @@
     <!-- Navigation Tabs -->
     <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 border-t border-slate-100 bg-white overflow-x-auto">
       <button type="button" data-tab="quiz" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition">Quiz Practice</button>
-      <button type="button" data-tab="manage" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Manage &amp; Upload</button>
+      <button type="button" data-tab="manage" id="manageTabBtn" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition inline-flex items-center gap-1.5">
+        <span>Question Bank &amp; Manage</span>
+        <span id="manageTabBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white leading-none">0</span>
+      </button>
       <button type="button" data-tab="stats" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Progress &amp; Topics</button>
     </div>
   </header>
@@ -218,9 +221,15 @@
     <section id="tab-quiz" class="space-y-6 fade-in">
       <!-- Quiz Setup Card -->
       <div id="quizSetupCard" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
-        <div class="space-y-1">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Quiz Setup</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Choose your topic, mode, and number of questions before starting.</p>
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+          <div class="space-y-1">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Quiz Setup</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Choose your topic, mode, and number of questions before starting.</p>
+          </div>
+          <button id="bankQuickPill" type="button" class="hidden self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition shrink-0">
+            <span id="bankQuickPillText">7 loaded · More in Question Bank</span>
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -409,13 +418,31 @@
       </div>
 
       <!-- Round Summary Card -->
-      <div id="quizSummaryCard" class="hidden bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center space-y-4">
+      <div id="quizSummaryCard" class="hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm text-center space-y-5">
         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto text-xl font-bold">✓</div>
         <div class="space-y-1">
           <h2 class="text-lg font-bold text-slate-900">Round Complete!</h2>
           <p id="summaryScoreText" class="text-sm text-slate-600"></p>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+
+        <!-- Load More Chapters Doorway -->
+        <div id="summaryMoreBanksCard" class="hidden text-left rounded-2xl border border-blue-200 bg-blue-50/70 p-4 sm:p-5 space-y-3">
+          <div class="space-y-0.5">
+            <p id="summaryMoreBanksTitle" class="text-sm font-bold text-blue-950">More free chapters are ready to load</p>
+            <p class="text-xs text-blue-800/80">Download full topic banks directly from the <strong>Question Bank &amp; Manage</strong> tab anytime.</p>
+          </div>
+          <div id="summaryQuickBanksList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="summaryBrowseBanksBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              Browse All in Question Bank &amp; Manage →
+            </button>
+            <button id="summarySignInNudge" type="button" class="hidden px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-blue-200 text-blue-700 text-xs font-semibold transition">
+              Sign in to save progress across devices
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
           <button id="backToLobbyBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
             Back to Quiz Setup
           </button>
@@ -429,9 +456,19 @@
       </div>
 
       <!-- Empty State -->
-      <div id="quizEmptyCard" class="hidden bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center space-y-3">
-        <p class="text-base font-bold text-slate-800">No questions match this filter.</p>
-        <p class="text-xs sm:text-sm text-slate-500">Try switching to "All Topics" or add questions in the Manage &amp; Upload tab.</p>
+      <div id="quizEmptyCard" class="hidden bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center space-y-4">
+        <div class="space-y-1">
+          <p class="text-base font-bold text-slate-800">No questions match this filter.</p>
+          <p class="text-xs sm:text-sm text-slate-500">Switch to "All Topics" or download more free chapters in <strong>Question Bank &amp; Manage</strong>.</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="emptyBackToLobbyBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+            Back to Quiz Setup
+          </button>
+          <button id="emptyBrowseBanksBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            Browse All in Question Bank &amp; Manage →
+          </button>
+        </div>
       </div>
     </section>
 
@@ -439,7 +476,7 @@
     <section id="tab-manage" class="hidden space-y-6 fade-in">
 
       <!-- Topic Question Banks Catalog (On-Demand Fetch from GitHub banks/) -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div id="bankCatalogCard" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 scroll-mt-24">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">Download Topic Question Banks</h2>
@@ -854,8 +891,6 @@
     const __app_id = "hkdse-revision-studio";
     const OWNER_UID = "QJEF4LqoyVU514p256mgZQ9MUFG3";
 
-    // TODO: Replace with your actual pre-filled Google Form URL.
-    // Example: "https://docs.google.com/forms/d/e/1FAIpQL.../viewform?usp=pp_url&entry.123456789="
     const REPORT_FORM_BASE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdzEZk2TlFXox8kh7YmjeyDArhIVMjz51nA8XzCrClRKQW55Q/viewform?usp=header";
 
     // --- Helpers ---
@@ -870,8 +905,10 @@
     let fbReady = false;
 
     function buildReportUrl(questionId = '') {
-      const qid = questionId ? encodeURIComponent(questionId) : '';
-      return `${REPORT_FORM_BASE_URL}${qid}`;
+      if (REPORT_FORM_BASE_URL.includes('entry.')) {
+        return `${REPORT_FORM_BASE_URL}${questionId ? encodeURIComponent(questionId) : ''}`;
+      }
+      return REPORT_FORM_BASE_URL;
     }
 
     function escapeHtml(str) {
@@ -1975,6 +2012,112 @@
           downloadTopicBank(filename, btn);
         });
       });
+      updateBankDiscoveryUI();
+    }
+
+    const BANK_TAB_SEEN_KEY = 'hkdse_bank_tab_seen_v1';
+
+    function getUnloadedBanksInfo() {
+      const unloaded = bankCatalog.filter(item => {
+        const loadedCount = getLoadedBankCount(item.file);
+        return !downloadedBankFiles.has(item.file) && loadedCount === 0;
+      });
+      const unloadedQs = unloaded.reduce((sum, item) => sum + (item.count || 0), 0);
+      return { unloaded, unloadedCount: unloaded.length, unloadedQs };
+    }
+
+    function goToQuestionBankCatalog() {
+      try { localStorage.setItem(BANK_TAB_SEEN_KEY, '1'); } catch {}
+      $('manageTabBadge')?.classList.add('hidden');
+      showQuizLobby();
+      const manageBtn = document.querySelector('.tab-btn[data-tab="manage"]');
+      if (manageBtn) manageBtn.click();
+      setTimeout(() => {
+        $('bankCatalogCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    function updateBankDiscoveryUI() {
+      const { unloaded, unloadedCount, unloadedQs } = getUnloadedBanksInfo();
+      const loadedQs = getSubjectQuestions().length;
+
+      // 1. Top clickable pill in Quiz Setup
+      const pill = $('bankQuickPill');
+      const pillText = $('bankQuickPillText');
+      if (pill && pillText) {
+        if (unloadedCount > 0) {
+          const moreLabel = unloadedQs > 0
+            ? `${unloadedQs}+ more Qs`
+            : `${unloadedCount} more chapter${unloadedCount === 1 ? '' : 's'}`;
+          pillText.textContent = `${loadedQs} loaded · ${moreLabel} in Question Bank`;
+          pill.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+        }
+      }
+
+      // 2. One-time badge on "Question Bank & Manage" tab
+      const badge = $('manageTabBadge');
+      if (badge) {
+        let seen = false;
+        try { seen = localStorage.getItem(BANK_TAB_SEEN_KEY) === '1'; } catch {}
+        const anyDownloaded = downloadedBankFiles.size > 0;
+        if (!seen && !anyDownloaded && unloadedCount > 0) {
+          badge.textContent = String(unloadedCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      // 3. Round Complete doorway card
+      const moreCard = $('summaryMoreBanksCard');
+      const moreTitle = $('summaryMoreBanksTitle');
+      const quickList = $('summaryQuickBanksList');
+      const signInNudge = $('summarySignInNudge');
+      if (moreCard && moreTitle && quickList) {
+        if (unloadedCount > 0) {
+          const countTxt = unloadedQs > 0
+            ? `${unloadedQs}+ more free DSE questions`
+            : `${unloadedCount} more free chapter${unloadedCount === 1 ? '' : 's'}`;
+          moreTitle.textContent = `Keep going — ${countTxt} are waiting in Question Bank`;
+          quickList.innerHTML = unloaded.slice(0, 3).map(item => `
+            <button type="button" data-quick-bank="${escapeHtml(item.file)}" class="summary-quick-bank-btn text-left p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 transition">
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.label)}</p>
+              <p class="text-[10px] text-blue-700 font-semibold mt-0.5">${item.count !== null ? `${item.count} Qs · ` : ''}Load &amp; Start →</p>
+            </button>
+          `).join('');
+          quickList.querySelectorAll('.summary-quick-bank-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const filename = btn.getAttribute('data-quick-bank');
+              btn.disabled = true;
+              const prev = btn.innerHTML;
+              btn.innerHTML = `<p class="text-xs font-bold text-blue-700">Loading...</p>`;
+              const beforeIds = new Set(state.questions.map(q => q.id));
+              await downloadTopicBank(filename, null);
+              const firstNew = state.questions.find(q => !beforeIds.has(q.id));
+              if (firstNew?.topic) {
+                $('quizTopicFilter').value = firstNew.topic;
+              } else {
+                $('quizTopicFilter').value = 'ALL';
+              }
+              $('quizModeSelect').value = 'new';
+              if (getFilteredQuestions('new').length > 0) {
+                startNewQuizRound(false);
+              } else {
+                btn.innerHTML = prev;
+                btn.disabled = false;
+              }
+            });
+          });
+          moreCard.classList.remove('hidden');
+        } else {
+          moreCard.classList.add('hidden');
+        }
+      }
+      if (signInNudge) {
+        signInNudge.classList.toggle('hidden', Boolean(fbReady && fbUserId));
+      }
     }
 
     async function downloadTopicBank(filename, btnEl = null) {
@@ -2057,6 +2200,7 @@
       updateSetupQuestionCount();
       renderQuestionBank();
       renderProgressCharts();
+      updateBankDiscoveryUI();
     }
 
     function updateSetupQuestionCount() {
@@ -2424,6 +2568,7 @@
       $('calcWidget').classList.add('hidden');
       $('formulaSheetModal').classList.add('hidden');
       $('quizSummaryCard').classList.remove('hidden');
+      updateBankDiscoveryUI();
 
       const timeNote = avgTimeSec != null ? ` • Avg time: ${avgTimeSec.toFixed(1)}s / Q` : '';
       $('summaryScoreText').textContent = `You scored ${roundCorrect} / ${total} (${accuracy}%)${timeNote}`;
@@ -2494,7 +2639,11 @@
           $(`tab-${id}`).classList.toggle('hidden', id !== target);
         });
         if (target === 'stats') renderProgressCharts();
-        if (target === 'manage') renderQuestionBank();
+        if (target === 'manage') {
+          try { localStorage.setItem(BANK_TAB_SEEN_KEY, '1'); } catch {}
+          $('manageTabBadge')?.classList.add('hidden');
+          renderQuestionBank();
+        }
       });
     });
 
@@ -2616,6 +2765,11 @@
     $('startQuizBtn').addEventListener('click', () => startNewQuizRound(false));
     $('shuffleRoundBtn').addEventListener('click', () => startNewQuizRound(true));
     $('backToLobbyBtn').addEventListener('click', showQuizLobby);
+    $('bankQuickPill')?.addEventListener('click', goToQuestionBankCatalog);
+    $('summaryBrowseBanksBtn')?.addEventListener('click', goToQuestionBankCatalog);
+    $('emptyBrowseBanksBtn')?.addEventListener('click', goToQuestionBankCatalog);
+    $('emptyBackToLobbyBtn')?.addEventListener('click', showQuizLobby);
+    $('summarySignInNudge')?.addEventListener('click', () => $('googleAuthBtn')?.click());
 
     $('toggleFormulaBtn').addEventListener('click', () => {
       $('formulaSheetModal').classList.toggle('hidden');
