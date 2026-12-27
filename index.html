@@ -371,9 +371,14 @@
                 <button type="button" data-pen-color="#DC2626" title="Red pen" class="pen-color-btn w-6 h-6 rounded-full bg-red-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 transition"></button>
                 <button type="button" id="diagramEraserBtn" title="Eraser" class="ml-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">Eraser</button>
               </div>
-              <button type="button" id="clearDiagramCanvasBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold text-slate-600 transition">
-                Clear Drawing
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="enlargeDiagramBtn" data-i18n="btn_enlarge" class="px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[11px] font-semibold text-blue-700 transition">
+                  Enlarge ⤢
+                </button>
+                <button type="button" id="clearDiagramCanvasBtn" data-i18n="btn_clear_drawing" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold text-slate-600 transition">
+                  Clear Drawing
+                </button>
+              </div>
             </div>
             <!-- Image + transparent drawing canvas overlay (always white background for dark mode visibility) -->
             <div id="qDiagramStage" class="relative mx-auto w-full flex justify-center items-center overflow-hidden rounded-lg bg-white border border-slate-100 touch-none select-none">
@@ -414,7 +419,8 @@
                 <button type="button" data-draft-color="#2563EB" title="Blue pen" class="draft-color-btn w-5 h-5 rounded-full bg-blue-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 transition"></button>
                 <button type="button" data-draft-color="#DC2626" title="Red pen" class="draft-color-btn w-5 h-5 rounded-full bg-red-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 transition"></button>
                 <button type="button" id="draftEraserBtn" data-i18n="btn_eraser" class="ml-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">Eraser</button>
-                <button type="button" id="clearDraftBtn" data-i18n="btn_clear" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold text-slate-600 transition">Clear</button>
+                <button type="button" id="clearDraftCanvasBtn" data-i18n="btn_clear_pad" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold text-slate-600 transition">Clear Pad</button>
+                <button type="button" id="clearDraftNotesBtn" data-i18n="btn_clear_notes" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold text-slate-600 transition">Clear Notes</button>
               </div>
             </div>
             <div id="draftCanvasWrap" class="relative w-full h-36 sm:h-44 rounded-lg bg-white border border-slate-200 overflow-hidden touch-none select-none">
@@ -448,6 +454,28 @@
               Sign in to save progress across devices
             </button>
           </div>
+        </div>
+
+        <!-- Untimed Wrong-Question Review Card -->
+        <div id="summaryWrongReviewCard" class="hidden text-left rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <p data-i18n="review_wrong_title" class="text-sm font-bold text-amber-950">Review Wrong Questions (No Time Pressure)</p>
+                <span id="summaryWrongCountBadge" class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[11px] font-bold"></span>
+              </div>
+              <p data-i18n="review_wrong_subtitle" class="text-xs text-amber-900/80">Take your time to study the correct answers, explanations, and answering frameworks.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="toggleWrongReviewBtn" type="button" data-i18n="btn_show_review" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-900 text-xs font-semibold transition">
+                Show Wrong Questions
+              </button>
+              <button id="skipWrongReviewBtn" type="button" data-i18n="btn_skip" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold transition">
+                Skip
+              </button>
+            </div>
+          </div>
+          <div id="summaryWrongReviewList" class="hidden space-y-3 pt-1"></div>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -684,6 +712,22 @@
       <div class="flex justify-end gap-2">
         <button id="quitCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Continue Quiz</button>
         <button id="quitConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Quit Without Saving</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-Out Enlarged Diagram Modal -->
+  <div id="diagramZoomModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <h3 data-i18n="zoom_modal_title" class="text-sm sm:text-base font-bold text-slate-900">Enlarged Diagram</h3>
+        <button id="closeDiagramZoomBtn" type="button" data-i18n="btn_close" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">Close</button>
+      </div>
+      <div class="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-slate-100/70">
+        <div class="diagram-light-surface relative w-full max-w-4xl flex justify-center items-center rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div id="diagramZoomImgWrap" class="w-full flex justify-center items-center"></div>
+          <img id="diagramZoomDrawingOverlay" alt="" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none select-none" />
+        </div>
       </div>
     </div>
   </div>
@@ -986,7 +1030,22 @@
         bank_pill_more: '{loaded} loaded · {more} in Question Bank',
         more_qs_title: 'Keep going — {countTxt} are waiting in Question Bank',
         auth_sign_in: 'Sign in with Google',
-        auth_sign_out_prefix: 'Sign out'
+        auth_sign_out_prefix: 'Sign out',
+        btn_enlarge: 'Enlarge ⤢',
+        zoom_modal_title: 'Enlarged Diagram',
+        btn_close: 'Close',
+        btn_clear_pad: 'Clear Pad',
+        btn_clear_notes: 'Clear Notes',
+        btn_clear_drawing: 'Clear Drawing',
+        review_wrong_title: 'Review Wrong Questions (No Time Pressure)',
+        review_wrong_subtitle: 'Take your time to study the correct answers, explanations, and answering frameworks.',
+        btn_skip: 'Skip',
+        btn_show_review: 'Show Wrong Questions',
+        btn_hide_review: 'Hide',
+        lbl_correct_answer: 'Correct Answer',
+        lbl_explanation: 'Explanation',
+        lbl_framework: 'Answering Framework',
+        wrong_count_badge: '{count} wrong'
       },
       zh: {
         tab_quiz: '練習測驗',
@@ -1064,7 +1123,22 @@
         bank_pill_more: '已載入 {loaded} 題 · 題庫另有 {more}',
         more_qs_title: '繼續練習 — 題庫仲有 {countTxt} 等緊你',
         auth_sign_in: '使用 Google 登入',
-        auth_sign_out_prefix: '登出'
+        auth_sign_out_prefix: '登出',
+        btn_enlarge: '放大 ⤢',
+        zoom_modal_title: '放大圖表',
+        btn_close: '關閉',
+        btn_clear_pad: '清除畫板',
+        btn_clear_notes: '清除筆記',
+        btn_clear_drawing: '清除標註',
+        review_wrong_title: '重溫錯題（無計時壓力）',
+        review_wrong_subtitle: '可以慢慢睇清楚正確答案、解題說明同作答框架，唔會計時。',
+        btn_skip: '跳過',
+        btn_show_review: '展開錯題',
+        btn_hide_review: '收起',
+        lbl_correct_answer: '正確答案',
+        lbl_explanation: '解題說明',
+        lbl_framework: '作答框架',
+        wrong_count_badge: '{count} 題答錯'
       }
     };
 
@@ -2497,6 +2571,19 @@
         $('liveTimerText').classList.add('hidden');
       }
 
+      if (fbAnalytics && window._firebaseModules?.logEvent) {
+        try {
+          window._firebaseModules.logEvent(fbAnalytics, 'quiz_started', {
+            subject: state.activeSubjectId,
+            topic: $('quizTopicFilter').value || 'ALL',
+            mode: mode,
+            questions: list.length
+          });
+        } catch (analyticsErr) {
+          console.warn('Analytics event error:', analyticsErr);
+        }
+      }
+
       renderCurrentQuestion();
     }
 
@@ -2777,8 +2864,10 @@
       $('quizCard').classList.add('hidden');
       $('calcWidget').classList.add('hidden');
       $('formulaSheetModal').classList.add('hidden');
+      if ($('diagramZoomModal')) $('diagramZoomModal').classList.add('hidden');
       $('quizSummaryCard').classList.remove('hidden');
       updateBankDiscoveryUI();
+      renderSummaryWrongReview();
 
       const timeNote = avgTimeSec != null ? ` • Avg time: ${avgTimeSec.toFixed(1)}s / Q` : '';
       $('summaryScoreText').textContent = `You scored ${roundCorrect} / ${total} (${accuracy}%)${timeNote}`;
@@ -2853,6 +2942,15 @@
           try { localStorage.setItem(BANK_TAB_SEEN_KEY, '1'); } catch {}
           $('manageTabBadge')?.classList.add('hidden');
           renderQuestionBank();
+        }
+        if (fbAnalytics && window._firebaseModules?.logEvent) {
+          try {
+            window._firebaseModules.logEvent(fbAnalytics, 'tab_viewed', {
+              tab: target
+            });
+          } catch (analyticsErr) {
+            console.warn('Analytics event error:', analyticsErr);
+          }
         }
       });
     });
@@ -3530,8 +3628,11 @@
       $('draftEraserBtn').classList.toggle('text-slate-900', draftErasing);
     });
 
-    $('clearDraftBtn').addEventListener('click', () => {
+    $('clearDraftCanvasBtn').addEventListener('click', () => {
       clearCanvas($('draftCanvas'));
+    });
+
+    $('clearDraftNotesBtn').addEventListener('click', () => {
       if ($('draftNotesInput')) $('draftNotesInput').value = '';
     });
 
@@ -3598,6 +3699,138 @@
     showQuizLobby();
     loadBankCatalog();
     if (window._firebaseModules) window._initCloudSync();
+  
+    // --- Enlarged Diagram Zoom Modal ---
+    function openDiagramZoomModal() {
+      const modal = $('diagramZoomModal');
+      const srcWrap = $('qDiagramImgWrap');
+      const destWrap = $('diagramZoomImgWrap');
+      const srcCanvas = $('qDiagramCanvas');
+      const destOverlay = $('diagramZoomDrawingOverlay');
+      if (!modal || !srcWrap || !destWrap) return;
+
+      destWrap.innerHTML = srcWrap.innerHTML;
+      const clonedSvg = destWrap.querySelector('svg');
+      if (clonedSvg) {
+        clonedSvg.style.width = '100%';
+        clonedSvg.style.height = 'auto';
+        clonedSvg.style.maxHeight = '76vh';
+      }
+      const clonedImg = destWrap.querySelector('img');
+      if (clonedImg) {
+        clonedImg.style.maxHeight = '76vh';
+        clonedImg.style.width = 'auto';
+        clonedImg.style.maxWidth = '100%';
+      }
+
+      if (srcCanvas && destOverlay && srcCanvas.width > 0 && srcCanvas.height > 0) {
+        try {
+          destOverlay.src = srcCanvas.toDataURL('image/png');
+          destOverlay.classList.remove('hidden');
+        } catch {
+          destOverlay.classList.add('hidden');
+        }
+      } else if (destOverlay) {
+        destOverlay.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeDiagramZoomModal() {
+      const modal = $('diagramZoomModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    if ($('enlargeDiagramBtn')) {
+      $('enlargeDiagramBtn').addEventListener('click', openDiagramZoomModal);
+    }
+    if ($('closeDiagramZoomBtn')) {
+      $('closeDiagramZoomBtn').addEventListener('click', closeDiagramZoomModal);
+    }
+    if ($('diagramZoomModal')) {
+      $('diagramZoomModal').addEventListener('click', (e) => {
+        if (e.target === $('diagramZoomModal')) closeDiagramZoomModal();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('diagramZoomModal') && !$('diagramZoomModal').classList.contains('hidden')) {
+        closeDiagramZoomModal();
+      }
+    });
+
+    // --- Untimed Wrong-Question Review on Summary Card ---
+    function renderSummaryWrongReview() {
+      const card = $('summaryWrongReviewCard');
+      const list = $('summaryWrongReviewList');
+      const badge = $('summaryWrongCountBadge');
+      const toggleBtn = $('toggleWrongReviewBtn');
+      if (!card || !list || !badge || !toggleBtn) return;
+
+      const wrongQuestions = quizQueue.filter(q => roundResults[q.id] === false);
+      if (!wrongQuestions.length) {
+        card.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      badge.textContent = t('wrong_count_badge', { count: wrongQuestions.length });
+      list.classList.add('hidden');
+      toggleBtn.textContent = t('btn_show_review');
+      toggleBtn.dataset.expanded = 'false';
+
+      list.innerHTML = wrongQuestions.map((q, idx) => {
+        const isNumeric = q.type === 'numeric';
+        const correctText = isNumeric
+          ? `${q.answerValue}${q.unit ? ' ' + q.unit : ''}`
+          : `${['A', 'B', 'C', 'D'][q.answer]}${q.options && q.options[q.answer] != null ? ': ' + q.options[q.answer] : ''}`;
+        const explanationHtml = formatRichText(q.explanation || '');
+        const frameworkHtml = q.framework
+          ? `<div class="rounded-lg bg-slate-50 border border-slate-200/80 p-2.5 space-y-1">
+               <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">${t('lbl_framework')}</p>
+               <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${formatRichText(q.framework)}</p>
+             </div>`
+          : '';
+        return `
+          <div class="rounded-xl bg-white border border-amber-200/90 p-3.5 space-y-2 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900">Q${idx + 1}</span>
+              ${q.topic ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">${q.topic}</span>` : ''}
+            </div>
+            <p class="text-xs sm:text-sm font-medium text-slate-900 leading-relaxed whitespace-pre-line">${formatRichText(q.question || '')}</p>
+            <p class="text-xs font-bold text-emerald-700">${t('lbl_correct_answer')}: ${formatRichText(correctText)}</p>
+            ${explanationHtml ? `<div class="text-xs text-slate-700 leading-relaxed"><span class="font-semibold text-slate-800">${t('lbl_explanation')}: </span>${explanationHtml}</div>` : ''}
+            ${frameworkHtml}
+          </div>
+        `;
+      }).join('');
+
+      card.classList.remove('hidden');
+    }
+
+    if ($('toggleWrongReviewBtn')) {
+      $('toggleWrongReviewBtn').addEventListener('click', () => {
+        const list = $('summaryWrongReviewList');
+        const btn = $('toggleWrongReviewBtn');
+        const isExpanded = btn.dataset.expanded === 'true';
+        if (isExpanded) {
+          list.classList.add('hidden');
+          btn.dataset.expanded = 'false';
+          btn.textContent = t('btn_show_review');
+        } else {
+          list.classList.remove('hidden');
+          btn.dataset.expanded = 'true';
+          btn.textContent = t('btn_hide_review');
+        }
+      });
+    }
+
+    if ($('skipWrongReviewBtn')) {
+      $('skipWrongReviewBtn').addEventListener('click', () => {
+        if ($('summaryWrongReviewCard')) $('summaryWrongReviewCard').classList.add('hidden');
+      });
+    }
+
   </script>
 </body>
 </html>
