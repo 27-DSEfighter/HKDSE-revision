@@ -158,21 +158,29 @@
           </div>
         </div>
 
-        <!-- Dark Mode button stays top-right on mobile -->
-        <button id="darkModeBtn" type="button" title="Toggle Dark Mode" class="sm:hidden shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-          Dark
-        </button>
+        <!-- Language & Dark Mode buttons stay top-right on mobile -->
+        <div class="sm:hidden flex items-center gap-1.5 shrink-0">
+          <button id="langToggleBtn" type="button" onclick="toggleLanguage()" title="Switch Language" class="shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            中文
+          </button>
+          <button id="darkModeBtn" type="button" title="Toggle Dark Mode" class="shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            Dark
+          </button>
+        </div>
       </div>
 
       <!-- Subject Switcher, Theme & Auth Controls -->
       <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+        <button id="langToggleBtnDesktop" type="button" onclick="toggleLanguage()" title="Switch Language" class="hidden sm:inline-flex shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+          中文
+        </button>
         <button id="darkModeBtnDesktop" type="button" title="Toggle Dark Mode" class="hidden sm:inline-flex shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
           Dark
         </button>
         <button id="googleAuthBtn" type="button" class="shrink-0 px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
           <span id="googleAuthBtnLabel">Sign in with Google</span>
         </button>
-        <button id="exportBackupBtn" type="button" title="Export JSON Backup" class="hidden sm:inline-flex shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition items-center gap-1">
+        <button id="exportBackupBtn" type="button" data-i18n="btn_export" title="Export JSON Backup" class="hidden sm:inline-flex shrink-0 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition items-center gap-1">
           Export
         </button>
         <div class="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[140px]">
@@ -185,12 +193,12 @@
 
     <!-- Navigation Tabs -->
     <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 border-t border-slate-100 bg-white overflow-x-auto">
-      <button type="button" data-tab="quiz" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition">Quiz Practice</button>
+      <button type="button" data-tab="quiz" data-i18n="tab_quiz" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 transition">Quiz Practice</button>
       <button type="button" data-tab="manage" id="manageTabBtn" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition inline-flex items-center gap-1.5">
-        <span>Question Bank &amp; Manage</span>
+        <span data-i18n="tab_manage">Question Bank &amp; Manage</span>
         <span id="manageTabBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white leading-none">0</span>
       </button>
-      <button type="button" data-tab="stats" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Progress &amp; Topics</button>
+      <button type="button" data-tab="stats" data-i18n="tab_stats" class="tab-btn whitespace-nowrap shrink-0 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">Progress &amp; Topics</button>
     </div>
   </header>
 
@@ -200,19 +208,19 @@
     <!-- Quick Stats Bar -->
     <section id="quickStatsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Questions</p>
+        <p data-i18n="stat_questions" class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Questions</p>
         <p id="statTotalQ" class="text-2xl font-bold text-slate-900 mt-1">0</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Mastered</p>
+        <p data-i18n="stat_mastered" class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Mastered</p>
         <p id="statMastered" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Accuracy</p>
+        <p data-i18n="stat_accuracy" class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Accuracy</p>
         <p id="statAccuracy" class="text-2xl font-bold text-blue-600 mt-1">0%</p>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Streak</p>
+        <p data-i18n="stat_streak" class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Streak</p>
         <p id="statStreak" class="text-2xl font-bold text-amber-600 mt-1">0</p>
       </div>
     </section>
@@ -223,8 +231,8 @@
       <div id="quizSetupCard" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
           <div class="space-y-1">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Quiz Setup</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Choose your topic, mode, and number of questions before starting.</p>
+            <h2 data-i18n="setup_title" class="text-base sm:text-lg font-bold text-slate-900">Quiz Setup</h2>
+            <p data-i18n="setup_desc" class="text-xs sm:text-sm text-slate-500">Choose your topic, mode, and number of questions before starting.</p>
           </div>
           <button id="bankQuickPill" type="button" class="hidden self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition shrink-0">
             <span id="bankQuickPillText">7 loaded · More in Question Bank</span>
@@ -234,46 +242,46 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="space-y-1.5">
-            <label for="quizTopicFilter" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Topic</label>
+            <label for="quizTopicFilter" data-i18n="lbl_topic" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Topic</label>
             <select id="quizTopicFilter" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
               <option value="ALL">All Topics</option>
             </select>
           </div>
           <div class="space-y-1.5">
-            <label for="quizModeSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Mode</label>
+            <label for="quizModeSelect" data-i18n="lbl_mode" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Mode</label>
             <select id="quizModeSelect" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-              <option value="all">All Questions</option>
-              <option value="new">New Questions Only</option>
-              <option value="shuffle">Shuffle Drill</option>
-              <option value="wrong">Review Wrong Only</option>
-              <option value="starred">Starred Only ★</option>
+              <option value="all" data-i18n="mode_all">All Questions</option>
+              <option value="new" data-i18n="mode_new">New Questions Only</option>
+              <option value="shuffle" data-i18n="mode_shuffle">Shuffle Drill</option>
+              <option value="wrong" data-i18n="mode_wrong">Review Wrong Only</option>
+              <option value="starred" data-i18n="mode_starred">Starred Only ★</option>
             </select>
           </div>
           <div class="space-y-1.5">
-            <label for="quizCountSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Questions</label>
+            <label for="quizCountSelect" data-i18n="lbl_questions" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide">Questions</label>
             <select id="quizCountSelect" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-              <option value="ALL">All Available</option>
-              <option value="5">5 Questions</option>
-              <option value="10">10 Questions</option>
-              <option value="15">15 Questions</option>
-              <option value="20">20 Questions</option>
-              <option value="30">30 Questions</option>
+              <option value="ALL" data-i18n="count_all">All Available</option>
+              <option value="5" data-i18n="count_5">5 Questions</option>
+              <option value="10" data-i18n="count_10">10 Questions</option>
+              <option value="15" data-i18n="count_15">15 Questions</option>
+              <option value="20" data-i18n="count_20">20 Questions</option>
+              <option value="30" data-i18n="count_30">30 Questions</option>
             </select>
           </div>
         </div>
 
         <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
           <div>
-            <p class="text-xs sm:text-sm font-semibold text-slate-800">Enable Stopwatch</p>
-            <p class="text-[11px] text-slate-500">Show a live timer during the quiz and track average time per question.</p>
+            <p data-i18n="opt_stopwatch_title" class="text-xs sm:text-sm font-semibold text-slate-800">Enable Stopwatch</p>
+            <p data-i18n="opt_stopwatch_desc" class="text-[11px] text-slate-500">Show a live timer during the quiz and track average time per question.</p>
           </div>
           <input id="quizStopwatchToggle" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded cursor-pointer" />
         </label>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
           <div>
-            <p class="text-xs sm:text-sm font-semibold text-slate-800">Countdown Mode (DSE Pacing)</p>
-            <p class="text-[11px] text-slate-500">Auto-set a countdown limit based on question count (overrides stopwatch when enabled).</p>
+            <p data-i18n="opt_countdown_title" class="text-xs sm:text-sm font-semibold text-slate-800">Countdown Mode (DSE Pacing)</p>
+            <p data-i18n="opt_countdown_desc" class="text-[11px] text-slate-500">Auto-set a countdown limit based on question count (overrides stopwatch when enabled).</p>
           </div>
           <div class="flex items-center gap-2.5 shrink-0">
             <select id="quizCountdownPace" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
@@ -287,8 +295,8 @@
 
         <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
           <div>
-            <p class="text-xs sm:text-sm font-semibold text-slate-800">Do you have a calculator at your side?</p>
-            <p class="text-[11px] text-slate-500">Uncheck if you need a small built-in calculator during the quiz.</p>
+            <p data-i18n="opt_calc_title" class="text-xs sm:text-sm font-semibold text-slate-800">Do you have a calculator at your side?</p>
+            <p data-i18n="opt_calc_desc" class="text-[11px] text-slate-500">Uncheck if you need a small built-in calculator during the quiz.</p>
           </div>
           <input id="quizHasCalculatorToggle" type="checkbox" class="w-4 h-4 accent-blue-600 rounded cursor-pointer" />
         </label>
@@ -299,10 +307,10 @@
             <p class="hidden sm:block text-[10px] text-slate-400">Shortcuts: A/B/C/D answer • Enter next • F formula sheet • C calculator</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="shuffleRoundBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+            <button id="shuffleRoundBtn" type="button" data-i18n="btn_shuffle" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
               Shuffle &amp; Start
             </button>
-            <button id="startQuizBtn" type="button" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
+            <button id="startQuizBtn" type="button" data-i18n="btn_start" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">
               Start Quiz →
             </button>
           </div>
@@ -321,13 +329,13 @@
             <span id="liveTimerText" class="hidden text-xs sm:text-sm font-semibold text-slate-600 tabular-nums">00:00</span>
           </div>
           <div class="flex items-center gap-2">
-            <button id="toggleCalcBtn" type="button" title="Toggle Calculator (C)" class="hidden px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+            <button id="toggleCalcBtn" type="button" data-i18n="btn_calc" title="Toggle Calculator (C)" class="hidden px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
               Calculator
             </button>
-            <button id="toggleFormulaBtn" type="button" title="Toggle Formula Sheet (F)" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+            <button id="toggleFormulaBtn" type="button" data-i18n="btn_formula" title="Toggle Formula Sheet (F)" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
               Formula Sheet
             </button>
-            <button id="quitQuizBtn" type="button" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+            <button id="quitQuizBtn" type="button" data-i18n="btn_quit" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
               Quit Quiz
             </button>
           </div>
@@ -345,7 +353,7 @@
                 <span id="starQuestionIcon">☆</span>
                 <span id="starQuestionLabel">Star</span>
               </button>
-              <a id="reportQuestionLink" href="#" target="_blank" rel="noopener noreferrer" title="Report a typo or error in this question" class="px-2.5 py-1 rounded-full text-[11px] font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-500 transition">
+              <a id="reportQuestionLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="btn_report_short" title="Report a typo or error in this question" class="px-2.5 py-1 rounded-full text-[11px] font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-500 transition">
                 Report issue
               </a>
             </div>
@@ -398,15 +406,15 @@
           <div id="draftSpaceContainer" class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-slate-700">Draft Space</span>
-                <span class="text-[11px] text-slate-400">Scratchpad for rough work</span>
+                <span data-i18n="lbl_draft_space" class="text-xs font-bold text-slate-700">Draft Space</span>
+                <span data-i18n="lbl_draft_desc" class="text-[11px] text-slate-400">Scratchpad for rough work</span>
               </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-draft-color="#0F172A" title="Black pen" class="draft-color-btn w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-blue-500 transition"></button>
                 <button type="button" data-draft-color="#2563EB" title="Blue pen" class="draft-color-btn w-5 h-5 rounded-full bg-blue-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 transition"></button>
                 <button type="button" data-draft-color="#DC2626" title="Red pen" class="draft-color-btn w-5 h-5 rounded-full bg-red-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300 transition"></button>
-                <button type="button" id="draftEraserBtn" class="ml-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">Eraser</button>
-                <button type="button" id="clearDraftBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold text-slate-600 transition">Clear</button>
+                <button type="button" id="draftEraserBtn" data-i18n="btn_eraser" class="ml-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-600 transition">Eraser</button>
+                <button type="button" id="clearDraftBtn" data-i18n="btn_clear" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[11px] font-semibold text-slate-600 transition">Clear</button>
               </div>
             </div>
             <div id="draftCanvasWrap" class="relative w-full h-36 sm:h-44 rounded-lg bg-white border border-slate-200 overflow-hidden touch-none select-none">
@@ -421,7 +429,7 @@
       <div id="quizSummaryCard" class="hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm text-center space-y-5">
         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto text-xl font-bold">✓</div>
         <div class="space-y-1">
-          <h2 class="text-lg font-bold text-slate-900">Round Complete!</h2>
+          <h2 data-i18n="round_complete" class="text-lg font-bold text-slate-900">Round Complete!</h2>
           <p id="summaryScoreText" class="text-sm text-slate-600"></p>
         </div>
 
@@ -433,7 +441,7 @@
           </div>
           <div id="summaryQuickBanksList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button id="summaryBrowseBanksBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            <button id="summaryBrowseBanksBtn" type="button" data-i18n="btn_browse_bank" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
               Browse All in Question Bank &amp; Manage →
             </button>
             <button id="summarySignInNudge" type="button" class="hidden px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-blue-200 text-blue-700 text-xs font-semibold transition">
@@ -443,13 +451,13 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-          <button id="backToLobbyBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          <button id="backToLobbyBtn" type="button" data-i18n="btn_back_setup" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
             Back to Quiz Setup
           </button>
-          <button id="retryWrongBtn" type="button" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">
+          <button id="retryWrongBtn" type="button" data-i18n="btn_retry_wrong" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">
             Review Wrong Only
           </button>
-          <button id="newRoundBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition">
+          <button id="newRoundBtn" type="button" data-i18n="btn_new_round" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition">
             Start New Round
           </button>
         </div>
@@ -479,14 +487,14 @@
       <div id="bankCatalogCard" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 scroll-mt-24">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Download Topic Question Banks</h2>
+            <h2 data-i18n="bank_catalog_title" class="text-base font-bold text-slate-900">Download Topic Question Banks</h2>
             <p class="text-xs sm:text-sm text-slate-500">Choose which topics to download from <code>banks/manifest.json</code>. Each bank shows its question count.</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button id="refreshCatalogBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+            <button id="refreshCatalogBtn" type="button" data-i18n="btn_refresh_list" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
               Refresh List
             </button>
-            <button id="downloadAllBanksBtn" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+            <button id="downloadAllBanksBtn" type="button" data-i18n="btn_download_all" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
               Download All
             </button>
           </div>
@@ -498,17 +506,17 @@
       <!-- Prominent Import Card (.json / .md) -->
       <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
-          <h2 class="text-base font-bold text-blue-950">Import Question Bank (.json or .md)</h2>
+          <h2 data-i18n="import_title" class="text-base font-bold text-blue-950">Import Question Bank (.json or .md)</h2>
           <p class="text-xs sm:text-sm text-blue-800/80">
             Upload your exported <code>.json</code> or Markdown (<code>.md</code>) file directly to load or update topics and questions. <span id="importStorageNotice">Saved locally on this device only (not uploaded to Firebase).</span>
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="downloadSampleJsonBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-700 text-xs font-semibold transition">
+          <button id="downloadSampleJsonBtn" type="button" data-i18n="btn_sample_json" class="px-3.5 py-2.5 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-700 text-xs font-semibold transition">
             Download Sample JSON
           </button>
           <label class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition inline-flex items-center justify-center gap-2">
-            <span>Choose .json / .md File</span>
+            <span data-i18n="btn_choose_file">Choose .json / .md File</span>
             <input id="manageImportInput" type="file" accept=".json,.md,application/json,text/markdown,text/plain" class="hidden" />
           </label>
         </div>
@@ -568,7 +576,7 @@
       <!-- Existing Question Bank List -->
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 class="text-base font-bold text-slate-900">Question Bank</h2>
+          <h2 data-i18n="bank_list_title" class="text-base font-bold text-slate-900">Question Bank</h2>
           <input id="bankSearchInput" type="text" placeholder="Search questions or topics..." class="w-full sm:w-64 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
         </div>
         <div id="questionBankList" class="space-y-3"></div>
@@ -580,15 +588,15 @@
       <!-- Local Progress Backup Card -->
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
-          <h2 class="text-base font-bold text-slate-900">Local Progress Backup</h2>
+          <h2 data-i18n="backup_title" class="text-base font-bold text-slate-900">Local Progress Backup</h2>
           <p class="text-xs sm:text-sm text-slate-500">Not signed in? Export your mastery, stars, and round history as a <code>.json</code> file so you won't lose progress if browser data is cleared.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="exportProgressBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+          <button id="exportProgressBtn" type="button" data-i18n="btn_export_progress" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
             Export Progress
           </button>
           <label class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm cursor-pointer transition inline-flex items-center">
-            <span>Import Progress</span>
+            <span data-i18n="btn_import_progress">Import Progress</span>
             <input id="importProgressInput" type="file" accept=".json,application/json" class="hidden" />
           </label>
         </div>
@@ -598,7 +606,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Round Accuracy Trend</h2>
+            <h2 data-i18n="chart_accuracy_title" class="text-base font-bold text-slate-900">Round Accuracy Trend</h2>
             <p class="text-xs text-slate-500">Your score percentage across completed quiz rounds.</p>
           </div>
           <div id="accuracyChartContainer" class="w-full h-48 flex items-center justify-center bg-slate-50/60 border border-slate-100 rounded-xl p-3">
@@ -608,7 +616,7 @@
 
         <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Topic Mastery Overview</h2>
+            <h2 data-i18n="chart_mastery_title" class="text-base font-bold text-slate-900">Topic Mastery Overview</h2>
             <p class="text-xs text-slate-500">Visual comparison of mastered questions per topic.</p>
           </div>
           <div id="topicBarChartContainer" class="w-full h-48 flex items-end justify-around gap-2 bg-slate-50/60 border border-slate-100 rounded-xl p-4 overflow-x-auto">
@@ -619,10 +627,10 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Topic Accuracy Breakdown</h2>
+            <h2 data-i18n="breakdown_title" class="text-base font-bold text-slate-900">Topic Accuracy Breakdown</h2>
             <p class="text-xs text-slate-500">Track mastery across every topic in your active subject.</p>
           </div>
-          <button id="resetProgressBtn" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+          <button id="resetProgressBtn" type="button" data-i18n="btn_reset_progress" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
             Reset Subject Progress
           </button>
         </div>
@@ -632,7 +640,7 @@
       <!-- Recent Rounds & Time per Question -->
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="border-b border-slate-100 pb-3">
-          <h2 class="text-base font-bold text-slate-900">Recent Completed Rounds</h2>
+          <h2 data-i18n="recent_rounds_title" class="text-base font-bold text-slate-900">Recent Completed Rounds</h2>
           <p class="text-xs text-slate-500">Accuracy and average time used per question for each round.</p>
         </div>
         <div id="roundHistoryList" class="space-y-2"></div>
@@ -648,7 +656,7 @@
         <p>本網站公開題目均為原創練習，與香港考試及評核局（HKEAA）無關，僅供學習交流用途。Google 登入僅用於跨裝置同步個人做題進度；未登入紀錄只會保存在本機瀏覽器。</p>
         <p class="pt-1 text-slate-600 font-medium">© 2026 HKDSE Revision Studio. All rights reserved. Code and original content may not be copied or redistributed without permission.</p>
       </div>
-      <a id="footerReportLink" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 font-semibold text-blue-600 hover:underline">
+      <a id="footerReportLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="footer_report" class="shrink-0 font-semibold text-blue-600 hover:underline">
         Report an issue →
       </a>
     </div>
@@ -897,6 +905,208 @@
     const $ = (id) => document.getElementById(id);
     const LOCAL_STORAGE_KEY = 'hkdse_revision_studio_state_v1';
     const DARK_MODE_KEY = 'hkdse_revision_dark_mode';
+    const LANG_KEY = 'hkdse_revision_lang';
+    let currentLang = 'en';
+    try { currentLang = localStorage.getItem(LANG_KEY) || 'en'; } catch {}
+
+    const I18N = {
+      en: {
+        tab_quiz: 'Quiz Practice',
+        tab_manage: 'Question Bank & Manage',
+        tab_stats: 'Progress & Topics',
+        stat_questions: 'Questions',
+        stat_mastered: 'Mastered',
+        stat_accuracy: 'Accuracy',
+        stat_streak: 'Streak',
+        setup_title: 'Quiz Setup',
+        setup_desc: 'Choose your topic, mode, and number of questions before starting.',
+        lbl_topic: 'Topic',
+        lbl_mode: 'Mode',
+        lbl_questions: 'Questions',
+        mode_all: 'All Questions',
+        mode_new: 'New Questions Only',
+        mode_shuffle: 'Shuffle Drill',
+        mode_wrong: 'Review Wrong Only',
+        mode_starred: 'Starred Only ★',
+        count_all: 'All Available',
+        count_5: '5 Questions',
+        count_10: '10 Questions',
+        count_15: '15 Questions',
+        count_20: '20 Questions',
+        count_30: '30 Questions',
+        opt_stopwatch_title: 'Enable Stopwatch',
+        opt_stopwatch_desc: 'Show a live timer during the quiz and track average time per question.',
+        opt_countdown_title: 'Countdown Mode (DSE Pacing)',
+        opt_countdown_desc: 'Auto-set a countdown limit based on question count (overrides stopwatch when enabled).',
+        opt_calc_title: 'Do you have a calculator at your side?',
+        opt_calc_desc: 'Uncheck if you need a small built-in calculator during the quiz.',
+        btn_shuffle: 'Shuffle & Start',
+        btn_start: 'Start Quiz →',
+        btn_calc: 'Calculator',
+        btn_formula: 'Formula Sheet',
+        btn_quit: 'Quit Quiz',
+        btn_report_short: 'Report issue',
+        lbl_draft_space: 'Draft Space',
+        lbl_draft_desc: 'Scratchpad for rough work',
+        btn_eraser: 'Eraser',
+        btn_clear: 'Clear',
+        round_complete: 'Round Complete!',
+        btn_browse_bank: 'Browse All in Question Bank & Manage →',
+        btn_back_setup: 'Back to Quiz Setup',
+        btn_retry_wrong: 'Review Wrong Only',
+        btn_new_round: 'Start New Round',
+        bank_catalog_title: 'Download Topic Question Banks',
+        btn_refresh_list: 'Refresh List',
+        btn_download_all: 'Download All',
+        import_title: 'Import Question Bank (.json or .md)',
+        btn_sample_json: 'Download Sample JSON',
+        btn_choose_file: 'Choose .json / .md File',
+        bank_list_title: 'Question Bank',
+        backup_title: 'Local Progress Backup',
+        btn_export_progress: 'Export Progress',
+        btn_import_progress: 'Import Progress',
+        chart_accuracy_title: 'Round Accuracy Trend',
+        chart_mastery_title: 'Topic Mastery Overview',
+        breakdown_title: 'Topic Accuracy Breakdown',
+        btn_reset_progress: 'Reset Subject Progress',
+        recent_rounds_title: 'Recent Completed Rounds',
+        footer_report: 'Report an issue →',
+        btn_export: 'Export',
+        dark_label: 'Dark',
+        light_label: 'Light',
+        lang_btn: '中文',
+        sync_prompt: 'Sign in with Google to sync',
+        sync_local: 'Saved on this device (sign in to sync progress)',
+        sync_cloud: 'Cloud synced',
+        sync_saving: 'Syncing to cloud...',
+        bank_downloaded: 'Downloaded',
+        bank_not_downloaded: 'Not downloaded',
+        btn_download: 'Download',
+        btn_resync: 'Re-sync',
+        bank_pill_more: '{loaded} loaded · {more} in Question Bank',
+        more_qs_title: 'Keep going — {countTxt} are waiting in Question Bank',
+        auth_sign_in: 'Sign in with Google',
+        auth_sign_out_prefix: 'Sign out'
+      },
+      zh: {
+        tab_quiz: '練習測驗',
+        tab_manage: '題庫與管理',
+        tab_stats: '進度與統計',
+        stat_questions: '題目總數',
+        stat_mastered: '已掌握',
+        stat_accuracy: '準確率',
+        stat_streak: '連勝',
+        setup_title: '測驗設定',
+        setup_desc: '開始前請選擇課題、模式及題目數量。',
+        lbl_topic: '課題',
+        lbl_mode: '模式',
+        lbl_questions: '題數',
+        mode_all: '全部題目',
+        mode_new: '只看新題目',
+        mode_shuffle: '隨機抽題',
+        mode_wrong: '只溫習錯題',
+        mode_starred: '只看已標記 ★',
+        count_all: '全部可用題目',
+        count_5: '5 題',
+        count_10: '10 題',
+        count_15: '15 題',
+        count_20: '20 題',
+        count_30: '30 題',
+        opt_stopwatch_title: '啟用計時器',
+        opt_stopwatch_desc: '測驗期間顯示即時時間，並計算平均每題用時。',
+        opt_countdown_title: '倒數模式（DSE 配速）',
+        opt_countdown_desc: '按題數自動設定時限（開啟時會覆蓋正計時器）。',
+        opt_calc_title: '你手邊有計算機嗎？',
+        opt_calc_desc: '如沒有實體計算機，請取消勾選以啟用內建科學計算機。',
+        btn_shuffle: '隨機開始',
+        btn_start: '開始測驗 →',
+        btn_calc: '計算機',
+        btn_formula: '公式表',
+        btn_quit: '退出測驗',
+        btn_report_short: '回報問題',
+        lbl_draft_space: '草稿空間',
+        lbl_draft_desc: '自由繪畫或草稿計算區',
+        btn_eraser: '擦膠',
+        btn_clear: '清除',
+        round_complete: '呢一輪完成喇！',
+        btn_browse_bank: '前往「題庫與管理」瀏覽全部 →',
+        btn_back_setup: '返回測驗設定',
+        btn_retry_wrong: '只重溫錯題',
+        btn_new_round: '開始新一輪',
+        bank_catalog_title: '下載課題題庫',
+        btn_refresh_list: '重新整理清單',
+        btn_download_all: '全部下載',
+        import_title: '匯入題庫 (.json 或 .md)',
+        btn_sample_json: '下載範例 JSON',
+        btn_choose_file: '選擇 .json / .md 檔案',
+        bank_list_title: '已載入題庫',
+        backup_title: '本機進度備份',
+        btn_export_progress: '匯出進度',
+        btn_import_progress: '匯入進度',
+        chart_accuracy_title: '回合準確率趨勢',
+        chart_mastery_title: '各課題掌握概覽',
+        breakdown_title: '課題準確率分佈',
+        btn_reset_progress: '重設此科進度',
+        recent_rounds_title: '最近完成回合',
+        footer_report: '回報問題 →',
+        btn_export: '匯出',
+        dark_label: '深色',
+        light_label: '淺色',
+        lang_btn: 'EN',
+        sync_prompt: '使用 Google 登入以同步進度',
+        sync_local: '已儲存於此裝置（登入以雲端同步）',
+        sync_cloud: '已同步至雲端',
+        sync_saving: '正在同步至雲端...',
+        bank_downloaded: '已下載',
+        bank_not_downloaded: '尚未下載',
+        btn_download: '下載章節',
+        btn_resync: '重新同步',
+        bank_pill_more: '已載入 {loaded} 題 · 題庫另有 {more}',
+        more_qs_title: '繼續練習 — 題庫仲有 {countTxt} 等緊你',
+        auth_sign_in: '使用 Google 登入',
+        auth_sign_out_prefix: '登出'
+      }
+    };
+
+    function t(key, vars = {}) {
+      let str = I18N[currentLang]?.[key] || I18N.en[key] || key;
+      Object.entries(vars).forEach(([k, v]) => {
+        str = str.replace(`{${k}}`, v);
+      });
+      return str;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang === 'zh' ? 'zh' : 'en';
+      try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-HK' : 'en';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[currentLang]?.[key]) el.textContent = I18N[currentLang][key];
+      });
+
+      ['langToggleBtn', 'langToggleBtnDesktop'].forEach(id => {
+        const btn = $(id);
+        if (btn) btn.textContent = t('lang_btn');
+      });
+
+      if (typeof applyDarkMode === 'function') applyDarkMode(document.documentElement.classList.contains('dark'));
+      if (typeof setSyncStatus === 'function') {
+        const currentMode = fbReady && fbUserId ? 'cloud-synced' : (localStorage.getItem(LOCAL_STORAGE_KEY) ? 'local-saved' : 'local');
+        setSyncStatus(currentMode);
+      }
+      const authBtnLabel = $('googleAuthBtnLabel');
+      if (authBtnLabel && (!fbAuth?.currentUser || fbAuth.currentUser.isAnonymous)) {
+        authBtnLabel.textContent = t('auth_sign_in');
+      }
+      if (typeof renderBankCatalog === 'function') renderBankCatalog();
+      if (typeof updateBankDiscoveryUI === 'function') updateBankDiscoveryUI();
+    }
+
+    function toggleLanguage() {
+      applyLanguage(currentLang === 'en' ? 'zh' : 'en');
+    }
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     let fbAuth = null;
     let fbDb = null;
@@ -935,7 +1145,7 @@
       document.documentElement.classList.toggle('dark', Boolean(enabled));
       ['darkModeBtn', 'darkModeBtnDesktop'].forEach(id => {
         const btn = $(id);
-        if (btn) btn.textContent = enabled ? 'Light' : 'Dark';
+        if (btn) btn.textContent = enabled ? t('light_label') : t('dark_label');
       });
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', enabled ? '#0F172A' : '#2563EB');
@@ -1145,15 +1355,15 @@
       updateImportNotice();
       const el = $('syncStatusText');
       if (mode === 'cloud-synced') {
-        el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Cloud synced`;
+        el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ${t('sync_cloud')}`;
       } else if (mode === 'cloud-saving') {
-        el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Syncing to cloud...`;
+        el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> ${t('sync_saving')}`;
       } else if (mode === 'local-saved') {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Saved on this device (sign in to sync progress)';
+        el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${t('sync_local')}`;
       } else if (mode === 'saving') {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> Syncing to Firebase...';
+        el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span> ${t('sync_saving')}`;
       } else {
-        el.innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sign in with Google to sync';
+        el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${t('sync_prompt')}`;
       }
     }
 
@@ -1984,8 +2194,8 @@
           ? `${loadedCount} Qs loaded`
           : (item.count !== null ? `${item.count} Qs` : 'Count after download');
         const badgeHtml = isDownloaded
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Downloaded</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600">Not downloaded</span>`;
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${t('bank_downloaded')}</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600">${t('bank_not_downloaded')}</span>`;
         return `
           <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 flex items-center justify-between gap-3">
             <div class="min-w-0 space-y-1">
@@ -2000,7 +2210,7 @@
                 ? 'bg-white border border-slate-200 hover:bg-slate-100 text-slate-700'
                 : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
             }">
-              ${isDownloaded ? 'Re-sync' : 'Download'}
+              ${isDownloaded ? t('btn_resync') : t('btn_download')}
             </button>
           </div>
         `;
@@ -2049,7 +2259,7 @@
           const moreLabel = unloadedQs > 0
             ? `${unloadedQs}+ more Qs`
             : `${unloadedCount} more chapter${unloadedCount === 1 ? '' : 's'}`;
-          pillText.textContent = `${loadedQs} loaded · ${moreLabel} in Question Bank`;
+          pillText.textContent = t('bank_pill_more', { loaded: loadedQs, more: moreLabel });
           pill.classList.remove('hidden');
         } else {
           pill.classList.add('hidden');
@@ -2080,7 +2290,7 @@
           const countTxt = unloadedQs > 0
             ? `${unloadedQs}+ more free DSE questions`
             : `${unloadedCount} more free chapter${unloadedCount === 1 ? '' : 's'}`;
-          moreTitle.textContent = `Keep going — ${countTxt} are waiting in Question Bank`;
+          moreTitle.textContent = t('more_qs_title', { countTxt });
           quickList.innerHTML = unloaded.slice(0, 3).map(item => `
             <button type="button" data-quick-bank="${escapeHtml(item.file)}" class="summary-quick-bank-btn text-left p-2.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 transition">
               <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.label)}</p>
@@ -3384,6 +3594,7 @@
       setSyncStatus('local');
     }
     renderAll();
+    applyLanguage(currentLang);
     showQuizLobby();
     loadBankCatalog();
     if (window._firebaseModules) window._initCloudSync();
