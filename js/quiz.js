@@ -50,6 +50,15 @@ export function createQuizController({ diagramCtrl, draftCtrl, onAfterUpdate, on
 
   const isQuizActive = () => quizActive;
 
+  const setQuizFocusMode = (active) => {
+    $("topHeader")?.classList.toggle("hidden", active);
+    $("quickStatsSection")?.classList.toggle("hidden", active);
+    $("siteFooter")?.classList.toggle("hidden", active);
+    if (active) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   const stopTimer = () => {
     if (timerInterval) {
       clearInterval(timerInterval);
@@ -858,6 +867,7 @@ export function createQuizController({ diagramCtrl, draftCtrl, onAfterUpdate, on
     });
 
     quizActive = false;
+    setQuizFocusMode(false);
     $("quizCard")?.classList.add("hidden");
     $("quizSummaryCard")?.classList.remove("hidden");
     $("examPaletteWrap")?.classList.add("hidden");
@@ -933,6 +943,7 @@ export function createQuizController({ diagramCtrl, draftCtrl, onAfterUpdate, on
 
     if (!quizQueue.length) {
       quizActive = false;
+      setQuizFocusMode(false);
       $("quizCard")?.classList.add("hidden");
       $("quizEmptyCard")?.classList.remove("hidden");
       return;
@@ -952,6 +963,7 @@ export function createQuizController({ diagramCtrl, draftCtrl, onAfterUpdate, on
     qTimeAccumSec = {};
     qEnterTimestamp = 0;
     quizActive = true;
+    setQuizFocusMode(true);
 
     trackEvent("quiz_started", {
       subject: state.activeSubjectId,
@@ -968,6 +980,7 @@ export function createQuizController({ diagramCtrl, draftCtrl, onAfterUpdate, on
   const resetToSetup = () => {
     stopTimer();
     quizActive = false;
+    setQuizFocusMode(false);
     $("quizCard")?.classList.add("hidden");
     $("quizSummaryCard")?.classList.add("hidden");
     $("quizEmptyCard")?.classList.add("hidden");

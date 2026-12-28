@@ -223,16 +223,19 @@ function bootstrap() {
 
   // Tab switching
   document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab"), (tab) => {
-      if (tab === "stats") renderProgressTab({
-        onDeleteTopic: (tp) => deleteTopic(tp, renderAll),
-        onStartDue: () => { switchTab("quiz"); quizCtrl.startQuiz(true, "due", "ALL"); }
+    btn.addEventListener("click", () => {
+      if (quizCtrl?.isQuizActive()) return;
+      switchTab(btn.getAttribute("data-tab"), (tab) => {
+        if (tab === "stats") renderProgressTab({
+          onDeleteTopic: (tp) => deleteTopic(tp, renderAll),
+          onStartDue: () => { switchTab("quiz"); quizCtrl.startQuiz(true, "due", "ALL"); }
+        });
+        if (tab === "manage") {
+          renderBankCatalog({ onAfterChange: renderAll });
+          renderQuestionBank({ onAfterChange: renderAll });
+        }
       });
-      if (tab === "manage") {
-        renderBankCatalog({ onAfterChange: renderAll });
-        renderQuestionBank({ onAfterChange: renderAll });
-      }
-    }));
+    });
   });
 
   $("bankQuickPill")?.addEventListener("click", () => switchTab("manage", () => renderBankCatalog({ onAfterChange: renderAll })));
@@ -254,6 +257,10 @@ function bootstrap() {
 
   // Subject CRUD
   $("subjectSelect")?.addEventListener("change", (e) => {
+    if (quizCtrl?.isQuizActive()) {
+      e.target.value = state.activeSubjectId;
+      return;
+    }
     state.activeSubjectId = e.target.value;
     saveState();
     quizCtrl.resetToSetup();
@@ -261,6 +268,7 @@ function bootstrap() {
   });
 
   $("addSubjectBtn")?.addEventListener("click", () => {
+    if (quizCtrl?.isQuizActive()) return;
     openSimpleModal(t("modal_add_subject"), t("modal_add_subject_ph"), (name) => {
       const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString().slice(-3);
       state.subjects.push({ id, name, topics: ["General"] });
@@ -273,6 +281,7 @@ function bootstrap() {
   });
 
   $("deleteSubjectBtn")?.addEventListener("click", () => {
+    if (quizCtrl?.isQuizActive()) return;
     if (state.subjects.length <= 1) return showToast(t("toast_keep_one_subj"), true);
     const subj = getActiveSubject();
     if (!subj) return;
