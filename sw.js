@@ -1,4 +1,4 @@
-const CACHE_NAME = "hkdse-studio-v4-0-0";
+const CACHE_NAME = "hkdse-studio-v4-0-1"; // 之後每次改版都記得再遞增
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Question banks: network-first so updates arrive when online, cached copy serves offline (MTR mode)
+  // Question banks: network-first
   if (url.pathname.includes("/banks/")) {
     event.respondWith(
       fetch(req)
@@ -66,7 +66,25 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // App shell & CDN assets (Tailwind, KaTeX, Fonts): stale-while-revalidate
+  // App shell (same-origin): network-first so updates show up immediately, offline falls back to cache
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === "basic") {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then((c) => c || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
+        )
+    );
+    return;
+  }
+
+  // External CDN assets (Tailwind, KaTeX, Fonts): stale-while-revalidate
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)
